@@ -2,21 +2,60 @@
 
 The reference is release 4.00.01 of Catz 4 and Dogz 4 for Windows.
 
+## In full
+
+| | |
+|---|---|
+| [Original bugs](reverse-engineering/orig_bugs.md) | all that were found: 180 with a number (`OB-…`), and a few without |
+| [Bug fixes](bug-fixes.md) | what the modern version does about each of them, and why some are kept |
+| [Changes](changes.md) | what else the modern version does differently (`CH-…`) |
+| [Deviations of the faithful version](faithful-deviations.md) | where it is known to differ from the original |
+| [Curiosities](curiosities.md) | what the makers prepared and the game never shows |
+
+This page is the short version.
+
 ## Quirks of the original
 
-The game has many small bugs, about 180 of which were found on the way. The faithful version keeps them; each has
-a number, `OB-…`, and the place in the code is marked `[ORIG-BUG OB-…]`. Those the modern version fixes are listed in
-[`modern/src/core/fixes.ts`](../modern/src/core/fixes.ts), with a line on each. All of them are in
-[orig_bugs.md](reverse-engineering/orig_bugs.md), what the modern version does about each in [bug-fixes.md](bug-fixes.md),
-and what else it changes in [changes.md](changes.md). What the makers prepared and the game never shows is in
-[curiosities.md](curiosities.md). Some a player may notice:
+The faithful version keeps the original's bugs; the place in the code is marked `[ORIG-BUG OB-…]`. The modern version fixes
+more than a hundred of them, and has none of those below. Many of the 180 are never seen by a player, and a few turned out
+not to be bugs. Those a player may notice:
+
+**Behaviour**
 
 - Dogs never dance to the Music Box: the file with their movements says that it is too old. (OB-69)
+- Mothers never go to a pet bed to nest on their own: they look for one in an empty list. (OB-14)
+- Pets heed a toy that is held out to them less than was meant. (OB-15)
+- Brothers and sisters don't know each other, and may fall in love. (OB-280)
+- Between ages 12 and 30, a pet acts grown-up less often the older it gets. (OB-59)
+- "Get the ball" and the like ignore which toy was named. (OB-57)
+- A pet that was praised just stands there for a moment, where it was to show delight. (OB-630)
+- Dogs can go on circling a toy without end. (OB-320)
+- Pets take no interest when coal or a carrot is put into the snow, though it was prepared. (OB-490)
+
+**Looks and growing up**
+
+- A birthday takes off the clothes put on since the pet came out, and paint that was not saved yet. (OB-184, OB-185)
+- Some grown Bulldogs and Labradors keep parts of their puppy shape. (OB-182)
+- Puppies born in the game get cats' tricks. (OB-411)
+- In a portrait with a baby, the mother lacks her leftmost column. (OB-210)
+
+**Toys and places**
+
 - The Beach Ball does not roll the way it goes. (OB-51)
 - The pom-pom of the cat dancer does not swing when the stick is moved. (OB-173)
-- A new light or ornament on the Christmas tree can get the colour of an old one. (OB-175)
-- Pets heed a toy that is held out to them less than was meant. (OB-15)
+- A new light or ornament on the Christmas tree can get the colour of an old one, and with two trees the bare one can get
+  the other's decorations. (OB-175, OB-176)
 - A treasure chest left open stands somewhere else when the game starts again. (OB-160)
+- Toys buried in a hole are gone after a quit. (OB-301)
+- What is put on the wagon's shelves in the Gypsy Circus is lost when a pet is adopted or leaves. (OB-178)
+
+**Dialogs and controls**
+
+- Cancel in the birth dialog still changes the baby's name. (OB-25)
+- "Warn About No Breed" and the warning about a damaged pet file share one setting. (OB-08)
+- Each of the three message bottles has a sixth message that never comes up. (OB-230)
+- An "&" in a pet's name is not drawn as such. (OB-200)
+- A very quick click, shorter than a frame, is not noticed. (OB-260)
 
 Where the original would crash, or never come back, both versions carry on.
 
@@ -28,10 +67,12 @@ Where the original would crash, or never come back, both versions carry on.
 
 ## Faithful version: known deviations
 
+The main ones; [all of them](faithful-deviations.md) have a page of their own.
+
 **Left out**
 
 - making playscenes with the Playscene Editor (finished `.env` files can be dropped on the page)
-- talking to the pets, which needed IBM ViaVoice
+- talking to the pets with IBM ViaVoice; words can be typed or picked, or heard by the browser if you switch that on
 - the Windows help file; the Help buttons do nothing
 - printing photos
 - registration, and sending the Petz Publisher's pages to a web space: the finished page is a file to download
@@ -40,7 +81,7 @@ Where the original would crash, or never come back, both versions carry on.
 
 - It runs at the pace of release 4.0, a frame every 30 ms. The later 4.2 took 50 ms, so if you remember 4.2 this looks
   fast.
-- The Desktop, where pets walked over your own windows, is a plain picture.
+- The Desktop, where pets walked over your own windows, is a plain black background.
 - Text is drawn by the browser, so lines can break elsewhere. On the first tips page, some lines are cut off.
 - Pets, photos and settings are kept in the browser, not in files.
 - The warning that there is no speech recognition is turned off.

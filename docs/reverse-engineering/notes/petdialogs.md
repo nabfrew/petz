@@ -49,5 +49,5 @@ Everything below was read in the disassembly; nothing was run in the original or
 - `petmodule.repair_ancestry` completes .pet files written by earlier versions of the port.
 - Menu metrics (19 / 13 / 13), the System font's height 16, the colours and the window frame are Windows 98
   standard-scheme stand-ins. A menu taller than the page scrolls.
-- DIALOG 167 (imported pet) does not occur: imports are not ported.
+- DIALOG 167 (imported pet): `faithful/petimport.js`, oldpets.md.
 - LoadAdoptedPets' tie-break for duplicate session ids: pets3.md §3.

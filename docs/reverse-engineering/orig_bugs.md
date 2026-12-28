@@ -370,3 +370,19 @@ port too but not listed one by one unless they look like mistakes.
 | OB-626 | visible | The list of a `.ply`'s files (PlayerFileGenerator 0x0041CC00) is never emptied. Every preview and Finish in one run of the wizard puts the pet and its wallpaper in once more: the file doubles; after picking another pet the first one is still the first in it, and the player shows the first. | `tools/publisher.py` PetPicker.prepublish = `faithful/publisher.js` | Empty the list before filling it. |
 | OB-627 | visible | A link address that does not begin with `http://` gets it put in front (0x00415940): `https://x` and `mailto:x` become `http://https://x`, `http://mailto:x`. | `tools/publisher.py` Link.read_control = `faithful/publisher.js` | Only when there is no scheme. |
 | OB-628 | latent | Copying the page's files ends at the first one that is missing (0x0042FCA0), without a word: those after it are not in the folder. | `tools/publisher.py` Wizard.write_files = `faithful/publisher.js` | Leave out that one and say so. |
+
+## Without a number
+
+Found in the original too, but with no `[ORIG-BUG]` marker, mostly because they came up while the modern version was made
+or because the port has nothing that corresponds. A `CH-` number is the modern version's change in `../changes.md`.
+
+| Kind | What | Modern version |
+|---|---|---|
+| hang | The game can stop for good when a room is left while a sound plays: CDxSound::doStream 0x0040C020 enters a critical section at 0x0040C1C6 and, when told to stop, returns at 0x0040C361 without leaving it, so the next sound call waits for ever. Seen on Windows 11, going from the Family Room to the Kitchen; not known for Windows 98. | does not apply: no such thread, here or in the faithful version |
+| visible | Clothes that cover the same parts come off wrongly in another order than they went on: 0x004032F0 gives back what it found, whatever was put on since. A shirt's colours can stay on the pet until the end of the session. | fixed, CH-01 |
+| visible | Pets of other games are refused while only the Adoption Center's own pets are out, which the player cannot put away (0x00541540 counts every pet in the scene). | fixed, CH-06 |
+| visible | Eight garments have one line for dogs or cats and one for all, but only the first is ever offered, whoever is out. | fixed, CH-12 |
+| visible | A garment whose file is missing is skipped with a line in a log that only the makers had (0x00405580, 0x00405500), and is gone from the pet's file at the next save (0x00405780). | fixed, CH-36 |
+| visible | The Travel Diary closes without a question when only the pages shown were changed. | fixed, see OB-624 in `../bug-fixes.md` |
+| data | Six templates of the Petz Publisher name pictures in other letters than the files have (`paw.GIF` for `paw.gif`), which Windows forgives and most web servers do not. | fixed, CH-27 |
+| latent | MixNumericAllele's nudge of the eye colour is dropped when v + r is 0, so colour 75 is never reached that way (notes/genetics.md). | as in the original |

@@ -64,5 +64,7 @@ other people's pets either: a pet file has its owner's name in it.
 | [Reverse engineering notes](docs/reverse-engineering/README.md) | how the original works: formats, structure, behaviour, names for addresses |
 | [Tools](tools/README.md) | for looking into your own copy of the original |
 | [Quirks and deviations](docs/quirks-and-deviations.md) | the original's oddities, and where the two versions differ from it |
+| [Original bugs](docs/reverse-engineering/orig_bugs.md) | every one that was found, with its number |
+| [Deviations of the faithful version](docs/faithful-deviations.md) | where it is known to differ from the original, and why |
 | [Bug fixes](docs/bug-fixes.md), [changes](docs/changes.md) | what the modern version does about each original bug, and what else it changes |
 | [Curiosities](docs/curiosities.md) | what the makers prepared and the game never shows |
