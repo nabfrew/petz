@@ -6,7 +6,10 @@ The reference is release 4.00.01 of Catz 4 and Dogz 4 for Windows.
 
 The game has many small bugs, about 180 of which were found on the way. The faithful version keeps them; each has
 a number, `OB-…`, and the place in the code is marked `[ORIG-BUG OB-…]`. Those the modern version fixes are listed in
-[`modern/src/core/fixes.ts`](../modern/src/core/fixes.ts), with a line on each. Some a player may notice:
+[`modern/src/core/fixes.ts`](../modern/src/core/fixes.ts), with a line on each. All of them are in
+[orig_bugs.md](reverse-engineering/orig_bugs.md), what the modern version does about each in [bug-fixes.md](bug-fixes.md),
+and what else it changes in [changes.md](changes.md). What the makers prepared and the game never shows is in
+[curiosities.md](curiosities.md). Some a player may notice:
 
 - Dogs never dance to the Music Box: the file with their movements says that it is too old. (OB-69)
 - The Beach Ball does not roll the way it goes. (OB-51)
