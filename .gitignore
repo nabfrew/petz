@@ -3,6 +3,19 @@
 /modern/public/data/
 /modern/public/packs/
 
+# what tools/ makes from your copy, for the same reason
+/game/
+/res/
+/gfx/
+/sfx/
+/disc/
+/work/
+/fixtures/
+/funcs.csv
+/labels_coff.csv
+/labels_exports.csv
+/labels_rtti.csv
+
 node_modules/
 dist/
 dist-app/
