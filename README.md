@@ -135,13 +135,20 @@ app/        the ready-made program: launcher and build script
 extract/    reads the CDs and writes data/
 faithful/   the faithful version
 modern/     the modern version
-docs/       quirks and known deviations
+docs/       quirks and known deviations, fixes, and how the original works
+tests/      tests of the faithful version (the modern version's are in modern/tests/)
+tools/      for looking into your own copy of the original
 data/       the extracted game data (created by you, not in git)
 ```
 
 Comments such as `0x0056F3C0` in the code are addresses in the original `Petz 4.exe`, `0x100017A0` and the like in
 the file of a toy, breed or place. `PORT:` marks where the faithful version does something its own way, and `OB-` and
 `CH-` numbers are explained in [Quirks and deviations](docs/quirks-and-deviations.md).
+
+## Contributing
+
+See [CONTRIBUTING](CONTRIBUTING.md) for how to test a change, and the
+[reverse engineering notes](docs/reverse-engineering/README.md) for how the original works.
 
 ## How it was made
 
