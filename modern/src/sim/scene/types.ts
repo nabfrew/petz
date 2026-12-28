@@ -109,6 +109,8 @@ export type SceneSession = SessionContext & {
   readonly cribRun: Scene | null;
   readonly current: { readonly name: string; readonly run: Scene | null } | null;
   readonly run: Scene;
+  /** How large all places are but the Desktop and the screen saver. */
+  readonly windowSize?: readonly [w: number, h: number];
   readonly xstage: Stage | null;
   readonly case: (CarryingCase & { fixRects(on: boolean): void }) | null;
   readonly mice?: { spriteFreed(gone: Sprite): void }[] | null;

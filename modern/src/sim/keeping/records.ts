@@ -71,18 +71,31 @@ export function toysToLoad(reg: Registry, name: string): string[] {
   return saved(reg, name).flatMap(filesOf);
 }
 
-// OB-177: what a Christmas tree makes gets the first free numbers, and those of the toys that come after it on the list
-// look free. These get others then, and lose what is kept of them by their old ones: so theirs are taken from the start.
+// OB-177: what is made while the game starts (what hangs on a Christmas tree, the mist of a spray bottle, a new
+// butterfly) gets the first free numbers, and those of the toys that come later look free. These get others then, and
+// lose what is kept of them by their old ones: a box what is in it, the Paint Can its colour. So the numbers of all are
+// taken from the start, until each is there.
 const waiting = new WeakMap<KeepingSession, Set<number>>();
 /** The numbers of all toys on a list, and of those in them. */
 function numbersOn(reg: Registry, records: readonly ToyRecord[]): number[] {
   return records.flatMap((record) => [record.sid || NO_NUMBER, ...numbersOn(reg, record.inside ?? saved(reg, `${record.name} ${record.sid}`))]);
 }
-function reserve(session: KeepingSession, records: readonly ToyRecord[]): void {
-  const numbers = new Set(numbersOn(session.reg, records).filter((number) => !session.moreSids.has(number)));
-  waiting.set(session, numbers);
-  for (const number of numbers) session.moreSids.add(number);
+/** Returns those that were not taken yet. */
+function reserve(session: KeepingSession, numbers: readonly number[]): number[] {
+  const those = [...new Set(numbers)].filter((number) => !session.moreSids.has(number)), all = waiting.get(session) ?? new Set();
+  waiting.set(session, all);
+  for (const number of those) { all.add(number); session.moreSids.add(number); }
+  return those;
 }
+const LIST = /^Host (.+)'s AlpoInfo$/;
+/** Before anything is made: the numbers on all lists there are. */
+export function reserveAll(session: KeepingSession, names: readonly string[]): void {
+  if (!isOn(fixesOf({ session: session as never }), 'OB-177')) return;
+  // (what is in a box has a list too, so that no list needs to be looked into any deeper)
+  reserve(session, names.flatMap((name) => saved(session.reg, LIST.exec(name)?.[1] ?? '').flatMap(({ sid, inside = [] }) => [sid, ...inside.map((t) => t.sid)])).map((number) => number || NO_NUMBER));
+}
+/** All that are still there are here now. */
+export function releaseAll(session: KeepingSession): void { for (const number of waiting.get(session) ?? []) release(session, number); }
 function release(session: KeepingSession, number: number): void { if (waiting.get(session)?.delete(number)) session.moreSids.delete(number); }
 
 /** Makes a toy as it was. It is in nothing yet. */
@@ -111,11 +124,11 @@ function loadHole(run: Home, record: ToyRecord): void {
 /** What lay about in a scene. */
 export function loadToyzArea(run: Home, name: string): void {
   const session = run.session as unknown as KeepingSession, records = saved(session.reg, name);
-  if (isOn(fixesOf({ session: session as never }), 'OB-177')) reserve(session, records);
+  const early = isOn(fixesOf({ session: session as never }), 'OB-177') ? reserve(session, numbersOn(session.reg, records)) : [];
   for (const record of records) {
     if (record.name === HOLE) loadHole(run, record); else run.moveToArea(loadOne(run, record));
   }
-  for (const number of waiting.get(session) ?? []) release(session, number);
+  for (const number of early) release(session, number);
 }
 
 /** Fills something the first time it is there, and once more for the other game when the player has changed over. `product`: 0 Catz, 1 Dogz, 2 both. */

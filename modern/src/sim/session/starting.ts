@@ -18,6 +18,7 @@ import { clothesIn } from '../files/household-files';
 import { loadSaved } from '../clothes/labels';
 import type { Label } from '../clothes/outfit';
 import { loadShelfKits } from '../keeping/case';
+import { releaseAll, reserveAll } from '../keeping/records';
 import { Registry } from '../keeping/registry';
 import { PortNumbers } from '../math/petmath';
 import { loadScene, type Recipe } from '../scene/loading';
@@ -164,6 +165,7 @@ function loadPets(game: Game): void {
 async function makePlaces(game: Game, io: Io, only: readonly string[] | null, pen: StartOptions['pen']): Promise<void> {
   const { moreSids, reg } = game, crib = game.cribRun = cribScene(game as never);
   game.sidRuns.push(crib);
+  reserveAll(game as never, (reg as unknown as Partial<Registry>).names?.() ?? []);
   await loadShelfKits(io, game as never);
   const theCase = game.case = new CarryingCase(game as never, await loadCaseStrips(io), reg.get('Case Size', 1), reg.get('Case Spot', null));
   Object.assign(theCase.s, { caseDraw: () => theCase.drawOps(), ownDirty: () => theCase.hostedIds() });
@@ -189,6 +191,7 @@ async function makePlaces(game: Game, io: Io, only: readonly string[] | null, pe
   }
   for (const name of flags.keys()) if (!game.find(name)) await make(name);
   await makeOwnScenes(game, only);
+  releaseAll(game as never);
 
   const last = game.find(reg.get("Oberon's Area", HOME));
   game.current = game.pending = last?.run ? last : game.find(HOME)!;

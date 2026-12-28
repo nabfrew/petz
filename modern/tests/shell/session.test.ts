@@ -173,6 +173,62 @@ describe.skipIf(!haveData)('a session', () => {
     for (const gone of [TRAVEL_DIARY, WEB_SITE_TOO, FUN_PACK, 20021, PUBLISHER, PUBLISHER_TOO, 20020]) expect(s.command(gone)).toBe(false);
   }, 240_000);
 
+  test('the items that are for one place only, and those for pets that are at home, do what they say', async () => {
+    const t = await startSession(), { s, ob } = t;
+    const item = (name: string): any => { for (const m of s.menuBar()) { const found = s.menu(m.index).find((i) => i.text.startsWith(name)); if (found) return found; } return null; };
+    const goTo = (name: string): void => { ob.goToAreaByName(name); t.until(() => s.area === name && !s.travelling); t.frames(5); };
+    const HERE = { 'Toy Closet': ['Clear Supply Case', 'Cleanup Toy Closet'], 'Clothes Closet': ['Cleanup Clothes Closet'], 'Adoption Center': ['Adopt Petz Now'] };
+    for (const place of Object.keys(HERE)) {
+      goTo(place);
+      for (const [where, names] of Object.entries(HERE)) for (const name of names) expect([place, name, !item(name).disabled]).toEqual([place, name, where === place]);
+    }
+
+    goTo('Toy Closet');
+    const inCase = (): number => ob.case.s.vars.hosted.filter((x: any) => x?.toy && !x.vars.delete).length;
+    expect(inCase()).toBe(9);
+    s.command(item('Clear Supply Case').id);
+    t.frames(5);
+    expect(inCase()).toBe(0);
+    for (const [place, name, toy] of [['Toy Closet', 'Cleanup Toy Closet', 'Tennis Ball'], ['Clothes Closet', 'Cleanup Clothes Closet', 'Bowler Hat']] as const) {
+      goTo(place);
+      await ob.run.loadToy(ob.io, toy);
+      ob.run.makeToy(toy, [500, 600]);
+      t.frames(5);
+      const lies = (): boolean => ob.run.area.some((x: any) => x.toy === toy && !x.vars.delete);
+      expect(lies()).toBe(true);
+      s.command(item(name).id);
+      t.frames(5);
+      expect([name, lies()]).toEqual([name, false]);
+    }
+
+    goTo('Adoption Center');
+    ob.run.adpt.pick = 0;
+    ob.run.adpt.loadPetz(3000, true, true);
+    t.frames(150);
+    s.command(item('Adopt Petz Now').id);
+    t.until(() => !!s.ui, 100);
+    expect(await s.ui).toMatchObject({ kind: 'dialog' });
+    s.answer(['Mimi', 'Player']); s.answer(true);
+    t.until(() => s.area !== 'Adoption Center' && !s.travelling);
+    t.frames(150);
+
+    // while it is out only its profile is there to choose
+    const WITH_PETS = ['Rename Petz', 'Return Petz', 'Copy Petz', 'Spay/Neuter Petz'];
+    const off = (session: TestSession): boolean[] => ['Profile', ...WITH_PETS].map((name) => !!session.s.menu(2).find((i) => i.text.startsWith(name))!.sub![0]!.disabled);
+    expect(off(t)).toEqual([false, true, true, true, true]);
+    s.checkpoint();
+    const next = await startSession({ files: t.files });
+    expect(off(next)).toEqual([false, false, false, false, false]);
+    for (const name of WITH_PETS) {
+      next.s.command(next.s.menu(2).find((i) => i.text.startsWith(name))!.sub![0]!.id);
+      next.s.frame();
+      const ui: any = await next.s.ui;
+      expect([name, ui?.kind]).toEqual([name, name === 'Copy Petz' ? 'save' : 'dialog']);
+      for (let i = 0; next.s.ui && i < 5; i++) next.s.answer(null);
+    }
+    expect(next.s.petNames).toEqual(['Mimi']);
+  }, 120_000);
+
   test('whether to ask before a web page is opened is remembered, until General Options brings all questions back', async () => {
     const { s, ob } = await startSession(), { pickArea } = await import('@/sim/session/go-to-menu');
     // (the item is in the menu of the case's Go To button too)

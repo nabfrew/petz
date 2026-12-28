@@ -36,6 +36,7 @@ export const APP_FIXES: Fixes = Object.freeze({
   'OB-570': true, // a key or a click ends the slide show also right after the mouse was nudged
   'OB-571': true, // a pet in the screen saver looks for another toy when it picks a garment that cannot lie about, instead of ending the game
   'CH-36': true, // a pet keeps a garment that the game does not have, unseen
+  'CH-37': true, // on a Desktop that is smaller than it was, and in the Playpen, toys lie where they can be seen
   'OB-08': true, // the warning about a damaged pet file and the one about a missing breed are turned off each for itself
   'OB-242': true, // the family tree says of a mixed ancestor that it is one, instead of naming one of its breeds
   'OB-350': true, // sounds that were silenced while the game was not in front are as loud afterwards as before
@@ -76,7 +77,7 @@ export const APP_FIXES: Fixes = Object.freeze({
   'OB-54': true, // the tortoise has pictures for standing still also when it walks to the right
   'OB-69': true, // dogs dance to the Music Box too: the file with their movements says that it is too old
   'OB-176': true, // each Christmas tree has its own lights and ornaments again when the game starts, and a bare one none
-  'OB-177': true, // ... and takes no other toy's number for them, which would lose what is kept of that one
+  'OB-177': true, // ... and nothing that is made while the game starts takes the number of a toy that is still to come, which would lose what is kept of that one
   'OB-580': true, // pets learn of a new butterfly, and are glad about it
   'OB-184': true, // a birthday leaves a pet's clothes and figure alone
   'OB-185': true, // ... and its paint

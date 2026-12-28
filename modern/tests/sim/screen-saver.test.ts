@@ -147,6 +147,43 @@ describe.skipIf(!haveData)('in the game', () => {
     expect([s.area, s.size, s.isOpen]).toEqual([from, [1024, 768], false]);
   }, 120_000);
 
+  test.each(BOTH)('CH-37 %s: toys on a Desktop that has become smaller', async (_, on) => {
+    const { s, ob, frames, until } = await start({ ...APP_FIXES, 'CH-37': on });
+    s.setDesk([1920, 1080], [1920, 1040]);
+    s.command(11019);
+    until(() => s.whole === 'desktop');
+    await ob.run.loadToy(ob.io, 'Tug Toy');
+    const toy = ob.run.makeToy('Tug Toy', [1800, 1000]), isSeen = (): boolean => toy.rect[0] < s.size[0] && toy.rect[1] < s.size[1];
+    ob.run.moveToArea(toy);
+    frames(60);
+    expect(isSeen()).toBe(true);
+    s.setDesk([1024, 768], [1024, 728]);
+    frames(60);
+    expect(isSeen()).toBe(on);
+    // and when the Desktop was made smaller while the player was elsewhere
+    s.setDesk([1920, 1080], [1920, 1040]);
+    toy.rect = [1700, 900, 1750, 950];
+    s.leaveWhole();
+    until(() => s.whole === null);
+    s.setDesk([1024, 768], [1024, 728]);
+    s.command(11019);
+    until(() => s.whole === 'desktop');
+    frames(5);
+    expect(isSeen()).toBe(on);
+  }, 120_000);
+
+  test.each(BOTH)('CH-37 %s: a toy that was let go outside the Playpen', async (_, on) => {
+    const { s, ob, frames, until } = await start({ ...APP_FIXES, 'CH-37': on }), go = (name: string): void => { ob.goToAreaByName(name); until(() => s.area === name && !s.travelling); };
+    go('Playpen');
+    await ob.run.loadToy(ob.io, 'Tug Toy');
+    const toy = ob.run.makeToy('Tug Toy', [500, 400]);
+    ob.run.moveToArea(toy);
+    toy.rect = [1074, 858, 1127, 903];
+    go('Kitchen');
+    go('Playpen');
+    expect(toy.rect[0] < s.size[0] && toy.rect[1] < s.size[1]).toBe(on);
+  }, 120_000);
+
   test('a game that was left on the Desktop begins there again, and leads home', async () => {
     const values = new Map<string, string>(), registry = new PrefixedStorage({ get length() { return values.size; }, key: (i) => [...values.keys()][i] ?? null, getItem: (k) => values.get(k) ?? null, setItem: (k, v) => { values.set(k, v); }, removeItem: (k) => { values.delete(k); } }, '');
     const first = await start(APP_FIXES, { registry });

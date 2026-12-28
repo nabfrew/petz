@@ -1,6 +1,7 @@
 // What single toys do differently from the original, each with its fix off and on, with the real game.
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { APP_FIXES, PORT_RULES } from '@/core/fixes';
+import { moveAlpoToHere } from '@/sim/keeping/shelf';
 import { stateOf } from '@/sim/toys/state';
 import { FileMap, PrefixedStorage } from '@/platform/storage';
 import { haveData } from '../helpers/port';
@@ -168,6 +169,25 @@ describe.skipIf(!haveData)('toys', () => {
     if (fixed) expect(numbers()).toEqual(before); else expect(numbers()).not.toEqual(before);
     expect(before.some(([, number]) => g.ob.moreSids.has(number))).toBe(false);
     expect(hung()[0]).toHaveLength(4);
+  }, 120_000);
+
+  test.each(RULES)('OB-177: the Paint Can of the case, left in a room, is the same the next time (%s)', async (_what, fixes, fixed) => {
+    await start(fixes, 'Family Room');
+    // (its number is the first there is; the mist of the spray bottle takes the first that is free)
+    const { ob } = g, can = ob.case.s.vars.hosted.find((t: any) => t?.toy === 'Paint Can'), cans = (): any[] => g.ob.find('Back Yard').run.area.filter((t: any) => t.toy === 'Paint Can');
+    ob.goToAreaByName('Back Yard');
+    g.until(() => g.s.area === 'Back Yard');
+    g.frames(10);
+    moveAlpoToHere(ob, ob.run, can);
+    can.rect = [500, 550, 560, 610];
+    g.frames(30);
+    expect(cans()).toEqual([can]);
+    code(can).setColor(g.ob.run, can, 3);
+    const about = (): unknown[] => cans().map((t) => [t.sid, g.ob.find('Back Yard').run.beh[t.id].paint.color]), before = about();
+    expect(before).toEqual([[100, 3]]);
+    g.s.quit();
+    await start(fixes, 'Back Yard');
+    if (fixed) expect(about()).toEqual(before); else expect(about()).toEqual([[expect.not.toSatisfy((n: number) => n === 100), 7]]);
   }, 120_000);
 
   test.each(RULES)('OB-580: pets learn of a new butterfly (%s)', async (_what, fixes, fixed) => {

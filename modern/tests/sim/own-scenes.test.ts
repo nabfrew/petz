@@ -127,6 +127,18 @@ describe.skipIf(!haveData)('playscenes of the player\'s own', () => {
     expect([...files.scenes.keys()]).toEqual(['a.env']);
   });
 
+  test('one that is brought in from the Desktop is as large as any other', async () => {
+    const t = await startSession({ files: newFiles() });
+    await add(t, { 'before.env': room });
+    t.s.setDesk([1440, 1064], [1440, 1024]);
+    t.s.command(11019);
+    t.until(() => t.s.whole === 'desktop');
+    await add(t, { 'after.env': writeScene({ ...ROOM, number: 9999 }) });
+    const [one, other] = ['before', 'after'].map((name) => { goTo(t, name); return runOf(t, name); });
+    expect(other.playpen).toEqual([0, 0, 1024, 768]);
+    expect(other.bg).toEqual(one.bg);
+  });
+
   test('a picture in true colours, and one that the browser reads, are behind the scene', async () => {
     const red = { w: 2, h: 2, rgba: Uint8Array.from({ length: 16 }, (_, i) => [200, 60, 40, 255][i % 4]!) }, asked: Uint8Array[] = [], t = await startSession({ files: newFiles(), decodePicture: async (f) => { asked.push(f); return red; } });
     const jpeg = Uint8Array.of(0xff, 0xd8, 0xff, 1);

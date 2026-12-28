@@ -5,7 +5,7 @@ import type { Registry as Kept } from '../toys/types';
 /** What the names begin with where they are kept. */
 export const REG_PREFIX = 'petz4:';
 /** Where to: localStorage, or what stands in for it. */
-type Storage = { getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
+type Storage = { readonly length: number; key(i: number): string | null; getItem(key: string): string | null; setItem(key: string, value: string): void; removeItem(key: string): void };
 
 export class Registry implements Kept {
   /** Without a storage it is only kept in here. */
@@ -19,6 +19,12 @@ export class Registry implements Kept {
   }
   set(name: string, value: unknown): void {
     if (this.storage) this.storage.setItem(REG_PREFIX + name, JSON.stringify(value)); else this.values.set(name, value);
+  }
+  /** All that something is kept under. */
+  names(): string[] {
+    const { storage } = this;
+    if (!storage) return [...this.values.keys()];
+    return Array.from({ length: storage.length }, (_, i) => storage.key(i)).filter((key) => key?.startsWith(REG_PREFIX)).map((key) => key!.slice(REG_PREFIX.length));
   }
   delete(name: string): void {
     if (this.storage) this.storage.removeItem(REG_PREFIX + name); else this.values.delete(name);

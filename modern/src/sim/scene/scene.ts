@@ -99,7 +99,9 @@ export class Scene {
     this.pointer = pointer;
     this.xstage = session.xstage;
     this.screen = session.xstage?.screen ?? null;
-    this.playpen = [0, 0, W, H];
+    // (not the size of the moment: a scene of the player's own can be brought in from the Desktop, which is larger)
+    const [width, height] = session.windowSize ?? [W, H];
+    this.playpen = [0, 0, width, height];
   }
 
   /** The way to one of the far places: no pets, no tips. */

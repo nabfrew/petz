@@ -1,7 +1,8 @@
 // Going from one place to another: what is left behind, and what comes along. The carrying case does, and the pets that
 // are out, wherever the player's pets are allowed; on the way to one of the far places they are nowhere.
+import { isOn } from '@/core/fixes';
 import { moveMice } from '../mice/holes';
-import { F_ALL, Match, PetzMatch, areaHost, getAdj, getHostList, isPet, isToy, type Sprite } from '../mind/sprites';
+import { F_ALL, Match, PetzMatch, areaHost, getAdj, getHostList, isPet, isToy, type Rect, type Sprite } from '../mind/sprites';
 import { Attr } from '../mind/words';
 import type { Scene } from '../scene/scene';
 import type { SceneSprite } from '../scene/types';
@@ -9,7 +10,8 @@ import { clipToPlaypen } from '../toys/place';
 import type { Game } from './game';
 import { petsOut, transferPet, type Pet } from './pets';
 import type { Place } from './place';
-import { sizeFor } from '../rooms/whole-screen';
+import { Playpen } from '../rooms/playpen';
+import { ScreenSaver, sizeFor } from '../rooms/whole-screen';
 
 /** Who waits while a place is changed: the pets, and what the places of the case's menu show. */
 export class Waiting {
@@ -120,11 +122,18 @@ function bringPets(game: Game, run: Scene): void {
   if (waiting.places.length) game.case.pickSlots = [...waiting.places];
 }
 
-/** Nothing is left outside of the screen. */
+const isInView = ([left, top, right, bottom]: Rect, [l, t, r, b]: Rect): boolean => right > l && left < r && bottom > t && top < b;
+
+/** Nothing is left so far outside of the screen that it cannot come back. */
 export function fixSpritesOffscreen(game: Game, run: Scene): void {
+  // (the Desktop can be smaller than it was, and in the Playpen nothing falls back that was let go outside: a toy there could not be reached any more)
+  const user = run.user as unknown, showsToys = user instanceof Playpen && !(user instanceof ScreenSaver) && isOn(game.fixes, 'CH-37');
   for (const s of [...run.area]) {
     if (s === game.case.s) game.case.clipToPlaypen();
-    else if (isToy(s)) (s as { clip?(): void }).clip?.();
+    else if (isToy(s)) {
+      (s as { clip?(): void }).clip?.();
+      if (showsToys && !isInView(s.rect, run.playpen)) clipToPlaypen(run.forToys, s as never, run.playpen);
+    }
     else if (isPet(s)) clipToPlaypen(run.forToys, s as never);
   }
 }
