@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loading…</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #10131f; color: #e8eaf2; font: 17px/1.5 system-ui, sans-serif; }
+  main { width: min(34rem, 100vw - 3rem); padding: 2rem 0; }
+  h1 { margin: 0 0 .25rem; line-height: 1.2; }
+  .sub, small { color: #a3a9bf; }
+  button, .play a { font: inherit; color: inherit; background: #272d45; border: 1px solid #465078; border-radius: 10px; padding: .7rem 1.1rem; cursor: pointer; }
+  button:hover, .play a:hover { background: #343c5c; }
+  :focus-visible { outline: 3px solid #ffcf40; outline-offset: 2px; }
+  .play { display: grid; gap: .8rem; margin: 1.5rem 0; }
+  .play a { display: block; text-decoration: none; }
+  .play b { display: block; font-size: 1.15rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .8rem; margin: 1.2rem 0; }
+  #error { border-left: 4px solid #ff6b6b; padding-left: .8rem; }
+  code { overflow-wrap: anywhere; }
+  [hidden] { display: none !important; }
+</style>
+<main>
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <p id="error" role="alert" hidden></p>
+  <section id="setup" hidden>
+    <p id="needs"></p>
+    <div class="row" id="pickers"></div>
+    <p><small>The game is read on this computer only. Nothing is uploaded to the internet.</small></p>
+  </section>
+  <section id="work" hidden><p role="status" id="status"></p></section>
+  <section id="ready" hidden>
+    <div class="play">
+      <a href="modern/"><b>Modern version</b>Fits any screen, with touch, new menus and many old bugs fixed.</a>
+      <a href="faithful/"><b>Faithful version</b>The original as it was.</a>
+    </div>
+    <div class="row"><button id="again">Use another copy</button></div>
+    <p><small>The extracted game data is in <code id="folder"></code>. Delete that folder to remove it.</small></p>
+  </section>
+  <div class="row"><button id="quit">Quit</button></div>
+</main>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const show = (...ids) => { for (const id of ['setup', 'work', 'ready']) $(id).hidden = !ids.includes(id); };
+const getState = async () => (await fetch('/api/state')).json();
+let s = await getState();
+const post = async (path, body) => {
+  const r = await fetch(path, { method: 'POST', headers: { 'X-Game': s.slug }, body });
+  if (!r.ok) throw new Error(`The app answered ${r.status}.`);
+};
+const fail = (message) => { $('error').textContent = message; $('error').hidden = !message; };
+
+document.title = $('title').textContent = s.game.title;
+$('sub').textContent = s.game.sub;
+$('needs').textContent = s.game.needs;
+for (const p of s.game.pickers) {
+  const input = Object.assign(document.createElement('input'), { type: 'file', accept: p.accept ?? '', webkitdirectory: !!p.folder, multiple: !p.folder, hidden: true });
+  const button = Object.assign(document.createElement('button'), { textContent: p.label });
+  button.onclick = () => input.click();
+  input.onchange = () => {
+    let files = [...input.files];
+    input.value = '';
+    // a folder: only the files the game needs, wherever they are in it
+    if (p.folder) files = files.filter((f) => p.folder.includes(f.name.toUpperCase()));
+    if (files.length) void upload(files);
+    else if (p.folder) fail('That folder does not hold the game\'s files.');
+  };
+  $('pickers').append(button, input);
+}
+$('again').onclick = () => show('setup', 'ready');
+$('quit').onclick = async () => {
+  await post('/api/quit').catch(() => {});
+  document.querySelector('main').textContent = 'The game has been closed. You can close this tab.';
+};
+
+async function upload(files) {
+  fail('');
+  show('work');
+  try {
+    for (const f of files) {
+      $('status').textContent = `Reading ${f.name}…`;
+      await post(`/api/upload?name=${encodeURIComponent(f.webkitRelativePath || f.name)}`, f);
+    }
+    await post('/api/install');
+  } catch (e) { fail(e.message); show('setup'); return; }
+  await follow();
+}
+
+async function follow() {
+  for (s = await getState(); s.busy; s = await getState()) {
+    show('work');
+    $('status').textContent = (s.log.trim().split('\n').pop() || 'Starting') + '…';
+    await new Promise((r) => setTimeout(r, 300));
+  }
+  fail(s.error ?? '');
+  $('folder').textContent = s.folder;
+  show(s.ready ? 'ready' : 'setup');
+}
+await follow();
+</script>
+</html>

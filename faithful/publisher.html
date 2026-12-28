@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Petz Publisher</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #008080; font: 11px "MS Sans Serif", Tahoma, sans-serif; }
+  #err { color: #fff; font-size: 14px; padding: 12px; white-space: pre-wrap; }
+  .pz-modal { background: none !important; }
+  .pz-modal > div { font-size: 11px !important; }
+</style>
+</head>
+<body>
+<div id="err"></div>
+<script type="module">
+// The Petz Publisher's page (publisherui.js): opened by index.html's Web > Petz Publisher.
+import { fetchBuf, fetchJson, getManifest, getPalette } from './assets.js';
+import './oberon.js';                                  // first: the modules import each other
+import { runPublisher } from './publisherui.js';
+
+const err = document.getElementById('err');
+try {
+  const manifest = await getManifest();
+  if (!manifest.Templates) throw new Error('The Publisher\'s files are not there. Extract the game data again with extract/extract.py.');
+  const io = { fetchBuf, fetchJson, manifest, palette: await getPalette(), exeTables: await fetchJson('exe_tables.json') };
+  await runPublisher(io, document.body);
+  err.textContent = 'The Petz Publisher is closed. Reload the page to open it again.';
+} catch (e) { err.textContent = e.stack || String(e); }
+</script>
+</body>
+</html>

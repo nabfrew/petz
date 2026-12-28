@@ -1,0 +1,260 @@
+{
+ "scene": "Beach",
+ "dll": "Beach.env",
+ "areaClass": "Area_Beach",
+ "vtable": "0x10005D50",
+ "kind": "area",
+ "base": "Beach",
+ "background": "BEACH",
+ "overrides": {
+  "RunUpdate +0x08": "0x10002800 (Area::RunUpdate; cloud countdown +0x91C: when 0 -> 140 + (rand()>>2)%140 and Start cloud[(rand()>>2)%3](+0x918) (0x10002874); plane countdown +0x920: when 0 -> 1386 + (rand()>>2)%1386 (0x100028B2), then (rand()>>2)%100 < 25 -> plane Start((rand()>>2)%100 < 50, +0x918 == 0) (0x10002903); every 14th tick once tick > +0x914: wave Start(1) (0x10002969), sound, +0x914 = tick + 14*(((rand()>>2)%100 < 25 ? 10 : 20) + (rand()>>2)%20) (0x100029DF); then ambient sounds via +0x12C)",
+  "RealFillOnce +0x1C": "0x10002D40",
+  "GetIsIndoor +0x3C": "0x100027A0 (returns false)",
+  "SetAdjRegion +0x4C": "0x10002B80",
+  "GetWorldBoundary +0xA4": "0x10002C90 (Area::GetWorldBoundary, then top -= 1000 at 0x10002C9F)",
+  "RealGoToArea +0x100": "0x10002CB0 (4 rand() then Area::RealGoToArea 0x005280D0, which calls InitTempAlpo at 0x0052814D: +0x914 = tick + 14*(5 + (rand()>>2)%10) wave timer; +0x918 = ((rand()>>2) signed %2 == 1) direction flag for clouds/planes; +0x91C = 140 + (rand()>>2)%140 first cloud; +0x920 = 420 + (rand()>>2)%420 first plane)",
+  "InitTempAlpo +0x110": "0x10002DB0",
+  "KillTempAlpo +0x114": "0x10003440 (deletes the 3 clouds +0x924..+0x92C, plane +0x930, wave +0x934, hermit crab +0x938; then every sprite of the area's host list whose vslot +0x18C(2) == 0x1A gets vslot +0x6C(1) (0x10003547))"
+ },
+ "flags": {},
+ "choices": {
+  "hermitCrab": {
+   "options": [
+    false,
+    true
+   ],
+   "default": false,
+   "doc": "InitTempAlpo 0x100030F6: (rand()>>2)%100 < 30 -> make \\Resource\\Toyz\\Hermit Crab.toy. First rand() of InitTempAlpo; RealGoToArea 0x10002CB0 makes 4 rand() calls just before it. default = no crab (the 70% case)."
+  },
+  "shell": {
+   "options": [
+    false,
+    true
+   ],
+   "default": false,
+   "doc": "InitTempAlpo 0x100031B0: (rand()>>2)%100 < 30 -> make a random shell (shellName). default = none (the 70% case)."
+  },
+  "shellName": {
+   "options": [
+    "Green Shell",
+    "Purple Shell",
+    "Red Shell",
+    "White Shell"
+   ],
+   "default": "Green Shell",
+   "doc": "0x100031BE: ((rand()>>2) signed % 4) indexes table 0x10008160, sprintf \"\\Resource\\Toyz\\%s.toy\" (0x100031DC). default = first option (arbitrary)."
+  }
+ },
+ "ledges": [],
+ "adjRegion": [
+  {
+   "rect": [
+    100,
+    450,
+    900,
+    650
+   ],
+   "list": 0,
+   "va": "0x10002BB8"
+  },
+  {
+   "rect": [
+    75,
+    350,
+    950,
+    650
+   ],
+   "list": 4,
+   "va": "0x10002BEB"
+  },
+  {
+   "rect": [
+    0,
+    0,
+    1024,
+    75
+   ],
+   "list": 6,
+   "va": "0x10002C18"
+  },
+  {
+   "rect": [
+    175,
+    300,
+    625,
+    425
+   ],
+   "list": 7,
+   "va": "0x10002C4B"
+  },
+  {
+   "rect": [
+    100,
+    450,
+    900,
+    650
+   ],
+   "list": 8,
+   "va": "0x10002C7E"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "cloud0",
+   "class": "Sprite_Clds (DLL, AlpoSprite subclass, vtable 0x1000569C)",
+   "created": "InitTempAlpo 0x10002EB1 (loop i=0, +0x924)",
+   "alpo": {
+    "name": "Clouds",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001D13"
+   },
+   "host": "Crib",
+   "filmstrip": "BEACH_CLOUDS",
+   "frame": null,
+   "rect": null,
+   "z": 0,
+   "sortFlag": false,
+   "draw": null,
+   "va": "0x10001BB0 ctor, 0x10001CF0 Init (+0x2DC), 0x10001EE0 Start (+0x2E0), 0x10001DF0 RunUpdate (Host subobject +0x3430 slot +0x08)",
+   "notes": "Init: LoadInfo \"Clouds\" (0x10001D21), Filmstrip \\Art\\Sprites\\Area\\Beach\\Beach_Clouds.flm (0x10001D9F), Oberon::AddAlpo (0x10001DAC): no group, no rect, not moved into the area -> not drawn at scene start (z 0 / sortFlag false = the AlpoSprite ctor's, 0x00520346/0x00520358; Start sets both). Start(dir) (area RunUpdate 0x10002874, first one 140..279 ticks after entry): returns if already in the current area (0x10001F89); group = PropA/B/C from table 0x10008144, index (rand()>>2)%2 if percentChance(50) (vslot +0x2BC, 0x10001F95) else (rand()>>2)%3; z = -50000 - {1000,2000,3000}[index] (table 0x100055D8, 0x10001FE5); sortFlag (0x10001FEB); Reset(0), JumpCut + PushGroup; rect = group bounds shifted by a dir-dependent offset with one rand() (0x10002098..0x10002103, dir = area +0x918; exact placement not transcribed), SetDrawRect (0x1000211C); speed +0x3BD8 = (rand()>>2)%40 * double[0x100059C8] + double table 0x100055E8[index] (0x10002151); MoveAlpoToHere (0x10002176)."
+  },
+  {
+   "id": "cloud1",
+   "class": "Sprite_Clds (DLL, vtable 0x1000569C)",
+   "created": "InitTempAlpo 0x10002EB1 (loop i=1, +0x928)",
+   "alpo": {
+    "name": "Clouds",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001D13"
+   },
+   "host": "Crib",
+   "filmstrip": "BEACH_CLOUDS",
+   "frame": null,
+   "rect": null,
+   "z": 0,
+   "sortFlag": false,
+   "draw": null,
+   "va": "0x10001CF0 Init",
+   "notes": "as cloud0"
+  },
+  {
+   "id": "cloud2",
+   "class": "Sprite_Clds (DLL, vtable 0x1000569C)",
+   "created": "InitTempAlpo 0x10002EB1 (loop i=2, +0x92C)",
+   "alpo": {
+    "name": "Clouds",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001D13"
+   },
+   "host": "Crib",
+   "filmstrip": "BEACH_CLOUDS",
+   "frame": null,
+   "rect": null,
+   "z": 0,
+   "sortFlag": false,
+   "draw": null,
+   "va": "0x10001CF0 Init",
+   "notes": "as cloud0"
+  },
+  {
+   "id": "plane",
+   "class": "Sprite_Plns (DLL, AlpoSprite subclass, vtable 0x10005A28)",
+   "created": "InitTempAlpo 0x10002FB0 (+0x930)",
+   "alpo": {
+    "name": "Planes",
+    "etype": 4,
+    "va": "Init LoadInfo 0x100022F3"
+   },
+   "host": "Crib",
+   "filmstrip": "BEACH_PLANES",
+   "frame": null,
+   "rect": null,
+   "z": 0,
+   "sortFlag": false,
+   "draw": null,
+   "va": "0x100022D0 Init (+0x2DC), 0x10002450 Start (+0x2E0), 0x100023B0 RunUpdate (+0x3430 slot +0x08)",
+   "notes": "Ctor inlined at 0x10002EF0 (AlpoSprite::AlpoSprite, vtable 0x10005A28). Init: LoadInfo \"Planes\", Beach_Planes.flm (0x1000237F), AddAlpo only -> not drawn at scene start. Start(a, b) (area RunUpdate 0x10002903: a = (rand()>>2)%100 < 50, b = (area +0x918 == 0); first chance 420..839 ticks after entry, then 25% per expiry): group = table 0x10008150 (PropA..PropD)[(b ? 0 : 2) + (a == 0)] (0x10002530..0x1000254E: b = 2nd arg at [esp+0x4c], a = 1st; all four groups play; b also picks the side and angle 0 / pi; speed 0x10005600[a == 0] = 2.0 / 1.6 + (rand()>>2)%40 * 0.01), z = -50000 (0x10002519), sortFlag, rect = group bounds shifted by an a-dependent offset with one rand() (0x100025CE..0x10002647, not transcribed), MoveAlpoToHere (0x1000269B)."
+  },
+  {
+   "id": "wave",
+   "class": "Sprite_Wave (DLL, Sprite_Prop subclass, vtable 0x10005EE4)",
+   "created": "InitTempAlpo 0x100030DD (+0x934)",
+   "alpo": {
+    "name": "Ocean Wave",
+    "etype": 4,
+    "adj": [
+     [
+      2,
+      36
+     ]
+    ],
+    "va": "InitProp (EType 4) then InitTempAlpo: the name 0x10003062, SetAdjValue(2, 0x24) 0x100030A2"
+   },
+   "filmstrip": "BEACH_WAVES",
+   "frame": null,
+   "rect": null,
+   "z": -50000,
+   "sortFlag": true,
+   "draw": null,
+   "inArea": false,
+   "va": "0x00563E10 Sprite_Prop::InitProp, 0x10001AA0 Start (+0x2E0), 0x10001120 RunUpdate (+0x3430 slot +0x08)",
+   "notes": "Ctor inlined at 0x10002FE0 (Sprite_Prop::Sprite_Prop 0x10003017). LoadInfo name \"Ocean Wave\" copied to +0x369A (0x10003088), vslot +0x190(2, 0x24) (0x100030A2), InitProp(id, libs, \"\\Art\\Sprites\\Area\\Beach\\Beach_Waves.flm\", 2, false, 0, 0): AddAlpo only, no frame/rect (as Back Yard's props) -> not drawn on entry. Start(1) from area RunUpdate (0x10002969) once tick > +0x914 (70..196 ticks after entry): Sprite_Prop::Start, then SetDrawPoint(x = (rand()>>2) % playpen width (no left offset), y = max(500, g_ShlGlobals+0x2B8) + (rand()>>2) % (percentChance(25) ? 50 : 25)) (0x10001B8A). z -50000 is Sprite_Prop's (Back Yard). Its RunUpdate 0x10001120 not traced."
+  }
+ ],
+ "toys": [
+  {
+   "name": "Beach Ball",
+   "at": [
+    580,
+    440
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10002D6E"
+  },
+  {
+   "name": "Green Flying Disk",
+   "at": [
+    140,
+    350
+   ],
+   "when": {
+    "product": [
+     1,
+     2
+    ]
+   },
+   "va": "0x10002D9F"
+  }
+ ],
+ "randomToys": [
+  {
+   "id": "hermitCrab",
+   "name": "Hermit Crab",
+   "when": {
+    "choice": "hermitCrab",
+    "is": true
+   },
+   "va": "0x10003116 DLLNew, 0x1000313A InitToy(1, NULL), 0x1000318B SetDrawPoint (+0x38), 0x1000319D MoveAlpoToHere(-1)",
+   "area": "R = playpen (g_ShlGlobals+0x2AC, 0x10002DD3); R.top = max(R.bottom - 250, GetHorizonAt(centre of R)) (vslot +0x6C at 0x10002E1E, compare 0x10002E2F); R inset by 50 on all sides (0x10002E4D -> 0x10003A80)",
+   "at": "x = R.left + (rand1>>2) % (R.right-R.left), y = R.top + (rand2>>2) % (R.bottom-R.top), rand1 drawn first (0x1000314A / 0x1000315F)",
+   "notes": "\\Resource\\Toyz\\Hermit Crab.toy, dynamic_cast (0x10003120) to ToySprite, kept in +0x938 (deleted by KillTempAlpo)."
+  },
+  {
+   "id": "shell",
+   "name": {
+    "choice": "shellName"
+   },
+   "when": {
+    "choice": "shell",
+    "is": true
+   },
+   "va": "0x100031FC DLLNew, 0x1000321C InitToy(1, NULL), 0x10003269 SetDrawPoint (+0x38), 0x10003275 MoveAlpoToHere(-1)",
+   "area": "same R as hermitCrab",
+   "at": "same formula as hermitCrab: x from the first rand() (0x1000322C), y from the second (0x10003241); both after the shellName rand() (0x100031B9)",
+   "notes": "Not kept in a member: survives KillTempAlpo unless its vslot +0x18C(2) == 0x1A (0x10003537)."
+  }
+ ],
+ "unused": []
+}

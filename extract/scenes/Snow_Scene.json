@@ -1,0 +1,575 @@
+{
+ "scene": "Snow_Scene",
+ "dll": "Snow Scene.env",
+ "areaClass": "Area_SnowScene",
+ "vtable": "0x100087A0",
+ "kind": "area",
+ "base": "SnowScene",
+ "background": "SNOWSCENE",
+ "overrides": {
+  "RunUpdate +0x08": "0x100027B0 (every 14th tick: snow/goose state machine, geese launch, host spawn via vslot +0x134)",
+  "RealFillOnce +0x1C": "0x10003E30",
+  "GetIsIndoor +0x3C": "0x100026F0 (returns false)",
+  "SetAdjRegion +0x4C": "0x10002CE0",
+  "GetHasMice +0x9C": "0x10002700 (returns false)",
+  "GetWorldBoundary +0xA4": "0x10002FD0 (Area::GetWorldBoundary, then top -= 1000 at 0x10002FDF)",
+  "PatchDownloadedScripts +0xA8": "0x10003E90",
+  "SetHostCharacterInfo +0xBC": "0x10004300",
+  "RealInitArea +0xC4": "0x10002FF0",
+  "RealExitArea +0x104": "0x10002790",
+  "InitTempAlpo +0x110": "0x10003A20",
+  "KillTempAlpo +0x114": "0x10003DA0",
+  "SpawnHost (new) +0x134": "0x10004060"
+ },
+ "flags": {},
+ "choices": {
+  "smoke": {
+   "options": [
+    true,
+    false
+   ],
+   "default": true,
+   "doc": "InitTempAlpo 0x10003C78: rand(); ((rand()>>2) & 0x80000001) normalised = signed (rand()>>2) % 2; smoke sprite created only when it is 0 (jne 0x10003C8D). It is the last rand() of InitTempAlpo; RealInitArea 0x10002FF0 makes 5 rand()/rand2() calls before it (+0x930 (rand()>>2)%100<25, +0x931 <5, +0x938 rand2, +0x93C <5, +0x944 rand2) that only seed RunUpdate state. default = shown (arbitrary first option)."
+  }
+ },
+ "ledges": [],
+ "adjRegion": [
+  {
+   "rect": [
+    0,
+    0,
+    1023,
+    45
+   ],
+   "list": 6,
+   "va": "0x10002CF6"
+  },
+  {
+   "rect": [
+    50,
+    279,
+    975,
+    767
+   ],
+   "list": 8,
+   "va": "0x10002D29"
+  },
+  {
+   "rect": [
+    50,
+    279,
+    975,
+    767
+   ],
+   "list": 4,
+   "va": "0x10002D56"
+  },
+  {
+   "rect": [
+    135,
+    83,
+    159,
+    273
+   ],
+   "list": 11,
+   "va": "0x10002D83"
+  },
+  {
+   "rect": [
+    139,
+    93,
+    180,
+    137
+   ],
+   "list": 11,
+   "va": "0x10002DB0"
+  },
+  {
+   "rect": [
+    139,
+    138,
+    188,
+    273
+   ],
+   "list": 11,
+   "va": "0x10002DE0"
+  },
+  {
+   "rect": [
+    168,
+    211,
+    210,
+    273
+   ],
+   "list": 11,
+   "va": "0x10002E10"
+  },
+  {
+   "rect": [
+    123,
+    97,
+    155,
+    127
+   ],
+   "list": 11,
+   "va": "0x10002E37"
+  },
+  {
+   "rect": [
+    120,
+    142,
+    155,
+    261
+   ],
+   "list": 11,
+   "va": "0x10002E64"
+  },
+  {
+   "rect": [
+    113,
+    211,
+    125,
+    255
+   ],
+   "list": 11,
+   "va": "0x10002E8E"
+  },
+  {
+   "rect": [
+    159,
+    93,
+    180,
+    137
+   ],
+   "list": 12,
+   "va": "0x10002EBB"
+  },
+  {
+   "rect": [
+    159,
+    138,
+    188,
+    273
+   ],
+   "list": 12,
+   "va": "0x10002EEB"
+  },
+  {
+   "rect": [
+    188,
+    211,
+    210,
+    273
+   ],
+   "list": 12,
+   "va": "0x10002F1B"
+  },
+  {
+   "rect": [
+    123,
+    97,
+    150,
+    127
+   ],
+   "list": 12,
+   "va": "0x10002F42"
+  },
+  {
+   "rect": [
+    120,
+    142,
+    135,
+    261
+   ],
+   "list": 12,
+   "va": "0x10002F5A"
+  },
+  {
+   "rect": [
+    113,
+    211,
+    120,
+    255
+   ],
+   "list": 12,
+   "va": "0x10002F8D"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "lair1",
+   "class": "Sprite_Lair (DLL subclass, vtable 0x10008FC4)",
+   "created": "RealInitArea 0x100030F3",
+   "alpo": {
+    "name": "Lair",
+    "etype": 3,
+    "adj": [
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      -1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      25,
+      60
+     ]
+    ],
+    "va": "Sprite_Lair::InitLair 0x0057A063 (EType 3), SetAdjValue 0x0057A0B7..0x0057A0EF"
+   },
+   "when": {
+    "not": {
+     "product": [
+      1
+     ]
+    }
+   },
+   "filmstrip": null,
+   "frame": null,
+   "rect": {
+    "rect": [
+     -50,
+     700,
+     -49,
+     701
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [],
+   "va": "0x0057A040 Sprite_Lair::InitLair (path NULL)",
+   "notes": "Rect built at 0x100030C2. InitLair with a NULL filmstrip path only does SetDrawRect(rect): invisible 1x1 off-screen lair (pets 'go home' off the left edge). Moved into the area via vslot +0x14 at 0x100031A3. Skipped when product == 1 (cmp at 0x10003021)."
+  },
+  {
+   "id": "lair2",
+   "class": "Sprite_Lair (DLL subclass, vtable 0x10008FC4)",
+   "created": "RealInitArea 0x10003191",
+   "alpo": {
+    "name": "Lair",
+    "etype": 3,
+    "adj": [
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      -1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      25,
+      60
+     ]
+    ],
+    "va": "Sprite_Lair::InitLair 0x0057A063 (EType 3), SetAdjValue 0x0057A0B7..0x0057A0EF"
+   },
+   "when": {
+    "not": {
+     "product": [
+      1
+     ]
+    }
+   },
+   "filmstrip": null,
+   "frame": null,
+   "rect": {
+    "rect": [
+     1100,
+     275,
+     1101,
+     276
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [],
+   "va": "0x0057A040 Sprite_Lair::InitLair (path NULL)",
+   "notes": "Rect built at 0x10003164; off the right edge; moved in at 0x100031B3."
+  },
+  {
+   "id": "actCold",
+   "class": "Sprite_Util (vtable 0x10008CC4)",
+   "created": "RealInitArea 0x1000332C",
+   "alpo": {
+    "name": "ActCold",
+    "etype": 5,
+    "va": "InitUtil (EType -1), then the name 0x10003333 and SetAdjValue(0, 5) 0x10003368"
+   },
+   "host": "Crib",
+   "filmstrip": null,
+   "frame": null,
+   "rect": null,
+   "z": null,
+   "sortFlag": null,
+   "draw": [],
+   "va": "0x00566FE0 Sprite_Util::InitUtil",
+   "notes": "\"ActCold\" goal carrier, area +0x95C. InitUtil = LoadInfo + Oberon::AddAlpo only: stays in the Crib host, never drawn."
+  },
+  {
+   "id": "runAndSlide",
+   "class": "Sprite_Util subclass (DLL, vtable 0x100089B4)",
+   "created": "RealInitArea 0x10003428",
+   "alpo": {
+    "name": "RunAndSlide",
+    "etype": 5,
+    "va": "InitUtil (EType -1), then the name 0x10003430 and SetAdjValue(0, 5) 0x10003464"
+   },
+   "host": "Crib",
+   "filmstrip": null,
+   "frame": null,
+   "rect": null,
+   "z": null,
+   "sortFlag": null,
+   "draw": [],
+   "va": "0x00566FE0 Sprite_Util::InitUtil",
+   "notes": "\"RunAndSlide\" goal carrier, area +0x960; never drawn."
+  },
+  {
+   "id": "snowField",
+   "class": "Sprite_Snow (DLL, vtable 0x10007718)",
+   "created": "InitTempAlpo 0x10003A90",
+   "alpo": {
+    "name": "Snow",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001281"
+   },
+   "filmstrip": null,
+   "frame": null,
+   "rect": {
+    "rect": [
+     0,
+     300,
+     1024,
+     768
+    ]
+   },
+   "z": -60000,
+   "sortFlag": true,
+   "draw": [],
+   "va": "0x10001270 Init, 0x10001220 Draw (ret 0x10)",
+   "notes": "LoadInfo name \"Snow\" (0x10001284). z=0xFFFF15A0 at 0x100012A7, sortFlag at 0x100012B1, SetDrawRect 0x100012D8; MoveAlpoToHere(-1) 0x10003AA5. Draw is empty: an invisible click target over the snow ground that makes \\Resource\\Toyz\\Snowballz.toy (refs 0x10001315, 0x100016C0)."
+  },
+  {
+   "id": "tree0",
+   "class": "Sprite_Tree (DLL, vtable 0x10007A68)",
+   "created": "InitTempAlpo 0x10003BA1 (loop i=0)",
+   "alpo": {
+    "name": "Trees",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001895"
+   },
+   "filmstrip": "TREE_X1",
+   "frame": {
+    "index": 0
+   },
+   "rect": {
+    "topLeft": [
+     0,
+     22
+    ]
+   },
+   "z": -45000,
+   "sortFlag": true,
+   "va": "0x10001870 Init",
+   "notes": "Init: LoadFilmstrip \\Art\\Sprites\\Area\\Tree_X1.flm, Reset(0), PushFrame(i) 0x10001943, AddAlpo, z=0xFFFF5038 at 0x10001962, sortFlag 0x1000196C; rect = GetBounds(i) moved to top-left (table 0x10007678[i*8], 0x1000767C[i*8]) 0x1000197B/0x10001990, SetDrawRect 0x100019C7, MoveAlpoToHere(-1), UpdateFilmstripAndRect 0x100019DD (pops frame i; rect already centred so unchanged). Snow-covered tree tops in front of the background; area +0x97C[i]."
+  },
+  {
+   "id": "tree1",
+   "class": "Sprite_Tree (DLL, vtable 0x10007A68)",
+   "created": "InitTempAlpo 0x10003BA1 (loop i=1)",
+   "alpo": {
+    "name": "Trees",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001895"
+   },
+   "filmstrip": "TREE_X1",
+   "frame": {
+    "index": 1
+   },
+   "rect": {
+    "topLeft": [
+     41,
+     1
+    ]
+   },
+   "z": -45000,
+   "sortFlag": true,
+   "va": "0x10001870 Init"
+  },
+  {
+   "id": "tree2",
+   "class": "Sprite_Tree (DLL, vtable 0x10007A68)",
+   "created": "InitTempAlpo 0x10003BA1 (loop i=2)",
+   "alpo": {
+    "name": "Trees",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001895"
+   },
+   "filmstrip": "TREE_X1",
+   "frame": {
+    "index": 2
+   },
+   "rect": {
+    "topLeft": [
+     856,
+     1
+    ]
+   },
+   "z": -45000,
+   "sortFlag": true,
+   "va": "0x10001870 Init"
+  },
+  {
+   "id": "tree3",
+   "class": "Sprite_Tree (DLL, vtable 0x10007A68)",
+   "created": "InitTempAlpo 0x10003BA1 (loop i=3)",
+   "alpo": {
+    "name": "Trees",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001895"
+   },
+   "filmstrip": "TREE_X1",
+   "frame": {
+    "index": 3
+   },
+   "rect": {
+    "topLeft": [
+     991,
+     41
+    ]
+   },
+   "z": -45000,
+   "sortFlag": true,
+   "va": "0x10001870 Init"
+  },
+  {
+   "id": "geeseNS",
+   "class": "Sprite_GeeseNS (DLL, vtable 0x10008124)",
+   "created": "InitTempAlpo 0x10003C19",
+   "alpo": {
+    "name": "GeeseNS",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001E93"
+   },
+   "host": "Crib",
+   "filmstrip": "GEES_V1",
+   "frame": null,
+   "rect": null,
+   "z": -50000,
+   "sortFlag": null,
+   "va": "0x10001E70 Init",
+   "notes": "Init: LoadInfo \"GeeseNS\", Gees_V1.flm, Reset(0), AddAlpo, z=0xFFFF3CB0 (0x10001F47). No rect, no frame, not moved into the area: invisible at scene start. RunUpdate (0x10002AC6.., 0x10002C50..) launches FlyA/FlyB at random times."
+  },
+  {
+   "id": "geeseEW",
+   "class": "Sprite_GeeseEW (DLL, vtable 0x1000846C)",
+   "created": "InitTempAlpo 0x10003C72",
+   "alpo": {
+    "name": "GeeseEW",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10002283"
+   },
+   "host": "Crib",
+   "filmstrip": "GEES_H1",
+   "frame": null,
+   "rect": null,
+   "z": -50000,
+   "sortFlag": null,
+   "va": "0x10002260 Init",
+   "notes": "As geeseNS with LoadInfo \"GeeseEW\", Gees_H1.flm; z at 0x10002337."
+  },
+  {
+   "id": "smoke",
+   "class": "Sprite_Smoke (DLL, vtable 0x10007DDC)",
+   "created": "InitTempAlpo 0x10003D78",
+   "alpo": {
+    "name": "Smoke",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001B75"
+   },
+   "when": {
+    "choice": "smoke",
+    "is": true
+   },
+   "filmstrip": "SMKE_X1",
+   "frame": {
+    "group": "Smoke"
+   },
+   "rect": {
+    "topLeft": [
+     583,
+     0
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "va": "0x10001B50 Init",
+   "notes": "Init: Smke_X1.flm, Reset(0), PushGroup(\"Smoke\") 0x10001C20, AddAlpo, z=0xFFFF3CB0 0x10001C40, sortFlag 0x10001C4A; rect = GetBounds(GetCommentIndex(\"Smoke\")) (frame 0) moved to top-left (0x10007698, 0x1000769C) = (583,0); SetDrawRect 0x10001CA0, MoveAlpoToHere 0x10001CAC, UpdateFilmstripAndRect 0x10001CB6. Chimney smoke, animates the 24-frame Smoke group."
+  }
+ ],
+ "toys": [
+  {
+   "name": "Coal Bag",
+   "at": [
+    280,
+    300
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10003E4E"
+  },
+  {
+   "name": "Sled",
+   "at": [
+    580,
+    440
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10003E71"
+  }
+ ],
+ "hosts": [
+  {
+   "lnz": "sd-snowhost.lnz",
+   "id": "0x3F9",
+   "kind": "dog",
+   "at": null,
+   "va": "0x100040CA",
+   "script": "BEvent_Dog_Sd_snowhost.txt",
+   "key": "Snow DogHostInfo Key"
+  },
+  {
+   "lnz": "rd-snowhost.lnz",
+   "id": "0x3EF",
+   "kind": "cat",
+   "at": null,
+   "va": "0x100040B4",
+   "script": "BEvent_Cat_Rd_snowhost.txt",
+   "key": "Snow CatHostInfo Key"
+  }
+ ],
+ "unused": []
+}

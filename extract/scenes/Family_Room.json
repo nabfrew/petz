@@ -1,0 +1,407 @@
+{
+ "scene": "Family_Room",
+ "dll": "Family Room.env",
+ "areaClass": "Area_FamilyRoom",
+ "vtable": "0x10006070",
+ "kind": "area",
+ "base": "FamilyRoom",
+ "background": "FAMILYROOM",
+ "overrides": {
+  "RealFillOnce +0x1C": "0x10002E50",
+  "SetAdjRegion +0x4C": "0x10002F50",
+  "GetHasMice +0x9C": "0x100033D0 (returns true)",
+  "RealInitArea +0xC4": "0x10002B30",
+  "InitTempAlpo +0x110": "0x10003130",
+  "KillTempAlpo +0x114": "0x10003250"
+ },
+ "flags": {
+  "fireBurning": {
+   "default": false,
+   "persist": "%s %d's Burn",
+   "va": "0x100014F1",
+   "doc": "Sprite_Fire +0x3C78; ctor sets 0; toggled by clicking the fire (0x10001540)"
+  },
+  "windowOpen": {
+   "default": false,
+   "persist": "%s %d's Open",
+   "va": "0x100028A3",
+   "doc": "Sprite_WinF +0x3C68; ctor 0x10002510 sets 0; Draw 0x10002B00 draws OpenA only when set"
+  }
+ },
+ "ledges": [
+  {
+   "rect": [
+    320,
+    115,
+    735,
+    125
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x10002B9E"
+  },
+  {
+   "rect": [
+    125,
+    235,
+    205,
+    250
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x10002C09"
+  }
+ ],
+ "adjRegion": [
+  {
+   "rect": [
+    0,
+    0,
+    243,
+    140
+   ],
+   "list": 3,
+   "va": "0x10002F69"
+  },
+  {
+   "rect": [
+    0,
+    140,
+    111,
+    224
+   ],
+   "list": 3,
+   "va": "0x10002F99"
+  },
+  {
+   "rect": [
+    0,
+    224,
+    82,
+    289
+   ],
+   "list": 3,
+   "va": "0x10002FC3"
+  },
+  {
+   "rect": [
+    243,
+    135,
+    317,
+    289
+   ],
+   "list": 3,
+   "va": "0x10002FF3"
+  },
+  {
+   "rect": [
+    243,
+    0,
+    300,
+    135
+   ],
+   "list": 3,
+   "va": "0x10003020"
+  },
+  {
+   "rect": [
+    300,
+    0,
+    755,
+    116
+   ],
+   "list": 3,
+   "va": "0x1000304A"
+  },
+  {
+   "rect": [
+    755,
+    0,
+    813,
+    289
+   ],
+   "list": 3,
+   "va": "0x10003077"
+  },
+  {
+   "rect": [
+    735,
+    135,
+    755,
+    289
+   ],
+   "list": 3,
+   "va": "0x100030C0"
+  },
+  {
+   "rect": [
+    126,
+    140,
+    224,
+    152
+   ],
+   "list": 3,
+   "va": "0x100030F3"
+  },
+  {
+   "rect": [
+    813,
+    233,
+    1024,
+    289
+   ],
+   "list": 3,
+   "va": "0x10003126"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "lairA",
+   "class": "Sprite_Lair (DLL subclass, vtable 0x10005D40)",
+   "created": "RealInitArea 0x10002CE8",
+   "alpo": {
+    "name": "Lair",
+    "etype": 3,
+    "adj": [
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      -1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      25,
+      60
+     ]
+    ],
+    "va": "Sprite_Lair::InitLair 0x0057A063 (EType 3), SetAdjValue 0x0057A0B7..0x0057A0EF"
+   },
+   "when": {
+    "not": {
+     "product": [
+      1
+     ]
+    }
+   },
+   "filmstrip": "FAMILYROOM_LAIR_A",
+   "frame": {
+    "group": "LairA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "va": "0x0057A040 Sprite_Lair::InitLair",
+   "notes": "InitLair JumpCuts to LairA and SetDrawRect(GetBounds(LairA)); z=-50000. Skipped when g_ShlGlobals+0x278 == 1 (Dogz only) at 0x10002C32. LairB = a pet inside (FixFrame 0x0057A3E0)."
+  },
+  {
+   "id": "lairB",
+   "class": "Sprite_Lair (DLL subclass, vtable 0x10005D40)",
+   "created": "RealInitArea 0x10002D6B",
+   "alpo": {
+    "name": "Lair",
+    "etype": 3,
+    "adj": [
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      -1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      25,
+      60
+     ]
+    ],
+    "va": "Sprite_Lair::InitLair 0x0057A063 (EType 3), SetAdjValue 0x0057A0B7..0x0057A0EF"
+   },
+   "when": {
+    "not": {
+     "product": [
+      1
+     ]
+    }
+   },
+   "filmstrip": "FAMILYROOM_LAIR_B",
+   "frame": {
+    "group": "LairA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "va": "0x0057A040 Sprite_Lair::InitLair"
+  },
+  {
+   "id": "fire",
+   "sounds": "Area/Family_Room/SOUNDS_AREA_FAMILYROOM_FIRE",
+   "soundsVa": "0x100014AB",
+   "class": "Sprite_Fire (DLL, vtable 0x10005690)",
+   "created": "InitTempAlpo 0x100031AF",
+   "alpo": {
+    "name": "Fire",
+    "etype": 5,
+    "va": "Init LoadInfo 0x10001394"
+   },
+   "filmstrip": "FAMILYROOM_FIRE",
+   "frame": {
+    "group": "FireA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "draw": [
+    {
+     "main": true
+    },
+    {
+     "frame": {
+      "group": "KnobA"
+     },
+     "at": "bounds",
+     "when": {
+      "flag": "fireBurning"
+     }
+    }
+   ],
+   "va": "0x10001370 Init, 0x10001A10 Draw, 0x10001920 FixRects",
+   "notes": "Init JumpCuts to FireA, SetDrawRect(GetBounds(FireA)), z=-50000. Draw = AlpoSprite::Draw then, if burning (+0x3C78), KnobA at FixRects' rect (+0x3C68 = KnobA bounds shifted by rect.tl - curFrame.tl). Clicking pushes BurnA (0x100016CD)."
+  },
+  {
+   "id": "window",
+   "sounds": "Area/Family_Room/SOUNDS_AREA_FAMILYROOM_WINDOW",
+   "soundsVa": "0x1000284B",
+   "class": "Sprite_WinF (DLL, vtable 0x10005A2C)",
+   "created": "InitTempAlpo 0x1000321D",
+   "alpo": {
+    "name": "Window",
+    "etype": 5,
+    "va": "Init LoadInfo 0x10002734"
+   },
+   "filmstrip": "FAMILYROOM_WINDOWA",
+   "frame": {
+    "group": "OpenA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "draw": [
+    {
+     "main": true,
+     "when": {
+      "flag": "windowOpen"
+     }
+    }
+   ],
+   "va": "0x10002710 Init, 0x10002B00 Draw",
+   "notes": "The closed window is part of the background; OpenA is drawn only while open."
+  }
+ ],
+ "toys": [
+  {
+   "name": "Cuckoo Clock",
+   "at": [
+    140,
+    55
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10002E80"
+  },
+  {
+   "name": "Yellow Picture Frame",
+   "at": [
+    547,
+    55
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10002E9F"
+  },
+  {
+   "name": "White Pillow",
+   "at": [
+    355,
+    405
+   ],
+   "when": {
+    "product": [
+     0,
+     2
+    ]
+   },
+   "va": "0x10002ECF"
+  },
+  {
+   "name": "Wool Scratching Post",
+   "at": [
+    85,
+    470
+   ],
+   "when": {
+    "product": [
+     0,
+     2
+    ]
+   },
+   "va": "0x10002EF2"
+  },
+  {
+   "name": "Blue Pillow",
+   "at": [
+    428,
+    430
+   ],
+   "when": {
+    "product": [
+     1,
+     2
+    ]
+   },
+   "va": "0x10002F1F"
+  },
+  {
+   "name": "Blue Dog Brush",
+   "at": [
+    380,
+    109
+   ],
+   "when": {
+    "product": [
+     1,
+     2
+    ]
+   },
+   "va": "0x10002F42"
+  }
+ ],
+ "unused": [
+  "FAMILYROOM_SEAT (no code references it)"
+ ]
+}

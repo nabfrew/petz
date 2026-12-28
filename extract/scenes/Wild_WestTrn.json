@@ -1,0 +1,88 @@
+{
+ "scene": "Wild_WestTrn",
+ "dll": "Wild WestTrn.env",
+ "areaClass": "Area_WildWestTrn",
+ "vtable": "0x10002288",
+ "kind": "transition",
+ "base": "WildWestTrn",
+ "background": "WILDWESTTRN",
+ "schemaNotes": {
+  "kind 'transition'": "a TransitionArea (exe 0x00529F60, vtable 0x0059CC00) subclass: shows its background for a fixed number of RunUpdate calls, then switches to the destination scene. RCDATA 1003 kind = 33.",
+  "transition": "the timing/next-scene logic; fields of TransitionArea: +0x90C firstVisit (ctor sets 1, 0x00529FE8), +0x910 update counter, +0x914 duration on the first visit, +0x918 duration on later visits, +0x91C duration of the current visit.",
+  "ambient": "sound index = line of SOUNDS_AREA_<base>.txt after the 'Sounds root path' header; args are DownloadArea::PlaySoundIndexMaybe(idx, bool, volume, pan, int) 0x00529A30.",
+  "baseBehaviour": "what the exe TransitionArea does that a normal DownloadArea does not (read from its disassembly), so the port does not apply the DownloadArea defaults."
+ },
+ "overrides": {
+  "RunUpdate +0x08": "0x10001240 (TransitionArea::RunUpdate 0x0052A210, then the one-shot ambient sound)",
+  "RealExitArea +0x104": "0x100012A0 (clears +0x920 (soundPlayed), then jmp TransitionArea::RealExitArea 0x0052A3B0)"
+ },
+ "construct": "GetSprite 0x100012E0: new 0x930 bytes, TransitionArea::TransitionArea (0x10001342), vtables set (0x10001351..0x1000136A); +0x918 = 28 (0x10001372), +0x914 = 56 (0x1000137C), +0x920 soundPlayed = false (0x10001386). No other DLL code: the DLL has no SetAdjRegion, RealInitArea, RealFillOnce, InitTempAlpo or prop sprite classes (dllvtbl --find 0x0059CC00 / 0x0059C550).",
+ "flags": {
+  "firstVisit": {
+   "default": true,
+   "va": "+0x90C, set to 1 by the TransitionArea ctor only; RealGoToArea 0x0052A2A0 clears it and picks the 56-update duration"
+  }
+ },
+ "transition": {
+  "next": {
+   "scene": "Wild West",
+   "doc": "TransitionArea::RunUpdate copies the current area's name (*(g_Oberon+0x10) + 0x322, 0x0052A237..0x0052A268), cuts the last strlen(\"Trn\") = 3 characters (0x0052A26A..0x0052A285, string 0x0062296C) and passes it to 0x0054AF90 (on g_Oberon, 0x0052A292), which looks the name up in Oberon's area list (+0x34/+0x38, comparing each area's +0x322) and makes it the area to go to."
+  },
+  "durationFirst": {
+   "value": 56,
+   "va": "0x1000137C (+0x914)"
+  },
+  "durationLater": {
+   "value": 28,
+   "va": "0x10001372 (+0x918)"
+  },
+  "doc": "RealGoToArea 0x0052A2A0: counter +0x910 = 0 (0x0052A2BF); if firstVisit (+0x90C): firstVisit = 0 and duration = +0x914 (0x0052A2CB..0x0052A2D8) else duration = +0x918 (0x0052A2E0..0x0052A2E6). RunUpdate 0x0052A210: Host::RunUpdate, then ++counter (0x0052A22A); if counter > duration (0x0052A233 jle) switch to 'next' (repeated on every later update until the switch happens). firstVisit is a field of the area object, set to 1 only by its ctor: only the first visit after the area object is created lasts 56 updates (when area objects are created/destroyed: see tbd)."
+ },
+ "ambient": [
+  {
+   "when": "first RunUpdate of each visit (+0x920 soundPlayed clear, 0x1000124C)",
+   "doc": "PlaySoundIndexMaybe(240 + ((rand()>>2) % 25), false, 100, 0, 0) via vslot +0x12C (0x10001280); then soundPlayed = true (0x10001286). RealExitArea clears it (0x100012A0).",
+   "va": "rand 0x10001261, mod 0x1000126B, base 0x10001274",
+   "sounds": [
+    "coyote01.wav",
+    "coyote02.wav",
+    "coyote03.wav",
+    "creak01.wav",
+    "creak02.wav",
+    "creak03.wav",
+    "desbird01.wav",
+    "desbird02.wav",
+    "desbird03.wav",
+    "desbird04.wav",
+    "desbird06.wav",
+    "desbird07.wav",
+    "desbird08.wav",
+    "desbirdchirp01.wav",
+    "desbirdchirp02.wav",
+    "desbirdchirp03.wav",
+    "env_frogs00.wav",
+    "env_wildwind01.wav",
+    "env_wildwind02.wav",
+    "env_wildwind03.wav",
+    "train01.wav",
+    "train02.wav",
+    "Piano01.wav",
+    "Piano02.wav",
+    "Piano03.wav"
+   ]
+  }
+ ],
+ "baseBehaviour": {
+  "RealInitArea": "TransitionArea::RealInitArea 0x0052A0B0 does not call DownloadArea::RealInitArea: it only does LoadString(1002) (0x0052A11C), XSoundInit(\"\\Art\\Sprites\\Area\\<base>\\Sounds_Area_<base>.txt\") (0x0052A14C/0x0052A15F), the s_AreaLoc setup, Oberon::AddArea (0x0052A1E4), Host::InitHost(3, 0, 0) (0x0052A1F1) and vslot +0x4C SetAdjRegion = Area::SetAdjRegion 0x00526ED0, an empty ret (0x0052A1FA). No SurfaceMap is created (the SRF resource is never loaded; area+0x8C8 stays 0 from DownloadArea::DownloadArea 0x005288CF), no BEvent banner file, no LoadToyz.",
+  "RealGoToArea": "TransitionArea::RealGoToArea 0x0052A2A0: g_ShlGlobals+0x274 = GetShlMode() (= 2, not overridden) (0x0052A2B1), timer setup, hides the g_DlgGlobals+0x24 window when it is a window and g_DlgGlobals+0x28 is set (ShowWindow(.., 0) 0x0052A32A), LoadBackground (+0x44, 0x0052A334), moves g_CursorSprite into the area (0x0052A346), MoveMyWindow/ShowMyWindow, InitTempAlpo (+0x110 = Area::InitTempAlpo 0x005270E0, an empty ret), FixSpritesOffscreen, FixZOrder. Unlike Area::RealGoToArea it does not move the pets in (no HidePetz/MovePetz call).",
+  "LoadToyz/SaveToyz": "empty (0x0052A000 / 0x0052A010)",
+  "GetPetzMenuEnabled": "false (0x0052A020)"
+ },
+ "ledges": [],
+ "adjRegion": [],
+ "sprites": [],
+ "toys": [],
+ "unused": [
+  "SRF WILDWESTTRN: present in the DLL but TransitionArea::RealInitArea never loads a surface map"
+ ]
+}

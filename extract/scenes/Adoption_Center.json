@@ -1,0 +1,327 @@
+{
+ "scene": "Adoption_Center",
+ "dll": "Adoption Center.env",
+ "areaClass": "Area_AdoptionCenter",
+ "vtable": "0x100035A8",
+ "kind": "area",
+ "base": "AdoptionCenter",
+ "background": "ADOPTIONCENTER",
+ "schemaNotes": {
+  "adjRegion[].list": "EAreaAdj index: rect appended to the XRegion at (*(area+0x65C)) + list*0x34 (Area::GetAdjRegion 0x00526EB0). va = the rect-ctor call (pushes = [l,t,r,b] right to left) or, for rects written with direct stores, the XRegion::RealAppend call.",
+  "choices": "random state rolled at init (as South_Seas_Island): options, default = the most likely case, doc = how it is rolled.",
+  "ambient": "rand-driven sounds from RunUpdate; sound index = line of SOUNDS_AREA_<base>.txt after the 'Sounds root path' header (index 240 = 241st path). Args are DownloadArea::PlaySoundIndexMaybe(idx, bool, volume, pan, int) 0x00529A30.",
+  "spawns": "sprites created later by RunUpdate (not part of the initial composition), with the exact rand() order.",
+  "exeSide": "behaviour that lives in exe classes the DLL only instantiates; listed so the port knows where to look. Not transcribed here.",
+  "globals": "writes to g_ShlGlobals (0x00640A40) fields done by the DLL code."
+ },
+ "overrides": {
+  "RunUpdate +0x08": "0x10001900 (Area::RunUpdate 0x005272C0, then every 14th tick (g_ShlGlobals+0x360 % 14 == 0, 0x1000193B): bird sounds (ambient) and the butterfly spawn (spawns))",
+  "RealFillOnce +0x1C": "0x10001840",
+  "GetIsIndoor +0x3C": "0x10001200 (returns false)",
+  "SetAdjRegion +0x4C": "0x100015B0",
+  "GetPetzMenuEnabled +0x8C": "0x10001210 (returns false; base Area returns true 0x00526FA0)",
+  "GetWorldBoundary +0xA4": "0x10001CC0 (Area::GetWorldBoundary, then top -= 1000 at 0x10001CCF)",
+  "RealInitArea +0xC4": "0x10001320",
+  "GetMoveCase +0xC8": "0x10001220 (returns false; base true 0x00527040)",
+  "GetMovePetz +0xCC": "0x10001230 (returns false; base true 0x00527050)",
+  "GetShlMode +0xE4": "0x10001240 (returns 0; base Area returns 2 0x00527090)",
+  "RealGoToArea +0x100": "0x10001C20 (sets g_ShlGlobals+0x368, see globals; then g_Adpt->LoadPetzBMPs 0x00559E80, g_Adpt->AreaGoToCode 0x005597B0, Area::RealGoToArea 0x005280D0)",
+  "RealExitArea +0x104": "0x10001CA0 (g_Adpt->KillPetz 0x00559C80, then Area::RealExitArea 0x005282D0 directly: DownloadArea::RealExitArea's XSound::XSoundStopAll (0x005299B9) is skipped)"
+ },
+ "construct": "GetSprite 0x10001D10: new 0x920 bytes, DownloadArea::DownloadArea, vtables set; then g_Adpt (XTSmartPtr<Sprite_Adpt> 0x00643D88) is reset to NULL via 0x100021B0 (push 0 at 0x10001D9B).",
+ "flags": {},
+ "choices": {
+  "birdsChirping": {
+   "options": [
+    false,
+    true
+   ],
+   "default": false,
+   "doc": "area +0x90C = (rand()>>2)%100 < 25, rolled in RealInitArea (0x1000140B..0x10001424), the only rand() of the init. Re-rolled by RunUpdate (see ambient). default = the 75% case."
+  }
+ },
+ "ledges": [
+  {
+   "rect": [
+    720,
+    191,
+    975,
+    193
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x10001485",
+   "notes": "Ledge::Ledge(&rect, 1, 1); rect stored at 0x10001465..0x1000147D; vtable then set to 0x100036E8 (0x1000148B; XDLink::Detach/AttachTo thunks + the scalar deleting dtor 0x10001560 calling Ledge::~Ledge, i.e. no behaviour change); appended to area+0x650 inline (0x10001495..0x1000154A)."
+  }
+ ],
+ "adjRegion": [
+  {
+   "rect": [
+    50,
+    350,
+    230,
+    750
+   ],
+   "list": 0,
+   "va": "0x100015CC"
+  },
+  {
+   "rect": [
+    500,
+    350,
+    950,
+    550
+   ],
+   "list": 0,
+   "va": "0x100015FC"
+  },
+  {
+   "rect": [
+    0,
+    320,
+    240,
+    768
+   ],
+   "list": 2,
+   "va": "0x10001623"
+  },
+  {
+   "rect": [
+    240,
+    333,
+    279,
+    374
+   ],
+   "list": 2,
+   "va": "0x10001650"
+  },
+  {
+   "rect": [
+    240,
+    606,
+    345,
+    768
+   ],
+   "list": 2,
+   "va": "0x1000167D"
+  },
+  {
+   "rect": [
+    345,
+    666,
+    475,
+    768
+   ],
+   "list": 2,
+   "va": "0x100016AA"
+  },
+  {
+   "rect": [
+    462,
+    320,
+    1024,
+    560
+   ],
+   "list": 2,
+   "va": "0x100016D7"
+  },
+  {
+   "rect": [
+    406,
+    396,
+    462,
+    521
+   ],
+   "list": 2,
+   "va": "0x10001704"
+  },
+  {
+   "rect": [
+    567,
+    560,
+    1024,
+    635
+   ],
+   "list": 2,
+   "va": "0x10001731"
+  },
+  {
+   "rect": [
+    675,
+    635,
+    1024,
+    700
+   ],
+   "list": 2,
+   "va": "0x1000175E"
+  },
+  {
+   "rect": [
+    842,
+    700,
+    1024,
+    768
+   ],
+   "list": 2,
+   "va": "0x1000178B"
+  },
+  {
+   "rect": [
+    50,
+    350,
+    230,
+    750
+   ],
+   "list": 8,
+   "va": "0x100017B5"
+  },
+  {
+   "rect": [
+    500,
+    350,
+    950,
+    550
+   ],
+   "list": 8,
+   "va": "0x100017FE (direct stores 0x100017DE..0x100017F6)"
+  },
+  {
+   "rect": [
+    830,
+    310,
+    831,
+    311
+   ],
+   "list": 9,
+   "va": "0x10001831 (direct stores 0x10001804..0x10001829)"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "adpt",
+   "sounds": "Petz_4_Rez/SOUNDS_ADPT",
+   "soundsVa": "0x005590D0",
+   "class": "Sprite_Adpt (exe class 0x00558B50; DLL subclass vtable 0x10003718 overrides only the dtor 0x10001580)",
+   "created": "RealInitArea 0x10001369 (new 0x3D34 bytes at 0x10001349)",
+   "filmstrip": "ADPT",
+   "frame": {
+    "byProduct": [
+     0,
+     1,
+     2
+    ],
+    "va": "0x00558F45..0x00558F97 (frame field +0x1A = product)"
+   },
+   "rect": "bounds",
+   "z": -40000,
+   "sortFlag": true,
+   "inArea": true,
+   "va": "z 0x00558EAB, sortFlag 0x00558EB5 (Sprite_Adpt::InitAdpt 0x00558E60)",
+   "notes": "Stored in g_Adpt+0xC (smart ptr, 0x100013BE), then InitAdpt(GetNewSessionID(1000)) (0x100013F2) and area vslot +0x14 Host::MoveAlpoInside(adpt, NULL) (0x10001408). InitAdpt also loads AdptIcon_CatF/CatM/DogF/DogM.flm (0x00558FDF..0x005590B7), Sounds_Adpt.txt (0x005590D0) and creates a Sprite_Door (0x0055911E). Everything shown in the Adoption Center beyond the background comes from this exe class.",
+   "filmstripNote": "ADPT (Petz 4 Rez.dll, \\Art\\Sprites\\Adpt\\Adpt.flm, loaded by InitAdpt 0x00558F40)",
+   "filmstripDir": "Petz_4_Rez",
+   "frameNote": "exe-side: InitAdpt sets the filmstrip frame field (+0x1A) from the product g_ShlGlobals+0x278 (0x00558F45..0x00558F97)",
+   "rectNote": "exe-side: SetDrawRect(GetBounds(...)) at 0x00558FAD",
+   "draw": [
+    {
+     "main": true
+    }
+   ]
+  }
+ ],
+ "toys": [
+  {
+   "name": "Milk Bottle",
+   "at": [
+    112,
+    315
+   ],
+   "when": {
+    "product": [
+     0,
+     2
+    ]
+   },
+   "va": "0x10001874"
+  },
+  {
+   "name": "Yarn Ball",
+   "at": [
+    495,
+    435
+   ],
+   "when": {
+    "product": [
+     0,
+     2
+    ]
+   },
+   "va": "0x10001897"
+  },
+  {
+   "name": "Bone",
+   "at": [
+    200,
+    415
+   ],
+   "when": {
+    "product": [
+     1,
+     2
+    ]
+   },
+   "va": "0x100018C4"
+  },
+  {
+   "name": "Rubber Star Ball",
+   "at": [
+    85,
+    338
+   ],
+   "when": {
+    "product": [
+     1,
+     2
+    ]
+   },
+   "va": "0x100018E7"
+  }
+ ],
+ "ambient": [
+  {
+   "when": "every 14th tick, birdsChirping (+0x90C) set",
+   "va": "0x10001941..0x100019C3",
+   "doc": "if (rand()>>2)%100 < 30 (0x1000195E): idx = 240 + ((rand()>>2) % 13) (0x10001963/0x10001984/0x1000198C), then pan = rand2(-100, 100) (0x10001972), PlaySoundIndexMaybe(idx, false, 100, pan, 0) via vslot +0x12C (0x10001998). Then birdsChirping = (rand()>>2)%100 < 90 (0x1000199E..0x100019C3). Indices 240..252 = adpt_birdschirp03 .. adpt_birdschirping32."
+  },
+  {
+   "when": "every 14th tick, birdsChirping clear",
+   "va": "0x100019B0..0x100019C3",
+   "doc": "birdsChirping = (rand()>>2)%100 < 3; no sound this tick."
+  }
+ ],
+ "spawns": [
+  {
+   "id": "butterfly",
+   "toy": "\\Resource\\Toyz\\Flowers.toy entry 1 (RCDATA 1003 index 1 = Sprite_BFly_X1 'Butterfly')",
+   "timer": "area +0x910 = tick + 1680 at RealInitArea (0x1000143D); RunUpdate (every 14th tick, after the bird code): if +0x910 < tick (0x100019DE) then +0x910 = tick + 1680 (0x100019E9)",
+   "chance": "(rand()>>2)%100 < 10 (0x100019FC), right after the timer reset",
+   "cap": "Host::GetHostSize(*(g_Oberon+0x10), AdjMatch, 0) < 2 (0x10001AA5/0x10001AAB): the AdjMatch built at 0x10001A07..0x10001A8A is (adj 2 == 3) (EAdj vector +0x10 = 2, ETest +0x1C = 0 T_EQ, values +0x28 = 3); GetHostSize 0x0053D960 with flags 0 = Match::CountMatch over the area's children (to-be-deleted skipped): the butterflies already there (Sprite_BFly InitToyExtraCode sets adj 2 = 3)",
+   "create": "XDownload::DLLNew(2, \"\\Resource\\Toyz\\Flowers.toy\", 1) (0x10001B2B), dynamic_cast<ToySprite*> (0x10001B35); nothing happens if NULL",
+   "position": "r = (rand()>>2)%2 (0x10001B47). r != 0: s = (rand()>>2)%2 (0x10001B5A); x = s ? world.right + 10 (0x10001B7A) : -10 (0x10001B7F); y = (rand()>>2) % world.bottom (0x10001B92). r == 0: x = (rand()>>2) % world.right (0x10001BAD); s = (rand()>>2)%2 (0x10001BB2); y = s ? world.bottom + 10 (0x10001BD2) : -10 (0x10001BD7). world = g_ShlGlobals+0x2AC rect (right +0x2B4, bottom +0x2B8); left/top are not used.",
+   "then": "ToySprite::InitToy(true, NULL) vslot +0x2DC (0x10001BE4); SetDrawPoint({x, y}) vslot +0x38 (0x10001BF5); Oberon::MoveAlpoToHere(toy, -1) (0x10001C01)"
+  }
+ ],
+ "globals": [
+  {
+   "field": "g_ShlGlobals+0x368",
+   "va": "0x10001C20..0x10001C6E",
+   "doc": "RealGoToArea: if g_ShlGlobals+0x1C (byte) != 0 and tick g_ShlGlobals+0x360 == 0: 14 (0x10001C3B); else ((rand()>>2)%5 + 15) * 14 (0x10001C47..0x10001C6E), i.e. 210..266. Meaning of +0x368 unknown (tbd)."
+  }
+ ],
+ "exeSide": {
+  "Sprite_Adpt": "InitAdpt 0x00558E60, FixRects 0x005595F0, Draw 0x0055A550, RunClicks 0x005591A0, RunUpdate 0x005595B0, LoadPetzBMPs 0x00559E80, AreaGoToCode 0x005597B0, PickLoadPetz 0x005597D0, PickPetz 0x00559800, LoadPetz 0x005599C0, KillPetz 0x00559C80, RunAdoptCertificate 0x0055A140, GetButtIndex 0x0055A500, GetIconIndex 0x0055A530"
+ },
+ "unused": []
+}

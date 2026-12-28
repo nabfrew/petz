@@ -1,0 +1,301 @@
+{
+ "scene": "South_Seas_Island",
+ "dll": "South Seas Island.env",
+ "areaClass": "Area_SouthSeas",
+ "vtable": "0x10005994",
+ "kind": "area",
+ "base": "SouthSeas",
+ "background": "SOUTHSEAS",
+ "overrides": {
+  "RunUpdate +0x08": "0x100018D0 (Area::RunUpdate; every 14th tick SpawnHost +0x134 when no host (+0x918 == 0) and tick > 50 (0x100018FF); then 0x10001710 = random ambient sound via +0x12C, every 14th tick with 25% gate)",
+  "RealFillOnce +0x1C": "0x100022D0",
+  "GetIsIndoor +0x3C": "0x10001640 (returns false)",
+  "SetAdjRegion +0x4C": "0x10001920",
+  "GetHasMice +0x9C": "0x10001650 (returns true)",
+  "GetWorldBoundary +0xA4": "0x10001B80 (Area::GetWorldBoundary, then top -= 1000 at 0x10001B8F)",
+  "SetHostCharacterInfo +0xBC": "0x10002780",
+  "RealInitArea +0xC4": "0x10001BA0 (DownloadArea::RealInitArea, clear host ptr +0x90C, +0x924 = 0; no ledges)",
+  "RealExitArea +0x104": "0x10001BF0 (vslot +0x138 then DownloadArea::RealExitArea)",
+  "InitTempAlpo +0x110": "0x10001C10",
+  "KillTempAlpo +0x114": "0x100021F0 (deletes the ship +0x92C; removes the beach toy +0x93C via its vslot +0x6C(1) only if its host +0x3B68 dynamic_casts to this area (0x10002240) and not to a second type 0x10007858 (0x1000226B))",
+  "SpawnHost (new) +0x134": "0x10002380",
+  "DismissHost (new) +0x138": "0x10002810"
+ },
+ "flags": {},
+ "choices": {
+  "beachToy": {
+   "options": [
+    "Purple Feather",
+    "Red Feather",
+    "Blue Feather",
+    "DoubloonA",
+    "DoubloonB",
+    "DoubloonC",
+    "Coconut",
+    "Pirate Skull",
+    "Treasure Chest",
+    "Mosquito",
+    "Beetle",
+    "Blue Butterfly",
+    "Red Butterfly",
+    "Green Message Bottle",
+    "Clear Message Bottle",
+    "Brown Message Bottle"
+   ],
+   "default": "Purple Feather",
+   "doc": "InitTempAlpo 0x10001D2C: ((rand()>>2) & 15) indexes table 0x10007150 (\\Resource\\Toyz\\<name>.toy). Always made: the preceding gate (rand()>>2)%100 < 100 at 0x10001D24 is always true. Position: see randomToys. default = first option (arbitrary)."
+  },
+  "buriedTreasure": {
+   "options": [
+    false,
+    true
+   ],
+   "default": false,
+   "doc": "0x10001E80 (called at the end of InitTempAlpo, 0x10001E5F): only if fewer than 2 matches (ManyMatch(…,2) over the current area, 0x10001F77; presumably existing holes) and (rand()>>2)%100 < 25 (0x10001FB1). default = not buried (the 75% case)."
+  }
+ },
+ "ledges": [],
+ "adjRegion": [
+  {
+   "rect": [
+    50,
+    275,
+    464,
+    627
+   ],
+   "list": 4,
+   "va": "0x1000193C"
+  },
+  {
+   "rect": [
+    464,
+    275,
+    711,
+    682
+   ],
+   "list": 4,
+   "va": "0x10001972"
+  },
+  {
+   "rect": [
+    711,
+    230,
+    1023,
+    724
+   ],
+   "list": 4,
+   "va": "0x100019A2"
+  },
+  {
+   "rect": [
+    50,
+    275,
+    464,
+    627
+   ],
+   "list": 8,
+   "va": "0x100019CF"
+  },
+  {
+   "rect": [
+    464,
+    275,
+    711,
+    682
+   ],
+   "list": 8,
+   "va": "0x100019FF"
+  },
+  {
+   "rect": [
+    711,
+    230,
+    1023,
+    724
+   ],
+   "list": 8,
+   "va": "0x10001A2F"
+  },
+  {
+   "rect": [
+    50,
+    334,
+    131,
+    605
+   ],
+   "list": 0,
+   "va": "0x10001A5C"
+  },
+  {
+   "rect": [
+    131,
+    277,
+    302,
+    617
+   ],
+   "list": 0,
+   "va": "0x10001A86"
+  },
+  {
+   "rect": [
+    302,
+    312,
+    555,
+    628
+   ],
+   "list": 0,
+   "va": "0x10001AB0"
+  },
+  {
+   "rect": [
+    555,
+    275,
+    835,
+    667
+   ],
+   "list": 0,
+   "va": "0x10001ADA"
+  },
+  {
+   "rect": [
+    835,
+    264,
+    1023,
+    435
+   ],
+   "list": 0,
+   "va": "0x10001B04"
+  },
+  {
+   "rect": [
+    835,
+    540,
+    1023,
+    703
+   ],
+   "list": 0,
+   "va": "0x10001B21"
+  },
+  {
+   "rect": [
+    0,
+    0,
+    658,
+    119
+   ],
+   "list": 6,
+   "va": "0x10001B4B"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "pirateShip",
+   "class": "Sprite_Ship (DLL, AlpoSprite subclass, vtable 0x10005640)",
+   "created": "InitTempAlpo 0x10001C54",
+   "alpo": {
+    "name": "PirateShip",
+    "etype": 4,
+    "va": "Init LoadInfo 0x10001283"
+   },
+   "host": "Crib",
+   "filmstrip": "PIRATESHIP",
+   "frame": null,
+   "rect": null,
+   "z": 0,
+   "sortFlag": null,
+   "draw": null,
+   "va": "0x10001120 ctor, 0x10001260 Init (+0x2DC), 0x100014A0 Launch (+0x2E0), 0x10001360 RunUpdate (Host subobject +0x3430, vtable 0x1000560C +0x08)",
+   "notes": "z 0 = the AlpoSprite ctor's (0x00520346), never set by the DLL; no Draw override (AlpoSprite::Draw). Init: LoadInfo \"PirateShip\" (0x10001285), Filmstrip(\\Art\\Sprites\\Area\\SouthSeas\\PirateShip.flm) at +0x3C2C (0x10001309), Oberon::AddAlpo (0x1000131C): stays in the Crib, no rect, no group: not drawn at scene start. Launch (no caller found in the DLL; the only exe callers of vslot +0x2E0 without args are CharacterSprite::GetNewSSProp 0x0053156D (screen-saver prop) and the like) sets state +0x3C68 = 0, sortFlag +0x3B7C = 1 (0x100014E8), Filmstrip::Reset(0), JumpCut + PushGroup OnscreenA, MoveAlpoToHere(-1). RunUpdate: when the group ends, state 0 -> 1 WaitA; 1: if percentChance(15) (vslot +0x2BC = AlpoSprite::percentChance 0x00520D10, at 0x10001415) -> 2 OffscreenA else WaitA again; 2: once its rect leaves the playpen, MoveAlpoToHost(Crib). Groups (table 0x10007144): OnscreenA 0-50, WaitA 51-60, OffscreenA 61-100. Pure-virtual AlpoSprite slot +0x188 (sprite type id) returns 0xD1 (0x10001200); every 2nd tick calls vslot +0x1FC (0x1000148D)."
+  }
+ ],
+ "toys": [
+  {
+   "name": "Coconut",
+   "at": [
+    280,
+    300
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10002302"
+  },
+  {
+   "name": "Red Butterfly",
+   "at": [
+    980,
+    440
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10002325"
+  },
+  {
+   "name": "Parrot Plush",
+   "at": [
+    700,
+    200
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10002348"
+  },
+  {
+   "name": "Pirate Flag",
+   "at": [
+    200,
+    500
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x1000236B"
+  }
+ ],
+ "randomToys": [
+  {
+   "id": "beachToy",
+   "name": {
+    "choice": "beachToy"
+   },
+   "va": "0x10001D4E DLLNew, 0x10001DAD InitToy(1, NULL), 0x10001E57 MoveAlpoToHere(-1)",
+   "area": "R = playpen (g_ShlGlobals+0x2AC, 0x10001C93); R.top = max(R.bottom - 250, GetHorizonAt(centre of R)) (0x10001CDD..0x10001D08); R inset by 50 on all sides (0x10001D0C)",
+   "at": "if toy GetAdjValue(2) == 0x42 (0x10001DC3): (R.left + (rand()>>2)%100, R.bottom - R.top - 50) (a height used as y: original bug); else x = R.left + (rand1>>2) % (R.right-R.left), y = R.top + (rand2>>2) % (R.bottom-R.top), rand1 drawn first (0x10001E06/0x10001E17)",
+   "notes": "SetDrawPoint (+0x38) then MoveAlpoToHere: visible at scene start. Kept in smart ptr +0x930/+0x93C."
+  },
+  {
+   "id": "buriedTreasure",
+   "when": {
+    "choice": "buriedTreasure",
+    "is": true
+   },
+   "name": "table 0x10007190[(unsigned)(rand()>>2) % 5] = DoubloonA, DoubloonB, DoubloonC, Coconut, \"\\Resource\\Toyz\\Pirate Skull\" (no .toy: DLLNew presumably fails, then the hole stays empty)",
+   "at": "x = (rand()>>2) % 1023, y = 300 + (rand()>>2) % 403 (0x10001FB9..0x10001FDD); only if adj list 0 contains it (0x10002008 / 0x10002186)",
+   "va": "0x10002034 DownloadArea::MakeHoleHere (vslot +0x84), 0x1000206B DLLNew, 0x10002084 InitToy(1, NULL), 0x10002098 hole.MoveAlpoInside(toy), 0x100020AE SetDrawPoint",
+   "notes": "Creates a Sprite_Hole in the sand with the toy inside it (not drawn itself; the hole is). MakeHoleHere's look not traced."
+  }
+ ],
+ "hosts": [
+  {
+   "lnz": "bd-southhost.lnz",
+   "id": "0x3F2",
+   "kind": "dog",
+   "at": null,
+   "va": "0x100023F3",
+   "script": "BEvent_Dog_bd_southhost.txt",
+   "key": "SouthSeas DogHostInfo Key"
+  },
+  {
+   "lnz": "ta-southhost.lnz",
+   "id": "0x3EE",
+   "kind": "cat",
+   "at": null,
+   "va": "0x100023DE",
+   "script": "BEvent_Cat_Ta_southhost.txt",
+   "key": "SouthSeas CatHostInfo Key"
+  }
+ ],
+ "unused": []
+}

@@ -1,0 +1,23 @@
+{
+  "name": "petz-modern",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "A modern browser version of Petz 4 (Catz 4 and Dogz 4) (TypeScript, Vite).",
+  "scripts": {
+    "data": "node scripts/data.mjs",
+    "predev": "npm run data",
+    "dev": "vite",
+    "prebuild": "npm run data",
+    "build": "npm run typecheck && npm run pack-data && vite build",
+    "build:app": "npm run typecheck && vite build --mode app",
+    "pack-data": "node scripts/pack-data.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

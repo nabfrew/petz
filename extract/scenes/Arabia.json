@@ -1,0 +1,262 @@
+{
+ "scene": "Arabia",
+ "dll": "Arabia.env",
+ "areaClass": "Area_Arabia",
+ "vtable": "0x100032D8",
+ "kind": "area",
+ "base": "Arabia",
+ "background": "ARABIA",
+ "overrides": {
+  "RunUpdate +0x08": "0x10001520 (Area::RunUpdate; every 14th tick (g_ShlGlobals+0x360 % 14 == 0) SpawnHost +0x134 when no host (+0x918 == 0) and tick > 50; then 0x10001290 random ambient sound via +0x12C)",
+  "RealFillOnce +0x1C": "0x10001A80",
+  "GetIsIndoor +0x3C": "0x100011F0 (returns false)",
+  "SetAdjRegion +0x4C": "0x10001570",
+  "GetHasMice +0x9C": "0x10001200 (returns true)",
+  "GetWorldBoundary +0xA4": "0x10001760 (Area::GetWorldBoundary, then top -= 1000 at 0x1000176F)",
+  "SetHostCharacterInfo +0xBC": "0x10001F30 (SetInstData under \"Arabia DogHostInfo Key\" / \"Arabia CatHostInfo Key\" by host vslot +0x18)",
+  "RealInitArea +0xC4": "0x10001780",
+  "RealExitArea +0x104": "0x10001A40 (vslot +0x138 then DownloadArea::RealExitArea)",
+  "InitTempAlpo +0x110": "0x10001A60 (empty: ret)",
+  "KillTempAlpo +0x114": "0x10001A70 (empty: ret)",
+  "SpawnHost (new) +0x134": "0x10001B30",
+  "DismissHost (new) +0x138": "0x10001FC0 (host vslot +0x3A4(5, 0x29A), +0x6C(1), clear +0x90C, +0x924 = 0, PostMessage 0x85D)"
+ },
+ "flags": {},
+ "ledges": [
+  {
+   "rect": [
+    337,
+    205,
+    452,
+    210
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x100017F0"
+  },
+  {
+   "rect": [
+    807,
+    375,
+    936,
+    380
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x1000185F"
+  },
+  {
+   "rect": [
+    174,
+    385,
+    212,
+    389
+   ],
+   "args": [
+    0,
+    0
+   ],
+   "va": "0x100018C6"
+  },
+  {
+   "rect": [
+    210,
+    324,
+    238,
+    328
+   ],
+   "args": [
+    0,
+    0
+   ],
+   "va": "0x10001927"
+  },
+  {
+   "rect": [
+    508,
+    354,
+    536,
+    358
+   ],
+   "args": [
+    0,
+    0
+   ],
+   "va": "0x100019A7"
+  }
+ ],
+ "adjRegion": [
+  {
+   "rect": [
+    493,
+    53,
+    547,
+    163
+   ],
+   "list": 3,
+   "va": "0x1000158C"
+  },
+  {
+   "rect": [
+    547,
+    13,
+    591,
+    163
+   ],
+   "list": 3,
+   "va": "0x100015BF"
+  },
+  {
+   "rect": [
+    591,
+    0,
+    735,
+    65
+   ],
+   "list": 3,
+   "va": "0x100015E9"
+  },
+  {
+   "rect": [
+    735,
+    0,
+    778,
+    289
+   ],
+   "list": 3,
+   "va": "0x10001616"
+  },
+  {
+   "rect": [
+    778,
+    0,
+    803,
+    218
+   ],
+   "list": 3,
+   "va": "0x10001643"
+  },
+  {
+   "rect": [
+    803,
+    0,
+    901,
+    321
+   ],
+   "list": 3,
+   "va": "0x10001670"
+  },
+  {
+   "rect": [
+    901,
+    0,
+    966,
+    322
+   ],
+   "list": 3,
+   "va": "0x1000169D"
+  },
+  {
+   "rect": [
+    966,
+    0,
+    982,
+    294
+   ],
+   "list": 3,
+   "va": "0x100016E6"
+  },
+  {
+   "rect": [
+    982,
+    0,
+    1008,
+    224
+   ],
+   "list": 3,
+   "va": "0x10001719"
+  },
+  {
+   "rect": [
+    1008,
+    0,
+    1023,
+    315
+   ],
+   "list": 3,
+   "va": "0x1000174C"
+  }
+ ],
+ "sprites": [],
+ "toys": [
+  {
+   "name": "Olive Treat Dish",
+   "at": [
+    280,
+    300
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10001AB2"
+  },
+  {
+   "name": "Blue Tasselled Pillow",
+   "at": [
+    880,
+    540
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10001AD5"
+  },
+  {
+   "name": "Genie Lamp",
+   "at": [
+    900,
+    900
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10001AF8"
+  },
+  {
+   "name": "Snake Basket",
+   "at": [
+    1000,
+    900
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10001B1B"
+  }
+ ],
+ "hosts": [
+  {
+   "lnz": "mt-arabhost.lnz",
+   "id": "0x3F5",
+   "kind": "dog",
+   "at": null,
+   "va": "0x10001BB0",
+   "script": "BEvent_Dog_Mt_arabhost.txt",
+   "key": "Arabia DogHostInfo Key"
+  },
+  {
+   "lnz": "si-arabhost.lnz",
+   "id": "0x3EC",
+   "kind": "cat",
+   "at": null,
+   "va": "0x10001BB0",
+   "script": "BEvent_Cat_Si_arabhost.txt",
+   "key": "Arabia CatHostInfo Key"
+  }
+ ],
+ "unused": []
+}

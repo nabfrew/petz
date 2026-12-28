@@ -1,0 +1,87 @@
+The wallpapers of the Desktop
+
+All of them come from Wikimedia Commons, each from its own page, where the licence was read on 2026-12-28, the day
+they were fetched. All are CC0 or in the public domain; none needs a credit, all get one (Display Properties shows it).
+What was changed in each: cut to 4 : 3, made 800 x 600, and saved anew as a JPEG with fewer colours (4:2:0) and more loss.
+The file fetched was the page's own copy, 1280 pixels wide where the original is wider.
+
+puppy-1.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:10_Week_Old_German_Shorthaired_Pointer_Puppy.jpg
+  Author:    TruckMatt
+  Licence:   CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+  Original:  10 Week Old German Shorthaired Pointer Puppy.jpg, 3220 x 2415, 518631 bytes
+  Cut:       left, top, right, bottom [102, 0, 1203, 826] of the copy of (1280, 960)
+
+puppy-2.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:Chinese_TianYuan_Dog_With_Puppies.jpg
+  Author:    3dman_eu (the page names dibatian too, for a second picture of the same dogs)
+  Licence:   CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+  Original:  Chinese TianYuan Dog With Puppies.jpg, 1280 x 853, 349058 bytes
+  Cut:       left, top, right, bottom [333, 205, 922, 646] of the copy of (1280, 853)
+  Note:      From the time before 2019, when that site published under CC0; confirmed there by a reviewer of the Commons.
+
+horses-1.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:Lipizzaner_horses_grazing_on_stud%27s_pastures_02.jpg
+  Author:    Ajznponar
+  Licence:   CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+  Original:  Lipizzaner horses grazing on stud's pastures 02.jpg, 4000 x 3000, 6911556 bytes
+  Cut:       left, top, right, bottom [0, 0, 1280, 960] of the copy of (1280, 960)
+
+horses-2.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:Wild_Horses_(31269354937).jpg
+  Author:    BLM Idaho (US Bureau of Land Management)
+  Licence:   public domain
+  Original:  Wild Horses (31269354937).jpg, 3224 x 2149, 4193331 bytes
+  Cut:       left, top, right, bottom [0, 0, 1137, 853] of the copy of (1280, 853)
+  Note:      Work of the US Bureau of Land Management. The page names the public domain (work of the US government) and, from the place it was taken from, CC BY 2.0; the credit above serves both.
+
+horses-3.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:Wild_horses_in_a_meadow_(Unsplash).jpg
+  Author:    Bethany Legg
+  Licence:   CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/)
+  Original:  Wild horses in a meadow (Unsplash).jpg, 6016 x 4016, 5807073 bytes
+  Cut:       left, top, right, bottom [154, 0, 1280, 845] of the copy of (1280, 854)
+  Note:      From the time before June 2017, when that site published under CC0.
+
+dolphins-1.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:Common_bottlenose_dolphin_jumping.jpg
+  Author:    NOAA Fisheries
+  Licence:   public domain
+  Original:  Common bottlenose dolphin jumping.jpg, 914 x 604, 95275 bytes
+  Cut:       left, top, right, bottom [109, 0, 914, 604] of the copy of (914, 604)
+
+dolphins-2.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:HIHWNMS_-_spinner_dolphins_(27026784841).jpg
+  Author:    Claire Fackler, NOAA National Marine Sanctuaries
+  Licence:   public domain
+  Original:  HIHWNMS - spinner dolphins (27026784841).jpg, 1600 x 1200, 498741 bytes
+  Cut:       left, top, right, bottom [64, 0, 1280, 912] of the copy of (1280, 960)
+  Note:      Photo credit on its page: Claire Fackler/NOAA.
+
+dolphins-3.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:Common_dolphin_noaa.jpg
+  Author:    NOAA NMFS
+  Licence:   public domain
+  Original:  Common dolphin noaa.jpg, 3008 x 1960, 4341301 bytes
+  Cut:       left, top, right, bottom [0, 0, 1112, 834] of the copy of (1280, 834)
+
+space-1.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg
+  Author:    Bill Anders, NASA (Apollo 8, 24 December 1968)
+  Licence:   public domain
+  Original:  NASA-Apollo8-Dec24-Earthrise.jpg, 2400 x 2400, 311263 bytes
+  Cut:       left, top, right, bottom [0, 320, 1280, 1280] of the copy of (1280, 1280)
+
+space-2.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:Eagle_nebula_pillars.jpg
+  Author:    NASA, Jeff Hester and Paul Scowen (Arizona State University)
+  Licence:   public domain
+  Original:  Eagle nebula pillars.jpg, 2434 x 2400, 275927 bytes
+  Cut:       left, top, right, bottom [0, 302, 1280, 1262] of the copy of (1280, 1262)
+
+space-3.jpg
+  Page:      https://commons.wikimedia.org/wiki/File:NGC_4414_(NASA-med).jpg
+  Author:    The Hubble Heritage Team (AURA/STScI/NASA), 1999
+  Licence:   public domain
+  Original:  NGC 4414 (NASA-med).jpg, 1730 x 1428, 1788822 bytes
+  Cut:       left, top, right, bottom [0, 21, 1280, 981] of the copy of (1280, 1057)

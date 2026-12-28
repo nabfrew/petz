@@ -1,0 +1,767 @@
+{
+ "scene": "Kitchen",
+ "dll": "Kitchen.env",
+ "areaClass": "Area_Kitchen",
+ "vtable": "0x10004D44",
+ "kind": "area",
+ "base": "Kitchen",
+ "background": "KITCHEN",
+ "overrides": {
+  "RunUpdate +0x08": "0x10002540 (rand-driven ambient sounds only)",
+  "RealFillOnce +0x1C": "0x10002B60",
+  "SetAdjRegion +0x4C": "0x10002C20",
+  "GetHasCockroaches +0x98": "0x100024E0 (returns true)",
+  "RealInitArea +0xC4": "0x10002720",
+  "InitTempAlpo +0x110": "0x10002DB0",
+  "KillTempAlpo +0x114": "0x10003060"
+ },
+ "flags": {
+  "cabinetAOpen": {
+   "default": false,
+   "persist": "%s %d's Openness",
+   "va": "0x0055AFB9",
+   "doc": "Sprite_Cabn Host state +0x353C (Host+0x10C) == 2; GetInstData default 0 (closed); Host::InitHost 0x0055B000. One key per cabinet (A = fridge, id 5000)"
+  },
+  "cabinetBOpen": {
+   "default": false,
+   "persist": "%s %d's Openness",
+   "va": "0x0055AFB9",
+   "doc": "cabinet B (id 5001)"
+  },
+  "cabinetCOpen": {
+   "default": false,
+   "persist": "%s %d's Openness",
+   "va": "0x0055AFB9",
+   "doc": "cabinet C (id 5002)"
+  },
+  "cabinetDOpen": {
+   "default": false,
+   "persist": "%s %d's Openness",
+   "va": "0x0055AFB9",
+   "doc": "cabinet D (id 5003)"
+  },
+  "cabinetEOpen": {
+   "default": false,
+   "persist": "%s %d's Openness",
+   "va": "0x0055AFB9",
+   "doc": "cabinet E (id 5004)"
+  },
+  "windowAOpen": {
+   "default": false,
+   "persist": "%s %d's Open",
+   "va": "0x100014D2",
+   "doc": "Sprite_WinK +0x3C68; ctor 0x10001120 sets 0 (0x100011E5); Draw 0x10001750 draws OpenA only when set"
+  },
+  "windowBOpen": {
+   "default": false,
+   "persist": "%s %d's Open",
+   "va": "0x100014D2",
+   "doc": "second Sprite_WinK, same code"
+  },
+  "sinkWarmPour": {
+   "default": false,
+   "persist": "%s %d's WarmPour",
+   "va": "0x10001C02",
+   "doc": "Sprite_Sink +0x3C88; ctor 0x10001780 sets 0; Draw 0x100022E0 draws KnobA (+ windowAOpen) when set"
+  },
+  "sinkColdPour": {
+   "default": false,
+   "persist": "%s %d's ColdPour",
+   "va": "0x10001C34",
+   "doc": "Sprite_Sink +0x3C89; Draw draws KnobB (+ windowBOpen) when set"
+  }
+ },
+ "ledges": [
+  {
+   "rect": [
+    728,
+    88,
+    891,
+    93
+   ],
+   "args": [
+    1,
+    0
+   ],
+   "va": "0x1000278E"
+  },
+  {
+   "rect": [
+    275,
+    150,
+    425,
+    165
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x100027F9"
+  },
+  {
+   "rect": [
+    620,
+    150,
+    930,
+    165
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x1000285E"
+  }
+ ],
+ "adjRegion": [
+  {
+   "rect": [
+    241,
+    0,
+    356,
+    64
+   ],
+   "list": 3,
+   "va": "0x10002C55"
+  },
+  {
+   "rect": [
+    242,
+    64,
+    349,
+    78
+   ],
+   "list": 3,
+   "va": "0x10002C7F"
+  },
+  {
+   "rect": [
+    244,
+    78,
+    353,
+    150
+   ],
+   "list": 3,
+   "va": "0x10002CAC"
+  },
+  {
+   "rect": [
+    679,
+    0,
+    925,
+    86
+   ],
+   "list": 3,
+   "va": "0x10002CD6"
+  },
+  {
+   "rect": [
+    925,
+    0,
+    1024,
+    75
+   ],
+   "list": 3,
+   "va": "0x10002D09"
+  },
+  {
+   "rect": [
+    674,
+    86,
+    727,
+    148
+   ],
+   "list": 3,
+   "va": "0x10002D3C"
+  },
+  {
+   "rect": [
+    893,
+    86,
+    922,
+    147
+   ],
+   "list": 3,
+   "va": "0x10002D6F"
+  },
+  {
+   "rect": [
+    749,
+    100,
+    860,
+    148
+   ],
+   "list": 3,
+   "va": "0x10002DA2"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "lairA",
+   "class": "Sprite_Lair (DLL subclass, vtable 0x10004EA4)",
+   "created": "RealInitArea 0x10002957",
+   "alpo": {
+    "name": "Lair",
+    "etype": 3,
+    "adj": [
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      -1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      25,
+      60
+     ]
+    ],
+    "va": "Sprite_Lair::InitLair 0x0057A063 (EType 3), SetAdjValue 0x0057A0B7..0x0057A0EF"
+   },
+   "when": {
+    "not": {
+     "product": [
+      1
+     ]
+    }
+   },
+   "filmstrip": null,
+   "frame": null,
+   "rect": {
+    "rect": [
+     237,
+     352,
+     238,
+     353
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [],
+   "va": "0x0057A040 Sprite_Lair::InitLair",
+   "notes": "InitLair(id, libs, path=NULL, &rect): no filmstrip, SetDrawRect(rect) at 0x0057A1D6; AlpoSprite::Draw 0x00526550 skips a NULL filmstrip, so it never draws. Invisible 1-px pet lair. Skipped when product == 1 (cmp g_ShlGlobals+0x278 at 0x10002886). Added to the area via vslot +0x14 at 0x10002AA2."
+  },
+  {
+   "id": "lairB",
+   "class": "Sprite_Lair (DLL subclass, vtable 0x10004EA4)",
+   "created": "RealInitArea 0x100029F5",
+   "alpo": {
+    "name": "Lair",
+    "etype": 3,
+    "adj": [
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      -1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      25,
+      60
+     ]
+    ],
+    "va": "Sprite_Lair::InitLair 0x0057A063 (EType 3), SetAdjValue 0x0057A0B7..0x0057A0EF"
+   },
+   "when": {
+    "not": {
+     "product": [
+      1
+     ]
+    }
+   },
+   "filmstrip": null,
+   "frame": null,
+   "rect": {
+    "rect": [
+     1007,
+     352,
+     1008,
+     353
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [],
+   "va": "0x0057A040 Sprite_Lair::InitLair",
+   "notes": "as lairA; vslot +0x14 at 0x10002AB1"
+  },
+  {
+   "id": "lairC",
+   "class": "Sprite_Lair (DLL subclass, vtable 0x10004EA4)",
+   "created": "RealInitArea 0x10002A91",
+   "alpo": {
+    "name": "Lair",
+    "etype": 3,
+    "adj": [
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      -1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      25,
+      60
+     ]
+    ],
+    "va": "Sprite_Lair::InitLair 0x0057A063 (EType 3), SetAdjValue 0x0057A0B7..0x0057A0EF"
+   },
+   "when": {
+    "not": {
+     "product": [
+      1
+     ]
+    }
+   },
+   "filmstrip": null,
+   "frame": null,
+   "rect": {
+    "rect": [
+     1100,
+     450,
+     1101,
+     451
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [],
+   "va": "0x0057A040 Sprite_Lair::InitLair",
+   "notes": "as lairA (off-screen right); vslot +0x14 at 0x10002AC0"
+  },
+  {
+   "id": "cabinetA",
+   "sounds": "Area/Kitchen/SOUNDS_AREA_KITCHEN_FRIDGE",
+   "soundsVa": "table 0x1000716C[0]",
+   "class": "Sprite_Cabn (DLL subclass, vtable 0x100051BC)",
+   "created": "InitTempAlpo 0x10002E60 (loop i=0)",
+   "alpo": {
+    "name": "Kitchen_Cabinet A",
+    "etype": 5,
+    "va": "Sprite_Cabn::InitCabn 0x0055ACBE, name from the DLL table 0x10007144"
+   },
+   "filmstrip": "KITCHEN_CABINETA",
+   "frame": {
+    "group": "DoorA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [
+    {
+     "main": true,
+     "when": {
+      "flag": "cabinetAOpen"
+     }
+    }
+   ],
+   "va": "0x0055AC90 InitCabn, 0x0055BD60 Draw",
+   "notes": "InitCabn(id 0x1388+i, name tbl 0x10007144 'Kitchen_Cabinet A', index i, libs, path tbl 0x10007158, cols 3 rows 3 (tbls 0x10004610/0x10004624), sounds tbl 0x1000716C = Fridge). JumpCuts DoorA (0x0055ADA0), SetDrawRect(GetBounds(DoorA)) (0x0055ADE8). Draw returns at once unless Host state +0x353C == 2 (open, 0x0055BDA3): then AlpoSprite::Draw (the open-door frame) and DrawAwayFrameTo for every hosted toy. Closed door = background. Fridge only: vslot +0x2E0 SetDoDropSound(1) at 0x10002E74. InitCabn calls rand() cols*rows times (shelf jitter) at 0x0055AF4D."
+  },
+  {
+   "id": "cabinetB",
+   "sounds": "Area/Kitchen/SOUNDS_AREA_KITCHEN_CABINET",
+   "soundsVa": "table 0x1000716C[1]",
+   "class": "Sprite_Cabn (DLL subclass, vtable 0x100051BC)",
+   "created": "InitTempAlpo 0x10002E60 (loop i=1)",
+   "alpo": {
+    "name": "Kitchen_Cabinet B",
+    "etype": 5,
+    "va": "Sprite_Cabn::InitCabn 0x0055ACBE, name from the DLL table 0x10007144"
+   },
+   "filmstrip": "KITCHEN_CABINETB",
+   "frame": {
+    "group": "DoorA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [
+    {
+     "main": true,
+     "when": {
+      "flag": "cabinetBOpen"
+     }
+    }
+   ],
+   "va": "0x0055AC90 InitCabn",
+   "notes": "cols 2 rows 1; Cabinet sounds"
+  },
+  {
+   "id": "cabinetC",
+   "sounds": "Area/Kitchen/SOUNDS_AREA_KITCHEN_CABINET",
+   "soundsVa": "table 0x1000716C[2]",
+   "class": "Sprite_Cabn (DLL subclass, vtable 0x100051BC)",
+   "created": "InitTempAlpo 0x10002E60 (loop i=2)",
+   "alpo": {
+    "name": "Kitchen_Cabinet C",
+    "etype": 5,
+    "va": "Sprite_Cabn::InitCabn 0x0055ACBE, name from the DLL table 0x10007144"
+   },
+   "filmstrip": "KITCHEN_CABINETC",
+   "frame": {
+    "group": "DoorA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [
+    {
+     "main": true,
+     "when": {
+      "flag": "cabinetCOpen"
+     }
+    }
+   ],
+   "va": "0x0055AC90 InitCabn",
+   "notes": "cols 2 rows 1"
+  },
+  {
+   "id": "cabinetD",
+   "sounds": "Area/Kitchen/SOUNDS_AREA_KITCHEN_CABINET",
+   "soundsVa": "table 0x1000716C[3]",
+   "class": "Sprite_Cabn (DLL subclass, vtable 0x100051BC)",
+   "created": "InitTempAlpo 0x10002E60 (loop i=3)",
+   "alpo": {
+    "name": "Kitchen_Cabinet D",
+    "etype": 5,
+    "va": "Sprite_Cabn::InitCabn 0x0055ACBE, name from the DLL table 0x10007144"
+   },
+   "filmstrip": "KITCHEN_CABINETD",
+   "frame": {
+    "group": "DoorA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [
+    {
+     "main": true,
+     "when": {
+      "flag": "cabinetDOpen"
+     }
+    }
+   ],
+   "va": "0x0055AC90 InitCabn",
+   "notes": "cols 2 rows 2"
+  },
+  {
+   "id": "cabinetE",
+   "sounds": "Area/Kitchen/SOUNDS_AREA_KITCHEN_CABINET",
+   "soundsVa": "table 0x1000716C[4]",
+   "class": "Sprite_Cabn (DLL subclass, vtable 0x100051BC)",
+   "created": "InitTempAlpo 0x10002E60 (loop i=4)",
+   "alpo": {
+    "name": "Kitchen_Cabinet E",
+    "etype": 5,
+    "va": "Sprite_Cabn::InitCabn 0x0055ACBE, name from the DLL table 0x10007144"
+   },
+   "filmstrip": "KITCHEN_CABINETE",
+   "frame": {
+    "group": "DoorA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [
+    {
+     "main": true,
+     "when": {
+      "flag": "cabinetEOpen"
+     }
+    }
+   ],
+   "va": "0x0055AC90 InitCabn",
+   "notes": "cols 2 rows 2"
+  },
+  {
+   "id": "windowA",
+   "sounds": "Area/Kitchen/SOUNDS_AREA_KITCHEN_WINDOW",
+   "soundsVa": "0x1000147E",
+   "class": "Sprite_WinK (DLL, vtable 0x100046B0)",
+   "created": "InitTempAlpo 0x10002EFE",
+   "alpo": {
+    "name": "Window",
+    "etype": 5,
+    "va": "Init LoadInfo 0x10001345"
+   },
+   "filmstrip": "KITCHEN_WINDOWA",
+   "frame": {
+    "group": "OpenA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "draw": [
+    {
+     "main": true,
+     "when": {
+      "flag": "windowAOpen"
+     }
+    }
+   ],
+   "va": "0x10001320 Init, 0x10001750 Draw",
+   "notes": "Init prefixes '\\Art\\Sprites\\Area\\' to 'Kitchen\\Kitchen_WindowA.flm' (sprintf 0x10001393), JumpCut OpenA, SetDrawRect(GetBounds(OpenA)) (0x1000147A), z=-50000 (0x10001382). The closed window is background."
+  },
+  {
+   "id": "windowB",
+   "sounds": "Area/Kitchen/SOUNDS_AREA_KITCHEN_WINDOW",
+   "soundsVa": "0x1000147E",
+   "class": "Sprite_WinK (DLL, vtable 0x100046B0)",
+   "created": "InitTempAlpo 0x10002F7B",
+   "alpo": {
+    "name": "Window",
+    "etype": 5,
+    "va": "Init LoadInfo 0x10001345"
+   },
+   "filmstrip": "KITCHEN_WINDOWB",
+   "frame": {
+    "group": "OpenA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "draw": [
+    {
+     "main": true,
+     "when": {
+      "flag": "windowBOpen"
+     }
+    }
+   ],
+   "va": "0x10001320 Init, 0x10001750 Draw"
+  },
+  {
+   "id": "sink",
+   "sounds": "Area/Kitchen/SOUNDS_AREA_KITCHEN_SINK",
+   "soundsVa": "0x10001BA1",
+   "class": "Sprite_Sink (DLL, vtable 0x10004A24)",
+   "created": "InitTempAlpo 0x10002FF9",
+   "alpo": {
+    "name": "Sink",
+    "etype": 5,
+    "va": "Init LoadInfo 0x10001A65"
+   },
+   "filmstrip": "KITCHEN_SINK",
+   "frame": {
+    "group": "SinkA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "draw": [
+    {
+     "frame": {
+      "group": "KnobA",
+      "plus": {
+       "flag": "windowAOpen"
+      }
+     },
+     "at": "bounds",
+     "when": {
+      "flag": "sinkWarmPour"
+     }
+    },
+    {
+     "frame": {
+      "group": "KnobB",
+      "plus": {
+       "flag": "windowBOpen"
+      }
+     },
+     "at": "bounds",
+     "when": {
+      "flag": "sinkColdPour"
+     }
+    },
+    {
+     "main": true,
+     "when": {
+      "flag": "sinkPastSinkA"
+     },
+     "va": "0x100023A7",
+     "notes": "AlpoSprite::Draw only while the current frame index > SinkA's (the pour / drip frames). sinkPastSinkA is not a persisted flag: scenebeh/Kitchen sets it after each sink RunUpdate; absent (false) in the static composition, where the sink rests on SinkA."
+    }
+   ],
+   "va": "0x10001A40 Init, 0x100022E0 Draw, 0x10002160 FixRects",
+   "notes": "Init(id, libs, windowA, windowB): JumpCut + PushGroup SinkA, SetDrawRect(GetBounds(SinkA)) (0x10001B89); +0x3C90/+0x3C94 = the two windows. Draw: KnobA frame index + windowA->vslot +0x1E8 (0x10001210 = its Open byte) at FixRects' +0x3C68 rect (KnobA bounds shifted by rect.tl - curFrame.tl) when WarmPour; same for KnobB/windowB/ColdPour; then AlpoSprite::Draw only if the current frame index > SinkA's (0x100023A7), i.e. never while idle on SinkA. Idle sink = background."
+  }
+ ],
+ "toys": [
+  {
+   "name": "Green Cat Food Bowl",
+   "at": [
+    575,
+    380
+   ],
+   "when": {
+    "product": [
+     0,
+     2
+    ]
+   },
+   "va": "0x10002B94"
+  },
+  {
+   "name": "Brown Water Bowl",
+   "at": [
+    500,
+    370
+   ],
+   "when": {
+    "product": [
+     0,
+     2
+    ]
+   },
+   "va": "0x10002BB7"
+  },
+  {
+   "name": "Gray Dog Food Bowl",
+   "at": [
+    225,
+    395
+   ],
+   "when": {
+    "product": [
+     1,
+     2
+    ]
+   },
+   "va": "0x10002BE4"
+  },
+  {
+   "name": "White Water Bowl",
+   "at": [
+    285,
+    375
+   ],
+   "when": {
+    "product": [
+     1,
+     2
+    ]
+   },
+   "va": "0x10002C07"
+  }
+ ],
+ "hostedToys": [
+  {
+   "name": "Plate of Leftovers",
+   "host": "cabinetA",
+   "slot": 4,
+   "when": {
+    "refill": false
+   },
+   "va": "0x0055BBBF"
+  },
+  {
+   "name": "Milk Bottle",
+   "host": "cabinetA",
+   "slot": 0,
+   "when": {
+    "product": [
+     0,
+     2
+    ]
+   },
+   "va": "0x0055BBE0"
+  },
+  {
+   "name": "Cheese",
+   "host": "cabinetA",
+   "slot": 2,
+   "when": {
+    "product": [
+     0,
+     2
+    ]
+   },
+   "va": "0x0055BBE9 (push; shared call 0x0055BC59)"
+  },
+  {
+   "name": "Flea Spray Bottle",
+   "host": "cabinetB",
+   "slot": 0,
+   "when": {
+    "refill": false
+   },
+   "va": "0x0055BC05"
+  },
+  {
+   "name": "Bone",
+   "host": "cabinetD",
+   "slot": 1,
+   "when": {
+    "product": [
+     1,
+     2
+    ]
+   },
+   "va": "0x0055BC1E (push; shared call 0x0055BC59)"
+  },
+  {
+   "name": "Fish Treat Box",
+   "host": "cabinetE",
+   "slot": 2,
+   "when": {
+    "product": [
+     0,
+     2
+    ]
+   },
+   "va": "0x0055BC3F"
+  },
+  {
+   "name": "Chicken Treat Box",
+   "host": "cabinetE",
+   "slot": 1,
+   "when": {
+    "product": [
+     1,
+     2
+    ]
+   },
+   "va": "0x0055BC52 (push; call 0x0055BC59)"
+  }
+ ],
+ "unused": [
+  "Cabinet groups OpenA/ShutA: not drawn; probably the click rects (RunClicks 0x0055B030 tests +0x838/+0x848, set in FixRects 0x0055B8B0, unverified)"
+ ]
+}

@@ -1,0 +1,5 @@
+{
+  "title": "Petz 4 (Catz 4 and Dogz 4)",
+  "description": "A port of the 1999 virtual pet game for Windows by PF.Magic, with two versions in one download: a faithful one, and a modern one that fits any screen, with touch input, many old bugs fixed and a Playscene Editor. Needs your own copy of the Catz 4 or Dogz 4 CD, release 4.00.01; with both you get cats and dogs together. Made with AI assistance.",
+  "install_notes": "Start the program. Your browser opens and asks for your own copy of the game, release 4.00.01: an image of the Catz 4 or Dogz 4 CD (.iso, .img or .bin), both images together, a .zip with them, or the CD itself. Or put the images or the .zip next to the program first, and they are found by themselves. Then choose the modern or the faithful version. Close the program window to quit."
+}

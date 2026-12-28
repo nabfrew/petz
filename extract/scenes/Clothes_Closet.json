@@ -1,0 +1,293 @@
+{
+ "scene": "Clothes_Closet",
+ "dll": "Clothes Closet.env",
+ "areaClass": "Area_ClothesCloset",
+ "vtable": "0x10003578",
+ "kind": "area",
+ "base": "ClothesCloset",
+ "background": "CLOTHESCLOSET",
+ "schemaNotes": {
+  "adjRegion[].list": "EAreaAdj index: rect appended to the XRegion at (*(area+0x65C)) + list*0x34 (Area::GetAdjRegion 0x00526EB0). va = the rect-ctor call (pushes = [l,t,r,b] right to left) or, for rects written with direct stores, the XRegion::RealAppend call.",
+  "shelf": "the closet's item grid. Everything in it is exe code (Sprite_CClo); the DLL only creates the sprite. 'slots' are computed from the formula with the filmstrip bounds and the sprite at its init rect (delta 0).",
+  "exeSide": "behaviour that lives in exe classes the DLL only instantiates; listed so the port knows where to look."
+ },
+ "overrides": {
+  "SetAdjRegion +0x4C": "0x100013A0",
+  "RealInitArea +0xC4": "0x100012B0"
+ },
+ "construct": "GetSprite 0x10001690: new 0x918 bytes, DownloadArea::DownloadArea, vtables set; g_CClo (Sprite_CClo* 0x00643E80) = NULL (0x1000172A).",
+ "flags": {},
+ "ledges": [],
+ "adjRegion": [
+  {
+   "rect": [
+    0,
+    0,
+    100,
+    185
+   ],
+   "list": 3,
+   "va": "0x100013B6"
+  },
+  {
+   "rect": [
+    0,
+    185,
+    104,
+    307
+   ],
+   "list": 3,
+   "va": "0x100013E6"
+  },
+  {
+   "rect": [
+    100,
+    0,
+    173,
+    50
+   ],
+   "list": 3,
+   "va": "0x1000140D"
+  },
+  {
+   "rect": [
+    544,
+    0,
+    1024,
+    50
+   ],
+   "list": 3,
+   "va": "0x10001437"
+  },
+  {
+   "rect": [
+    618,
+    50,
+    1024,
+    105
+   ],
+   "list": 3,
+   "va": "0x10001461"
+  },
+  {
+   "rect": [
+    617,
+    105,
+    816,
+    160
+   ],
+   "list": 3,
+   "va": "0x1000148E"
+  },
+  {
+   "rect": [
+    615,
+    160,
+    798,
+    186
+   ],
+   "list": 3,
+   "va": "0x100014BE"
+  },
+  {
+   "rect": [
+    614,
+    186,
+    769,
+    257
+   ],
+   "list": 3,
+   "va": "0x100014EE"
+  },
+  {
+   "rect": [
+    612,
+    257,
+    712,
+    307
+   ],
+   "list": 3,
+   "va": "0x1000151E"
+  },
+  {
+   "rect": [
+    910,
+    105,
+    1024,
+    155
+   ],
+   "list": 3,
+   "va": "0x1000154B"
+  },
+  {
+   "rect": [
+    929,
+    155,
+    1024,
+    237
+   ],
+   "list": 3,
+   "va": "0x1000157B"
+  },
+  {
+   "rect": [
+    948,
+    237,
+    1024,
+    307
+   ],
+   "list": 3,
+   "va": "0x100015AB"
+  },
+  {
+   "rect": [
+    859,
+    105,
+    910,
+    118
+   ],
+   "list": 3,
+   "va": "0x100015D5"
+  },
+  {
+   "rect": [
+    780,
+    360,
+    920,
+    380
+   ],
+   "list": 5,
+   "va": "0x1000161E (direct stores 0x100015F1..0x10001616)"
+  },
+  {
+   "rect": [
+    660,
+    345,
+    661,
+    346
+   ],
+   "list": 9,
+   "va": "0x10001651 (direct stores 0x10001624..0x1000163C)"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "closet",
+   "alpo": {
+    "name": "Clothes Closet",
+    "etype": 4,
+    "adj": [
+     [
+      6,
+      9
+     ],
+     [
+      7,
+      12
+     ],
+     [
+      8,
+      100
+     ],
+     [
+      9,
+      100
+     ],
+     [
+      10,
+      100
+     ]
+    ],
+    "va": "Sprite_CClo::InitCClo 0x0055FC5C..0x0055FC73 (EType 4), SetAdjValue 0x0055FCA9..0x0055FCE3"
+   },
+   "sounds": "Petz_4_Rez/SOUNDS_CASE",
+   "soundsVa": "0x0055FDAA",
+   "class": "Sprite_CClo (exe class 0x0055F790; DLL subclass vtable 0x100036D8 overrides only the dtor 0x10001370)",
+   "created": "RealInitArea 0x100012F4 (new 0x3D3C bytes at 0x100012D5)",
+   "filmstrip": "CCLO",
+   "frame": {
+    "group": "SizeA"
+   },
+   "rect": "bounds",
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "inArea": true,
+   "va": "JumpCut SizeA 0x0055FD5F, SetDrawRect(GetBounds(SizeA)) vslot +0x2C 0x0055FDA7, z 0x0055FC83, sortFlag 0x0055FC8D (Sprite_CClo::InitCClo 0x0055FC20)",
+   "notes": "g_CClo = the sprite (0x10001325); InitCClo(GetNewSessionID(1000), area+0x688 libs) (0x10001345); area vslot +0x14 Host::MoveAlpoInside(closet, NULL) (0x10001359). InitCClo: LoadInfo 'Clothes Closet' (0x0055FC5E), Sounds '\\Art\\Sprites\\Case\\Sounds_Case.txt' (0x0055FDAA), Oberon::AddAlpo, Host::InitHost(0,0,0) on the Host part (+0x3430), FixRects(false) (0x0055FDD8). SizeA bounds = [135, 52, 580, 335].",
+   "filmstripNote": "CCLO (this DLL; \\Art\\Sprites\\Area\\ClothesCloset\\CClo.flm, loaded by InitCClo 0x0055FD34)",
+   "draw": [
+    {
+     "frame": {
+      "group": "ButtA"
+     },
+     "at": "bounds"
+    },
+    {
+     "frame": {
+      "group": "ButtB"
+     },
+     "at": "bounds"
+    }
+   ]
+  }
+ ],
+ "shelf": {
+  "sprite": "closet",
+  "cols": {
+   "value": 8,
+   "va": "0x0055F9DD (Sprite_CClo ctor, +0x3CF8)"
+  },
+  "rows": {
+   "value": 5,
+   "va": "0x0055F9E7 (+0x3CFC)"
+  },
+  "slots": {
+   "value": 40,
+   "va": "0x0055F9D5 push 0x28 -> 0x00456600 sets the capacity of the 16-byte rect vector +0x3D08 to 40 (0x0055F9FD), 0x004687D0(capacity) sizes it (0x0055FA08); FixRects loops over its count +0x3D0C"
+  },
+  "area": {
+   "group": "ToysA",
+   "bounds": [
+    206,
+    54,
+    513,
+    334
+   ],
+   "va": "FixRects 0x00560562..0x005605A4",
+   "doc": "ToysA bounds offset by (drawRect.tl - GetBounds(current frame).tl) (0x0056053E..0x0056055E, XTRect_Offset 0x005605A4) -> +0x3CD8; +0x3CE8 = same rect with bottom + 20 (0x005605D8)"
+  },
+  "colWidth": {
+   "formula": "(area.right - area.left) / (cols - 1) + 1",
+   "value": 44,
+   "va": "0x005605E1..0x005605ED"
+  },
+  "rowHeight": {
+   "formula": "(area.bottom - area.top) / rows + 1",
+   "value": 57,
+   "va": "0x005605F3..0x00560601"
+  },
+  "slotRect": {
+   "formula": "i = 0..39; col = i / rows; row = i % rows; half = colWidth / 2 (signed); left = area.left + colWidth*col - half - 2; right = area.left + colWidth*(col+1) - half - 2; top = area.top + rowHeight*row; bottom = area.top + rowHeight*(row+1)",
+   "values": "left = 182 + 44*col, right = 226 + 44*col, top = 54 + 57*row, bottom = 111 + 57*row",
+   "va": "0x00560619..0x005606B3 (column-major: slot i goes down a column first)"
+  },
+  "buttons": {
+   "groups": [
+    "ButtA",
+    "ButtB"
+   ],
+   "rects": "group bounds offset by the same delta -> +0x3C68 / +0x3C78",
+   "va": "FixRects loop 0x005606C9.. over table 0x00630624"
+  },
+  "scroll": {
+   "doc": "Not paging: holding ButtA/ButtB scrolls by one column every 4th tick (counter +0x3C9C & 3 == 0); column offset +0x3CD4 clamped to [2 - cols, itemCount / rows - 1] = [-6, n/5 - 1]; slot i shows item offset*rows + i when 0 <= that < itemCount (+0x3CB0). Read from Sprite_CClo::RunClicks 0x0055FF10 (offsets relative to the Host part +0x3430: +0x8A4, +0x86C, +0x8C8, +0x8CC, +0x880); same code shape as Sprite_TClo::RunClicks 0x00565840, transcribed there via the decompiler, see tbd.",
+   "va": "0x0055FFF2..0x00560007 (index = rows*offset + i vs count), 0x00560331..0x00560366 (scroll back, clamp 2-cols), 0x005603E3..0x00560419 (scroll forward, clamp count/rows-1)"
+  }
+ },
+ "toys": [],
+ "exeSide": {
+  "Sprite_CClo": "ctor 0x0055F790, InitCClo 0x0055FC20, FixRects 0x00560500, Draw 0x00561140, RunClicks 0x0055FF10, RunAlways 0x0055FE00, RunUpdate 0x005604E0, GetDropTest 0x00560750, MoveAlpoInside 0x00560850, LoadClotData 0x005609B0 (which clothes fill the list), KillClotData 0x00560F00, NukeClot 0x00560F60"
+ },
+ "unused": []
+}

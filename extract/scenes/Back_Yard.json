@@ -1,0 +1,507 @@
+{
+ "scene": "Back_Yard",
+ "dll": "Back Yard.env",
+ "areaClass": "Area_BackYard",
+ "vtable": "0x10005F68",
+ "kind": "area",
+ "base": "BackYard",
+ "background": "BACKYARD",
+ "overrides": {
+  "RunUpdate +0x08": "0x100015F0 (every 14th tick: rand-driven sounds, starts the props)",
+  "RealFillOnce +0x1C": "0x10002980",
+  "GetIsIndoor +0x3C": "0x10003020 (returns false)",
+  "SetAdjRegion +0x4C": "0x10001F80",
+  "GetHasMice +0x9C": "0x10003030 (returns true)",
+  "GetWorldBoundary +0xA4": "0x100023A0 (Area::GetWorldBoundary, then top -= 1000)",
+  "PatchDownloadedScripts +0xA8": "0x10002D10",
+  "RealInitArea +0xC4": "0x100023C0",
+  "InitTempAlpo +0x110": "0x100029F0",
+  "KillTempAlpo +0x114": "0x10002C60"
+ },
+ "flags": {},
+ "ledges": [
+  {
+   "rect": [
+    40,
+    147,
+    480,
+    152
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x10002432"
+  },
+  {
+   "rect": [
+    675,
+    90,
+    765,
+    105
+   ],
+   "args": [
+    0,
+    1
+   ],
+   "va": "0x1000249D"
+  }
+ ],
+ "adjRegion": [
+  {
+   "rect": [
+    50,
+    325,
+    260,
+    455
+   ],
+   "list": 0,
+   "va": "0x10001FB2"
+  },
+  {
+   "rect": [
+    0,
+    287,
+    725,
+    768
+   ],
+   "list": 2,
+   "va": "0x10001FDC"
+  },
+  {
+   "rect": [
+    725,
+    331,
+    1024,
+    768
+   ],
+   "list": 2,
+   "va": "0x10002009"
+  },
+  {
+   "rect": [
+    918,
+    261,
+    1024,
+    331
+   ],
+   "list": 2,
+   "va": "0x10002036"
+  },
+  {
+   "rect": [
+    725,
+    287,
+    757,
+    312
+   ],
+   "list": 2,
+   "va": "0x10002063"
+  },
+  {
+   "rect": [
+    773,
+    321,
+    866,
+    331
+   ],
+   "list": 2,
+   "va": "0x10002090"
+  },
+  {
+   "rect": [
+    875,
+    312,
+    918,
+    331
+   ],
+   "list": 2,
+   "va": "0x100020BD"
+  },
+  {
+   "rect": [
+    875,
+    261,
+    918,
+    283
+   ],
+   "list": 2,
+   "va": "0x100020EA"
+  },
+  {
+   "rect": [
+    0,
+    163,
+    221,
+    280
+   ],
+   "list": 3,
+   "va": "0x10002117"
+  },
+  {
+   "rect": [
+    240,
+    163,
+    470,
+    280
+   ],
+   "list": 3,
+   "va": "0x10002147"
+  },
+  {
+   "rect": [
+    486,
+    163,
+    541,
+    280
+   ],
+   "list": 3,
+   "va": "0x10002177"
+  },
+  {
+   "rect": [
+    541,
+    173,
+    582,
+    280
+   ],
+   "list": 3,
+   "va": "0x100021A7"
+  },
+  {
+   "rect": [
+    582,
+    200,
+    620,
+    280
+   ],
+   "list": 3,
+   "va": "0x100021D7"
+  },
+  {
+   "rect": [
+    620,
+    163,
+    720,
+    277
+   ],
+   "list": 3,
+   "va": "0x10002207"
+  },
+  {
+   "rect": [
+    881,
+    147,
+    964,
+    255
+   ],
+   "list": 3,
+   "va": "0x10002237"
+  },
+  {
+   "rect": [
+    75,
+    350,
+    950,
+    700
+   ],
+   "list": 4,
+   "va": "0x10002264"
+  },
+  {
+   "rect": [
+    700,
+    300,
+    950,
+    350
+   ],
+   "list": 5,
+   "va": "0x10002294"
+  },
+  {
+   "rect": [
+    795,
+    350,
+    796,
+    351
+   ],
+   "list": 9,
+   "va": "0x100022C4"
+  },
+  {
+   "rect": [
+    75,
+    325,
+    76,
+    326
+   ],
+   "list": 9,
+   "va": "0x100022F7"
+  },
+  {
+   "rect": [
+    425,
+    325,
+    426,
+    326
+   ],
+   "list": 9,
+   "va": "0x1000232A"
+  },
+  {
+   "rect": [
+    50,
+    325,
+    260,
+    455
+   ],
+   "list": 8,
+   "va": "0x1000235D"
+  },
+  {
+   "rect": [
+    500,
+    400,
+    900,
+    700
+   ],
+   "list": 8,
+   "va": "0x10002390"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "lairA",
+   "class": "Sprite_Lair (DLL subclass, vtable 0x10005924)",
+   "created": "RealInitArea 0x10002586",
+   "alpo": {
+    "name": "Lair",
+    "etype": 3,
+    "adj": [
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      -1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      25,
+      60
+     ]
+    ],
+    "va": "Sprite_Lair::InitLair 0x0057A063 (EType 3), SetAdjValue 0x0057A0B7..0x0057A0EF"
+   },
+   "when": {
+    "not": {
+     "product": [
+      1
+     ]
+    }
+   },
+   "filmstrip": null,
+   "frame": null,
+   "rect": {
+    "rect": [
+     -50,
+     700,
+     -49,
+     701
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [],
+   "va": "0x0057A040 Sprite_Lair::InitLair",
+   "notes": "InitLair(id, libs, path=NULL, &rect): no filmstrip, never draws (AlpoSprite::Draw skips NULL filmstrip). Off-screen left. Skipped when product == 1 (0x100024C2). Added via area vslot +0x14 at 0x10002636."
+  },
+  {
+   "id": "lairB",
+   "class": "Sprite_Lair (DLL subclass, vtable 0x10005924)",
+   "created": "RealInitArea 0x10002624",
+   "alpo": {
+    "name": "Lair",
+    "etype": 3,
+    "adj": [
+     [
+      6,
+      1
+     ],
+     [
+      7,
+      -1
+     ],
+     [
+      8,
+      0
+     ],
+     [
+      9,
+      0
+     ],
+     [
+      25,
+      60
+     ]
+    ],
+    "va": "Sprite_Lair::InitLair 0x0057A063 (EType 3), SetAdjValue 0x0057A0B7..0x0057A0EF"
+   },
+   "when": {
+    "not": {
+     "product": [
+      1
+     ]
+    }
+   },
+   "filmstrip": null,
+   "frame": null,
+   "rect": {
+    "rect": [
+     1100,
+     275,
+     1101,
+     276
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "draw": [],
+   "va": "0x0057A040 Sprite_Lair::InitLair",
+   "notes": "as lairA, off-screen right; vslot +0x14 at 0x10002646"
+  },
+  {
+   "id": "distantDog",
+   "class": "Sprite_Util (DLL subclass, vtable 0x10005624)",
+   "created": "RealInitArea 0x10002846",
+   "alpo": {
+    "name": "DistantDog",
+    "etype": 5,
+    "va": "InitUtil (EType -1) 0x10002846, then the name 0x10002852 and SetAdjValue(0, 5) 0x10002885"
+   },
+   "filmstrip": null,
+   "frame": null,
+   "rect": null,
+   "z": null,
+   "sortFlag": null,
+   "draw": [],
+   "inArea": false,
+   "va": "0x00566FE0 Sprite_Util::InitUtil",
+   "notes": "InitUtil(id 4000+, NULL): LoadInfo + Oberon::AddAlpo only, no filmstrip. Name overwritten with 'DistantDog' (0x10002852); vslot +0x190(0,5). Target of goal GoalDistantDogBarking registered at 0x100028C9. Not visual."
+  },
+  {
+   "id": "blinds",
+   "class": "Sprite_Prop (DLL subclass, vtable 0x10005C3C)",
+   "created": "InitTempAlpo 0x10002A97",
+   "alpo": {
+    "name": "Prop",
+    "etype": 4,
+    "va": "Sprite_Prop::InitProp 0x00563E33"
+   },
+   "filmstrip": "BACKYARD_BLINDS",
+   "frame": null,
+   "rect": null,
+   "z": -50000,
+   "sortFlag": true,
+   "draw": null,
+   "inArea": false,
+   "va": "0x00563E10 Sprite_Prop::InitProp, 0x00564030 Sprite_Prop::Start",
+   "notes": "InitProp(id, libs, path, groups=2, timed=true, holdMin=140, holdRange=420): loads the filmstrip, Oberon::AddAlpo (0x00563F07) but no MoveAlpoToHere and no frame/rect (frame -1). Only Start (vslot +0x2E0, Start(1) called from RunUpdate at 0x10001C08) picks PropA (+0x3C78 = rand%(2/2)*2 = 0), JumpCuts, sets rect = group bounds and moves it into the area; RunUpdate's end-of-strip path calls Reset (+0x2E4) which moves it out again. Not drawn on entry."
+  },
+  {
+   "id": "leafA",
+   "class": "Sprite_Prop (DLL subclass, vtable 0x10005C3C)",
+   "created": "InitTempAlpo 0x10002B16",
+   "alpo": {
+    "name": "Prop",
+    "etype": 4,
+    "va": "Sprite_Prop::InitProp 0x00563E33"
+   },
+   "filmstrip": "BACKYARD_LEAF_A",
+   "frame": null,
+   "rect": null,
+   "z": -50000,
+   "sortFlag": true,
+   "draw": null,
+   "inArea": false,
+   "va": "0x00563E10 Sprite_Prop::InitProp",
+   "notes": "InitProp(id, libs, path, 2, false, 0, 0). Start picks 'Prop' + ('A' + (rand()>>2)%2). Start(n) from RunUpdate at 0x10001AC6 (n=4+rand%3) or 0x10001CAA (n=2+rand%3). Not drawn on entry."
+  },
+  {
+   "id": "leafB",
+   "class": "Sprite_Prop (DLL subclass, vtable 0x10005C3C)",
+   "created": "InitTempAlpo 0x10002B95",
+   "alpo": {
+    "name": "Prop",
+    "etype": 4,
+    "va": "Sprite_Prop::InitProp 0x00563E33"
+   },
+   "filmstrip": "BACKYARD_LEAF_B",
+   "frame": null,
+   "rect": null,
+   "z": -50000,
+   "sortFlag": true,
+   "draw": null,
+   "inArea": false,
+   "va": "0x00563E10 Sprite_Prop::InitProp",
+   "notes": "as leafA (Start at 0x10001AEB or 0x10001CAA)"
+  },
+  {
+   "id": "leafC",
+   "class": "Sprite_Prop (DLL subclass, vtable 0x10005C3C)",
+   "created": "InitTempAlpo 0x10002C14",
+   "alpo": {
+    "name": "Prop",
+    "etype": 4,
+    "va": "Sprite_Prop::InitProp 0x00563E33"
+   },
+   "filmstrip": "BACKYARD_LEAF_C",
+   "frame": null,
+   "rect": null,
+   "z": -50000,
+   "sortFlag": true,
+   "draw": null,
+   "inArea": false,
+   "va": "0x00563E10 Sprite_Prop::InitProp",
+   "notes": "as leafA (Start at 0x10001B10 or 0x10001CAA)"
+  }
+ ],
+ "toys": [
+  {
+   "name": "Watering Can",
+   "at": [
+    90,
+    420
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x100029AE"
+  },
+  {
+   "name": "Stick",
+   "at": [
+    580,
+    330
+   ],
+   "when": {
+    "product": [
+     1,
+     2
+    ]
+   },
+   "va": "0x100029DF"
+  }
+ ],
+ "unused": []
+}

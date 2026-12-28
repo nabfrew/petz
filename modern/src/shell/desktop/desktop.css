@@ -1,0 +1,135 @@
+/* The Desktop: a computer of about 1999. Everything is measured in --dt, twelve points of then. */
+.dt-desk, .dt-bar, .dt-menu { --face: #cbc7bb; --light: #fff; --shade: #827e72; --dark: #2b2923; --bar: #1d3f8f; --bar2: #6f9fdc;
+  font: var(--dt, 12px)/1.35 Tahoma, Verdana, "DejaVu Sans", Geneva, sans-serif; color: #000; }
+/* (the canvas comes after it, and so in front of all its windows) */
+.dt-desk { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+.dt-paper, .dt-layer { position: absolute; inset: 0; }
+.dt-layer { pointer-events: none; }
+.dt-layer > * { pointer-events: auto; }
+.dt-desk button, .dt-desk input, .dt-desk select, .dt-desk textarea, .dt-bar button, .dt-menu button { font: inherit; color: inherit; }
+.dt-desk p { margin: 0 0 .7em; white-space: pre-line; }
+.dt-desk h2 { font-size: 1.15em; margin: 0 0 .5em; }
+.dt-pic { display: inline-block; width: 1.35em; height: 1.35em; flex: none; }
+.dt-pic svg { display: block; width: 100%; height: 100%; }
+
+/* raised, and pressed in */
+.dt-btn, .dt-win, .dt-start, .dt-back, .dt-tab, .dt-menu, .dt-title button { background: var(--face); border: 1px solid; border-color: var(--light) var(--dark) var(--dark) var(--light); box-shadow: inset -1px -1px var(--shade); border-radius: 0; }
+.dt-btn:active, .dt-start[aria-expanded=true], .dt-tab[aria-pressed=true], .dt-btn[aria-pressed=true], .dt-title button:active { border-color: var(--dark) var(--light) var(--light) var(--dark); box-shadow: inset 1px 1px var(--shade); }
+.dt-text, .dt-desk input[type=text], .dt-desk select, .dt-chat, .dt-shelf, .dt-log, .dt-meter, .dt-paper-area { background: #fff; border: 1px solid; border-color: var(--shade) var(--light) var(--light) var(--shade); box-shadow: inset 1px 1px var(--dark); border-radius: 0; }
+.dt-btn { min-width: 5.5em; padding: .35em .8em; cursor: pointer; }
+.dt-desk :focus-visible, .dt-bar :focus-visible, .dt-menu :focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+.dt-win:focus-visible { outline: none; }
+
+/* icons */
+/* (above the carrying case, which stands at the bottom to begin with) */
+.dt-icons { position: absolute; inset: .8em .5em 48%; display: flex; flex-flow: column wrap; align-content: flex-start; gap: .6em .3em; pointer-events: none; }
+.dt-icons > * { pointer-events: auto; }
+.dt-item { display: grid; justify-items: center; align-content: start; gap: .25em; width: 7.2em; padding: .4em .2em; background: none; border: 0; cursor: default; text-align: center; overflow-wrap: anywhere; }
+.dt-item .dt-pic { width: 2.9em; height: 2.9em; }
+.dt-item span:last-child { padding: 0 .3em; }
+.dt-icons .dt-item { color: #fff !important; }
+/* (labels had the colour of the desktop behind them, whatever the picture) */
+.dt-icons .dt-item span:last-child { background: var(--desk, #0d7f7c); }
+.dt-desk .dt-item:focus span:last-child { background: var(--bar); color: #fff; outline: 1px dotted #ffd; }
+.dt-item:focus-visible { outline: none; }
+.dt-shelf { flex: 1; min-height: 0; overflow: auto; display: flex; flex-wrap: wrap; align-content: flex-start; gap: .4em; padding: .6em; touch-action: pan-y; }
+
+/* windows */
+.dt-win { position: absolute; display: flex; flex-direction: column; max-width: 100%; max-height: 100%; min-width: 15em; min-height: 6em; padding: 2px; overflow: hidden; resize: both; }
+.dt-box { resize: none; }
+.dt-win.large { inset: 0 !important; width: auto !important; height: auto !important; resize: none; }
+.dt-title { flex: none; display: flex; align-items: center; gap: .35em; padding: .2em .25em; color: #fff; background: linear-gradient(90deg, #6c6a62, #a9a597); cursor: default; touch-action: none; }
+.front > .dt-title { background: linear-gradient(90deg, var(--bar), var(--bar2)); }
+.dt-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.dt-title button { width: 1.6em; height: 1.5em; padding: 0; line-height: 1; font-weight: 700; color: #000; }
+.dt-body { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; touch-action: pan-y; }
+.dt-fill { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 3px; padding: 3px 1px 1px; }
+.dt-pad { padding: .9em; }
+.dt-text { flex: 1; min-height: 5em; resize: none; padding: .4em .5em; font-family: "Courier New", monospace !important; font-size: 1.08em !important; line-height: 1.35; user-select: text; -webkit-user-select: text; touch-action: pan-y; }
+.dt-foot { flex: none; padding: .15em .5em; border: 1px solid; border-color: var(--shade) var(--light) var(--light) var(--shade); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dt-row { display: flex; flex-wrap: wrap; align-items: center; gap: .5em; padding: .25em; }
+.dt-row.end { justify-content: flex-end; padding: .6em 0 0; }
+.dt-row.tight { gap: 2px; }
+.dt-row input[type=text] { flex: 1; }
+.dt-desk input[type=text] { padding: .35em .4em; min-width: 0; width: 100%; }
+.dt-desk select { width: 100%; padding: .2em; }
+.dt-row select { flex: 1; }
+.dt-radio { display: flex; align-items: center; gap: .6em; padding: .35em .2em; }
+.dt-says { display: flex; gap: 1em; align-items: flex-start; }
+.dt-says .dt-pic { width: 3em; height: 3em; }
+.dt-says p { flex: 1; padding-top: .3em; }
+.dt-credit { margin-top: .7em !important; font-size: .92em; }
+.dt-credit a { color: #0a2f9a; }
+.dt-list { width: 100%; border-collapse: collapse; margin: .6em 0; background: #fff; }
+.dt-list td { padding: .3em .5em; border-bottom: 1px solid #ddd; vertical-align: top; }
+.dt-meter { height: 1.5em; padding: 3px; margin: .3em 0 .6em; }
+.dt-meter i { display: block; height: 100%; width: 97%; background: repeating-linear-gradient(90deg, var(--bar) 0 .7em, #fff .7em .85em); }
+.dt-log { height: 8em; overflow: auto; margin: 0; padding: .4em; font-family: "Courier New", monospace; }
+
+.dt-chat { flex: 1; min-height: 6em; overflow: auto; padding: .5em; touch-action: pan-y; }
+.dt-chat p { margin: 0 0 .3em; }
+.dt-chat b { color: #b0206a; }
+.dt-chat b.me { color: var(--bar); }
+.dt-answers { flex: none; display: grid; gap: .3em; padding: .3em; min-height: 6.5em; align-content: start; }
+.dt-answers .dt-btn { text-align: left; }
+.dt-typing { font-style: italic; color: #333; }
+
+.dt-lawn { display: grid; grid-template-columns: repeat(8, 1fr); gap: 1px; }
+.dt-lawn .dt-btn { min-width: 0; padding: 0; aspect-ratio: 1; background: #58a83c; border-color: #a5dc82 #2c661c #2c661c #a5dc82; box-shadow: none; font-weight: 700; display: grid; place-items: center; }
+.dt-lawn .dt-btn.dug { background: #b58a58; border-color: #8a6238; }
+.dt-lawn .dt-pic { width: 85%; height: 85%; }
+.dt-month { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: .8em; text-align: center; }
+.dt-month td, .dt-month th { padding: .25em; }
+.dt-month .now { background: var(--bar); color: #fff; font-weight: 700; }
+.dt-paper-area { flex: 1; min-height: 0; padding: 2px; display: grid; place-items: center; background: #8f8b80; }
+.dt-canvas { display: block; width: 100%; max-height: 60vh; object-fit: contain; aspect-ratio: 400 / 260; cursor: crosshair; touch-action: none; }
+.dt-swatch { width: 1.9em; height: 1.9em; padding: 0; border: 2px solid; border-color: var(--shade) var(--light) var(--light) var(--shade); }
+.dt-swatch[aria-pressed=true] { outline: 2px solid #000; outline-offset: 0; }
+
+/* the task bar */
+.dt-bar { flex: none; position: relative; z-index: 3; display: flex; align-items: stretch; gap: .3em; height: 2.5em; padding: 3px; background: var(--face); border-top: 1px solid var(--light); user-select: none; -webkit-user-select: none; touch-action: none; }
+.dt-bar button { cursor: default; }
+.dt-start, .dt-back { display: flex; align-items: center; gap: .3em; padding: 0 .6em; white-space: nowrap; }
+.dt-back { background: #ffe9a8; }
+.dt-tabs { flex: 1; min-width: 0; display: flex; gap: .25em; overflow: hidden; }
+.dt-tab { flex: 0 1 12em; min-width: 0; display: flex; align-items: center; gap: .35em; padding: 0 .5em; text-align: left; }
+.dt-tab span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-tab[aria-pressed=true] { background: #e2dfd6; font-weight: 700; }
+.dt-tray { display: flex; align-items: center; gap: .3em; padding: 0 .4em; border: 1px solid; border-color: var(--shade) var(--light) var(--light) var(--shade); }
+.dt-tray button { background: none; border: 0; padding: 0 .15em; height: 100%; display: flex; align-items: center; white-space: nowrap; }
+.dt-tray-paw.nobody { opacity: .35; }
+.dt-bar.off { background: #000; border-color: #000; }
+.dt-bar.off > * { visibility: hidden; }
+.dt-bar.off > .dt-back { visibility: visible; }
+
+.dt-menu { position: fixed; z-index: 6; display: flex; padding: 2px; max-height: 100%; overflow: auto; }
+.dt-menu > div:last-child { flex: 1; }
+.dt-menu button { display: flex; align-items: center; gap: .6em; width: 100%; padding: .3em 1.6em .3em .6em; border: 0; background: none; text-align: left; white-space: nowrap; }
+.dt-menu button:hover, .dt-menu button:focus { background: var(--bar); color: #fff; outline: none; }
+.dt-menu hr { border: 0; border-top: 1px solid var(--shade); border-bottom: 1px solid var(--light); margin: .25em; }
+.dt-start-menu button { padding-block: .4em; }
+.dt-start-menu .dt-pic { width: 1.9em; height: 1.9em; }
+.dt-side { writing-mode: vertical-rl; transform: rotate(180deg); padding: .8em .25em; background: linear-gradient(0deg, var(--bar2), var(--bar)); color: #fff; font-weight: 700; letter-spacing: .08em; }
+
+/* switched off */
+.dt-dark { position: absolute; inset: 0; z-index: 9; background: #000; color: #cfcfcf; padding: 2em; }
+.dt-dark pre { font: 1.15em/1.5 "Courier New", monospace; margin: 0; white-space: pre-wrap; }
+.dt-dark.safe { display: grid; place-content: center; justify-items: center; gap: 1.5em; text-align: center; }
+.dt-dark.safe p { color: #ff9a1e; font-size: 1.9em; }
+.dt-dark .dt-btn { color: #000; }
+
+/* fingers need more room; a phone has less of it */
+@media (any-pointer: coarse) {
+  .dt-bar { height: 44px; }
+  .dt-btn, .dt-radio, .dt-start-menu button, .dt-menu button { min-height: 40px; }
+  .dt-title button { width: 34px; height: 30px; }
+  .dt-lawn .dt-btn { min-height: 0; }
+}
+@media (min-width: 621px) { .dt-back .short { display: none; } }
+@media (max-width: 620px) {
+  .dt-back .long { display: none; }
+  .dt-icons { inset: .6em .2em auto; flex-flow: row wrap; gap: .3em 0; }
+  .dt-icons .dt-item { width: 25%; }
+  .dt-tab { flex: 0 1 2.6em; }
+  .dt-desk input[type=text], .dt-text { font-size: 16px !important; }
+}

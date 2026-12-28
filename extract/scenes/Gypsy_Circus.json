@@ -1,0 +1,811 @@
+{
+ "scene": "Gypsy_Circus",
+ "dll": "Gypsy Circus.env",
+ "areaClass": "Area_Circus",
+ "vtable": "0x10007378",
+ "kind": "area",
+ "base": "Circus",
+ "background": "CIRCUS",
+ "schemaNotes": {
+  "rect.centre": "As in Wild_West.json: SetDrawPoint (vslot +0x38) on a zero rect then the first UpdateFilmstripAndRect (+0x1FC) centres the pushed frame's bounds on the point (C integer division); 'computed' is that rect.",
+  "rect.relative": "{\"origin\": choice, \"centreOffset\": [dx, dy], \"computedOffset\": [l, t, r, b]}: point and rect are relative to a random origin (X, Y) given by the named choice; add X to l/r and Y to t/b. Valid because the centring is a pure translation.",
+  "zFix": "As in Wild_West.json: {\"target\": id, \"mode\": 2} = drawn directly above target (Host::FixZFixes 0x0053E870).",
+  "hostedToys": "Toys placed in a sprite that is itself a Host (shelf slots): {name, slot, when, va}. Placed by the shelf's Host::RealFillOnce via InitFillToyz-into-slot (Host vslot +0x24 (name, 0, slot)).",
+  "sprites[].args": "Extra Init arguments stored in the sprite (CircusArtPart +0x3C6C / +0x3C70); meaning not traced."
+ },
+ "overrides": {
+  "RunUpdate +0x08": "0x10003170 (Area::RunUpdate; every 14th tick: SpawnHost +0x134 when no host (+0x918 == 0) and tick > 50 (0x100031AB); then every 14th tick (rand()>>2)%100 < 1 -> ambient sound 240 + (rand()>>2)%16 via +0x12C (0x1000320A))",
+  "RealFillOnce +0x1C": "0x10003E90",
+  "GetIsIndoor +0x3C": "0x10002F00 (returns false)",
+  "SetAdjRegion +0x4C": "0x10003220",
+  "GetHasMice +0x9C": "0x10002F10 (returns false)",
+  "GetWorldBoundary +0xA4": "0x100032D0 (Area::GetWorldBoundary, then top -= 1000 at 0x100032DF)",
+  "SetHostCharacterInfo +0xBC": "0x10004330",
+  "RealInitArea +0xC4": "0x100032F0 (DownloadArea::RealInitArea, clear host ptr +0x90C, +0x924 = 0; no ledges, no lairs)",
+  "RealExitArea +0x104": "0x10003340 (vslot +0x138 then DownloadArea::RealExitArea)",
+  "InitTempAlpo +0x110": "0x10003360",
+  "KillTempAlpo +0x114": "0x10003E70 (deletes only the wagon shelves +0x958; band / balloon machine sprites stay alive with the area object)",
+  "SpawnHost (new) +0x134": "0x10003F40",
+  "DismissHost (new) +0x138": "0x100043C0"
+ },
+ "flags": {},
+ "choices": {
+  "shelfJitter": {
+   "options": {
+    "each": [
+     -3,
+     2
+    ],
+    "count": 8
+   },
+   "default": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "doc": "Sprite_WagonShelves Init: x jitter per slot = (rand()>>2) % 6 - 3 (0x1000156B..0x10001586), 8 draws in slot order, y = -5 (0x1000158B). Shelves are re-created on every visit. scenebeh/Gypsy_Circus sets it from its draws; static composition uses 0."
+  },
+  "circusAttraction": {
+   "options": [
+    "band",
+    "balloonMachine"
+   ],
+   "default": "balloonMachine",
+   "doc": "InitTempAlpo 0x1000342E: only if neither band (+0x938) nor machine (+0x928) exists yet (0x10003400 / 0x10003411): (rand()>>2)%100 < 50 -> band (SetupBand 0x10003770, call 0x10003433) else balloon machine (SetupBalloonMachine 0x10003460, call 0x10003449). The members are never cleared (KillTempAlpo leaves them; teardown 0x10003DB0 is unreferenced), so the first visit's choice stays for the rest of the session and later visits draw no rand() here. First rand() of the scene entry (the shelves Init draws 8 rand() before it, see wagonShelves). default = balloonMachine (fixed layout; arbitrary)."
+  },
+  "bandOrigin": {
+   "options": {
+    "X": [
+     220,
+     419
+    ],
+    "Y": [
+     550,
+     599
+    ]
+   },
+   "default": [
+    220,
+    550
+   ],
+   "doc": "SetupBand: X = (rand1>>2)%200 + 220 (rand 0x1000379E, add 0x100037CB), Y = (rand2>>2)%50 + 550 (rand 0x100037A5, add 0x100037C3). default = both rand() 0 (arbitrary)."
+  }
+ },
+ "ledges": [],
+ "adjRegion": [
+  {
+   "rect": [
+    50,
+    362,
+    975,
+    720
+   ],
+   "list": 0,
+   "va": "0x10003258"
+  },
+  {
+   "rect": [
+    50,
+    362,
+    975,
+    720
+   ],
+   "list": 8,
+   "va": "0x1000328B"
+  },
+  {
+   "rect": [
+    50,
+    362,
+    975,
+    767
+   ],
+   "list": 10,
+   "va": "0x100032BE"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "wagonShelves",
+   "class": "Sprite_WagonShelves (DLL, AlpoSprite + Host, vtable 0x10006650)",
+   "created": "InitTempAlpo 0x100033FA (+0x958)",
+   "alpo": {
+    "name": "Circus_Shelves A",
+    "etype": 5,
+    "va": "Init LoadInfo 0x10001399, the name from InitTempAlpo 0x100033B9"
+   },
+   "filmstrip": null,
+   "frame": null,
+   "rect": {
+    "rect": [
+     682,
+     130,
+     898,
+     230
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "stacked": true,
+   "shelf": {
+    "cols": 4,
+    "rows": 2,
+    "jitter": "shelfJitter",
+    "toys": [
+     [
+      2,
+      "Gold Hoop"
+     ],
+     [
+      5,
+      "Short Stool"
+     ],
+     [
+      6,
+      "Red And Yellow Circus Ball"
+     ],
+     [
+      3,
+      "Confetti Ball"
+     ],
+     [
+      4,
+      "Confetti Ball"
+     ]
+    ],
+    "va": "RealFillOnce 0x10001FA0 (Host vslot +0x24 InitFillToyz(name, 0, slot), refill false only); cells and points from Init 0x10001410..0x10001651; layout FixRects 0x10001E40; Draw 0x10002050"
+   },
+   "draw": [
+    {
+     "hostedToys": true,
+     "va": "0x10002050 Draw (+0x74): each hosted toy via its vslot +0x2D8 (DrawAwayFrameTo)"
+    }
+   ],
+   "va": "0x10001120 ctor, 0x10001380 Init (+0x2DC), 0x10002050 Draw, 0x10001790 GetDropTest (+0x1A8), 0x10001E40 FixRects (+0x1B0), 0x10001FA0 Host RealFillOnce",
+   "notes": "PetzNew(0x3CB4) 0x10003381. Init(GetNewSessionID(3000) (0x100033EE), &rect (stores 0x100033BF..0x100033D7), \"Circus_Shelves A\", libs (area +0x688), cols 4, rows 2): LoadInfo(5) (0x100013A1), InitAlpoSprite +0x1F8 (0x100013AA), z = -50000 (0x100013B6), sortFlag (0x100013C2), SetDrawRect (0x100013EC), cell = 216/4 x 100/2 = 54 x 50 (0x10001454 / 0x1000146B), per-slot jitter: 8 rand(), x = (rand()>>2)%6 - 3 (0x1000156B..0x10001586), y = -5 (0x1000158B), AddAlpo (0x100015AD), Host::InitHost(2, 1, 8) (0x10001677), LoadToyz, MoveAlpoToHere (0x10001694). No filmstrip of its own: the shelves are part of the CIRCUS background; only the toys on them are drawn by this sprite."
+  },
+  {
+   "id": "balloonMachine",
+   "class": "Sprite_CircusArtPart (DLL, vtable 0x1000705C)",
+   "created": "SetupBalloonMachine 0x100034F0 (+0x928)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "balloonMachine"
+   },
+   "filmstrip": "BLLN_M1",
+   "frame": {
+    "group": "Machine"
+   },
+   "rect": {
+    "centre": [
+     376,
+     249
+    ],
+    "computed": [
+     262,
+     154,
+     491,
+     344
+    ]
+   },
+   "z": -50010,
+   "sortFlag": true,
+   "args": [
+    -1,
+    0
+   ],
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x100029A0 ctor, 0x10002CA0 Init(z, libs, file, group, &pt, soundFile, arg7, arg8)",
+   "notes": "Init(-50010 (0x100034CB), libs, \"Blln_M1.flm\", \"Machine\", &pt (376, 249) (0x100034E0 / 0x100034E8), sound 0, -1, 0). Init: LoadFilmstrip (0x10002D41), Reset(0), PushFrame(GetCommentIndex(group)) (0x10002D69), AddAlpo, z + sortFlag (0x10002D86 / 0x10002D8C), XSoundInit if sound, MoveAlpoToHere, SetDrawPoint (0x10002DC1), UpdateFilmstripAndRect (0x10002DC8)."
+  },
+  {
+   "id": "dial1",
+   "class": "Sprite_LocalCircusProp (DLL, vtable 0x10006998)",
+   "created": "SetupBalloonMachine 0x100035DE (+0x930)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "balloonMachine"
+   },
+   "filmstrip": "DIAL01",
+   "frame": {
+    "group": "Turn"
+   },
+   "rect": {
+    "centre": [
+     452,
+     301
+    ],
+    "computed": [
+     416,
+     274,
+     488,
+     328
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x100022D0 Init(z, libs, file, group, &pt)",
+   "notes": "Init(-50000 (0x100035BB), libs, \"Dial01.flm\", \"Turn\", &pt (452, 301) (0x100035CE / 0x100035D6)): same steps as CircusArtPart Init without sound (SetDrawPoint 0x100023C5, UpdateFilmstripAndRect 0x100023CC). No zFix: z -50000 vs the machine's -50010."
+  },
+  {
+   "id": "dial2",
+   "class": "Sprite_LocalCircusProp (DLL, vtable 0x10006998)",
+   "created": "SetupBalloonMachine 0x100036DA (+0x934)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "balloonMachine"
+   },
+   "filmstrip": "DIAL02",
+   "frame": {
+    "group": "Turn"
+   },
+   "rect": {
+    "centre": [
+     382,
+     240
+    ],
+    "computed": [
+     361,
+     219,
+     404,
+     262
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x100022D0 Init",
+   "notes": "Init(-50000 (0x100036B5), libs, \"Dial02.flm\", \"Turn\", &pt (382, 240) (0x100036CA / 0x100036D2))."
+  },
+  {
+   "id": "pumpHandle",
+   "class": "Sprite_BalloonPumpHandle (DLL, vtable 0x10006D10)",
+   "created": "SetupBalloonMachine 0x1000374F (+0x92C)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "balloonMachine"
+   },
+   "filmstrip": "HANDLE",
+   "frame": {
+    "group": "Pump"
+   },
+   "rect": {
+    "centre": [
+     266,
+     267
+    ],
+    "computed": [
+     216,
+     213,
+     317,
+     321
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10002410 ctor, 0x100022D0 Init, 0x10002650 update (pointer at 0x10006CE4)",
+   "notes": "Init(-50000 (0x10003724), libs, \"Handle.flm\", \"Pump\", &pt (266, 267) (0x10003733 / 0x1000373B)); handle +0x3C6C = dial1 (0x10003743), +0x3C70 = dial2 (0x10003749). 0x10002650 makes a balloon toy: table 0x10009144[(rand()>>2)%3] = Red / Green / Blue Balloon.toy, DLLNew 0x100026B5, InitToy +0x2DC (0x100026EB), MoveAlpoToHere (0x100026FA); trigger not traced."
+  },
+  {
+   "id": "band",
+   "class": "Sprite_CircusArtPart (DLL, vtable 0x1000705C)",
+   "created": "SetupBand 0x1000382D (+0x938)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "band"
+   },
+   "filmstrip": "BAND_X1",
+   "frame": {
+    "group": "Band"
+   },
+   "rect": {
+    "origin": "bandOrigin",
+    "centreOffset": [
+     2,
+     38
+    ],
+    "computedOffset": [
+     -109,
+     -48,
+     114,
+     124
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "args": [
+    -1,
+    0
+   ],
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10002CA0 Init",
+   "notes": "Init(0 (0x1000381B), libs, \"Band_X1.flm\", \"Band\", &pt (X+2 0x10003809, Y+38 0x100037F7), sound 0, -1, 0). Band frame 0 bounds [10,78,233,250]."
+  },
+  {
+   "id": "bell",
+   "sounds": "Area/Gypsy_Circus/SOUNDS_AREA_CIRCUS_BELL",
+   "soundsVa": "0x1000386D",
+   "class": "Sprite_CircusArtPart (DLL)",
+   "created": "SetupBand 0x10003896 (+0x93C)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "band"
+   },
+   "filmstrip": "BAND_X1",
+   "frame": {
+    "group": "Bell"
+   },
+   "rect": {
+    "origin": "bandOrigin",
+    "centreOffset": [
+     90,
+     17
+    ],
+    "computedOffset": [
+     73,
+     -11,
+     107,
+     46
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "zFix": {
+    "target": "band",
+    "mode": 2
+   },
+   "args": [
+    12,
+    1
+   ],
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10002CA0 Init",
+   "notes": "Point X+90 (0x1000385D), Y+17 (0x1000387C); sound \\Art\\Sprites\\Area\\Circus\\Sounds_Area_Circus_Bell.txt; zFix 0x100038B2 / 0x100038C8 (mode = band ? 2 : -1). Bell frame 1 bounds [104,99,138,156]."
+  },
+  {
+   "id": "cymbal",
+   "sounds": "Area/Gypsy_Circus/SOUNDS_AREA_CIRCUS_CYMBALS",
+   "soundsVa": "0x10003907",
+   "class": "Sprite_CircusArtPart (DLL)",
+   "created": "SetupBand 0x10003931 (+0x940)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "band"
+   },
+   "filmstrip": "BAND_X1",
+   "frame": {
+    "group": "Cymbal"
+   },
+   "rect": {
+    "origin": "bandOrigin",
+    "centreOffset": [
+     -64,
+     -11
+    ],
+    "computedOffset": [
+     -106,
+     -66,
+     -22,
+     45
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "zFix": {
+    "target": "band",
+    "mode": 2
+   },
+   "args": [
+    10,
+    4
+   ],
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10002CA0 Init",
+   "notes": "Point X-64 (0x100038F4), Y-11 (0x100038FD); sound Sounds_Area_Circus_Cymbals.txt; zFix 0x1000394D / 0x10003963. Frame 27 bounds [86,73,170,184]."
+  },
+  {
+   "id": "drum",
+   "sounds": "Area/Gypsy_Circus/SOUNDS_AREA_CIRCUS_DRUM",
+   "soundsVa": "0x100039A2",
+   "class": "Sprite_CircusArtPart (DLL)",
+   "created": "SetupBand 0x100039CC (+0x944)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "band"
+   },
+   "filmstrip": "BAND_X1",
+   "frame": {
+    "group": "Drum"
+   },
+   "rect": {
+    "origin": "bandOrigin",
+    "centreOffset": [
+     25,
+     27
+    ],
+    "computedOffset": [
+     -29,
+     -45,
+     80,
+     99
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "zFix": {
+    "target": "band",
+    "mode": 2
+   },
+   "args": [
+    5,
+    1
+   ],
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10002CA0 Init",
+   "notes": "Point X+25 (0x1000398F), Y+27 (0x10003998); sound Sounds_Area_Circus_Drum.txt; zFix inline 0x100039E1..0x10003A3A. Frame 53 bounds [92,53,201,197]."
+  },
+  {
+   "id": "horns",
+   "sounds": "Area/Gypsy_Circus/SOUNDS_AREA_CIRCUS_TRUMPET",
+   "soundsVa": "0x10003A79",
+   "class": "Sprite_CircusArtPart (DLL)",
+   "created": "SetupBand 0x10003AA3 (+0x948)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "band"
+   },
+   "filmstrip": "BAND_X1",
+   "frame": {
+    "group": "Horns"
+   },
+   "rect": {
+    "origin": "bandOrigin",
+    "centreOffset": [
+     -95,
+     72
+    ],
+    "computedOffset": [
+     -113,
+     43,
+     -76,
+     102
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "zFix": {
+    "target": "band",
+    "mode": 2
+   },
+   "args": [
+    3,
+    2
+   ],
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10002CA0 Init",
+   "notes": "Point X-95 (0x10003A66), Y+72 (0x10003A6F); sound Sounds_Area_Circus_Trumpet.txt; zFix 0x10003AB8..0x10003B11. Frame 79 bounds [114,99,151,158]."
+  },
+  {
+   "id": "snareDrum",
+   "sounds": "Area/Gypsy_Circus/SOUNDS_AREA_CIRCUS_SDRUM",
+   "soundsVa": "0x10003B51",
+   "class": "Sprite_CircusArtPart (DLL)",
+   "created": "SetupBand 0x10003B77 (+0x94C)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "band"
+   },
+   "filmstrip": "BAND_X1",
+   "frame": {
+    "group": "SnareDrum"
+   },
+   "rect": {
+    "origin": "bandOrigin",
+    "centreOffset": [
+     0,
+     -72
+    ],
+    "computedOffset": [
+     -21,
+     -100,
+     21,
+     -44
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "zFix": {
+    "target": "band",
+    "mode": 2
+   },
+   "args": [
+    2,
+    4
+   ],
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10002CA0 Init",
+   "notes": "Point X (0x10003B73), Y-72 (0x10003B41); sound Sounds_Area_Circus_SDrum.txt; zFix 0x10003B8C..0x10003BE5. Frame 105 bounds [107,109,149,165]."
+  },
+  {
+   "id": "tuba",
+   "sounds": "Area/Gypsy_Circus/SOUNDS_AREA_CIRCUS_TUBA",
+   "soundsVa": "0x10003C24",
+   "class": "Sprite_CircusArtPart (DLL)",
+   "created": "SetupBand 0x10003C4E (+0x950)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "band"
+   },
+   "filmstrip": "BAND_X1",
+   "frame": {
+    "group": "Tuba"
+   },
+   "rect": {
+    "origin": "bandOrigin",
+    "centreOffset": [
+     60,
+     -73
+    ],
+    "computedOffset": [
+     23,
+     -124,
+     97,
+     -21
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "zFix": {
+    "target": "band",
+    "mode": 2
+   },
+   "args": [
+    5,
+    1
+   ],
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10002CA0 Init",
+   "notes": "Point X+60 (0x10003C11), Y-73 (0x10003C1A); sound Sounds_Area_Circus_Tuba.txt; zFix 0x10003C63..0x10003CBE. Frame 131 bounds [80,77,154,180]."
+  },
+  {
+   "id": "xylophone",
+   "sounds": "Area/Gypsy_Circus/SOUNDS_AREA_CIRCUS_XYL",
+   "soundsVa": "0x10003CF7",
+   "class": "Sprite_CircusArtPart (DLL)",
+   "created": "SetupBand 0x10003D27 (+0x954)",
+   "alpo": {
+    "name": "",
+    "etype": -1,
+    "va": "no InitAlpoSprite: the AlpoSprite ctor's LoadInfo(-1, NULL) 0x005201C5"
+   },
+   "when": {
+    "choice": "circusAttraction",
+    "is": "band"
+   },
+   "filmstrip": "BAND_X1",
+   "frame": {
+    "group": "Xylophone"
+   },
+   "rect": {
+    "origin": "bandOrigin",
+    "centreOffset": [
+     -45,
+     80
+    ],
+    "computedOffset": [
+     -81,
+     37,
+     -9,
+     123
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "zFix": {
+    "target": "band",
+    "mode": 2
+   },
+   "args": [
+    5,
+    1
+   ],
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10002CA0 Init",
+   "notes": "Point X-45 (0x10003D06), Y+80 (0x10003D09); sound Sounds_Area_Circus_Xyl.txt; zFix 0x10003D38..0x10003D93. Frame 157 bounds [92,83,164,169]."
+  }
+ ],
+ "toys": [
+  {
+   "name": "Circus Cannon",
+   "at": [
+    800,
+    500
+   ],
+   "when": {
+    "refill": false
+   },
+   "va": "0x10003EBD",
+   "notes": "Point stored 0x10003EAD / 0x10003EB5. The returned sprite's rect (+0x140..+0x14C) is then re-centred on (800, 500) inline (0x10003EC7..0x10003F21, C division) and SetDirty +0x4C (0x10003F29)."
+  }
+ ],
+ "hostedToys": [
+  {
+   "host": "wagonShelves",
+   "name": "Gold Hoop",
+   "slot": 2,
+   "when": {
+    "refill": false
+   },
+   "va": "0x10001FB6"
+  },
+  {
+   "host": "wagonShelves",
+   "name": "Short Stool",
+   "slot": 5,
+   "when": {
+    "refill": false
+   },
+   "va": "0x10001FC6"
+  },
+  {
+   "host": "wagonShelves",
+   "name": "Red And Yellow Circus Ball",
+   "slot": 6,
+   "when": {
+    "refill": false
+   },
+   "va": "0x10001FD6"
+  },
+  {
+   "host": "wagonShelves",
+   "name": "Confetti Ball",
+   "slot": 3,
+   "when": {
+    "refill": false
+   },
+   "va": "0x10001FE6"
+  },
+  {
+   "host": "wagonShelves",
+   "name": "Confetti Ball",
+   "slot": 4,
+   "when": {
+    "refill": false
+   },
+   "va": "0x10001FF6"
+  }
+ ],
+ "hosts": [
+  {
+   "lnz": "dh-circhost.lnz",
+   "id": "0x3FA",
+   "kind": "dog",
+   "at": null,
+   "va": "0x10003FC1",
+   "script": "BEvent_Dog_Dh_circhost.txt",
+   "key": "Circus DogHostInfo Key"
+  },
+  {
+   "lnz": "rb-circhost.lnz",
+   "id": "0x3F1",
+   "kind": "cat",
+   "at": null,
+   "va": "0x10003FC1",
+   "script": "BEvent_Cat_Rb_circhost.txt",
+   "key": "Circus CatHostInfo Key"
+  }
+ ],
+ "unused": [
+  "0x10003DB0: deletes the eight band sprites (+0x938..+0x954) and clears them; no call or pointer to it anywhere in the DLL."
+ ]
+}

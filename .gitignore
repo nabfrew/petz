@@ -1,0 +1,10 @@
+# the game's own data, extracted from your copy: copyrighted, never commit it
+/data/
+/modern/public/data/
+/modern/public/packs/
+
+node_modules/
+dist/
+dist-app/
+/build/
+__pycache__/

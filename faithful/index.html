@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Petz 4</title>
+<!-- Serve the repository root (python -m http.server) and open http://localhost:8000/faithful/
+     Needs the game data in data/ (extract/extract.py). -->
+<style>
+  body { font: 13px system-ui, sans-serif; color: #222; }
+  .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+  select, button, input { font: inherit; }
+  #log { font: 12px ui-monospace, monospace; white-space: pre; max-height: 14em; overflow: auto; background: #fff; border: 1px solid #ccc; padding: 4px; }
+  #status { font: 13px ui-monospace, monospace; }
+  #menubar { display: flex; background: #c0c0c0; width: 1024px; max-width: 100%; font: 12px "MS Sans Serif", Tahoma, sans-serif; user-select: none; }
+  #menubar div { padding: 3px 8px; cursor: default; }
+  #menubar div:hover { background: #000080; color: #fff; }
+  :root { --bar: 24px; --fit: min(100vw, (100vh - var(--bar)) * var(--ratio, 1.33333)); --pen: calc((100vw - min(1024px, var(--fit))) / 2); }
+  body { margin: 0; background: #101a2a; overflow: hidden; }
+  /* the controls for development: with ?dev in the address */
+  body:not(.dev) > .row, body:not(.dev) #log { display: none; }
+  body.dev { overflow: auto; }
+  body.dev > .row, body.dev #log { margin: 6px 12px; }
+  body.dev > .row { color: #ddd; }
+  body.dev #photos { position: static; background: #eee; }
+
+  #menubar { box-sizing: border-box; height: var(--bar); margin: 0 auto; border: 0; }
+  body:not(.sizable) #menubar { width: var(--fit) !important; }
+  #c { display: block; box-sizing: border-box; margin: 0 auto; border: 0; width: var(--fit); max-width: none; height: auto; image-rendering: auto; }
+
+  #photos { position: fixed; top: 0; right: calc((100vw - var(--fit)) / 2); height: var(--bar); padding: 0 10px; border: 0;
+    background: none; color: inherit; font: 12px "MS Sans Serif", Tahoma, sans-serif; }
+  #photos:hover { background: #000080; color: #fff; }
+
+  /* the Playpen is a window the player resizes: its own size (scaled down if it is more than fits), its
+     left edge staying put */
+  body.sizable #menubar { margin-left: var(--pen); min-width: max-content; max-width: var(--fit); }
+  body.sizable #c { margin-left: var(--pen); width: auto; max-width: min(var(--fit), 100vw - var(--pen)); }
+
+  /* the page's messages: a scene added, saved pets held by another tab, an error */
+  #err { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 110; max-width: min(90vw, 44em);
+    max-height: 30vh; overflow: auto; padding: 8px 14px; background: #ffffe1; color: #000; border: 1px solid #000; }
+  #err:empty { display: none; }
+
+  #curtain { position: fixed; inset: 0; z-index: 120; display: flex; align-items: center; justify-content: center; background: #101a2acc; }
+  #curtain[hidden] { display: none; }
+  #curtain > div { padding: 24px 32px; text-align: center; background: #c0c0c0; border: 2px outset #fff; font: 15px "MS Sans Serif", Tahoma, sans-serif; }
+  #curtain p { margin: 0 0 16px; }
+  #curtain button { font: inherit; padding: 6px 22px; cursor: pointer; }
+  #photo { position: fixed; right: 8px; top: 8px; z-index: 50; }
+  /* the Desktop and the screen saver: the stage over the whole page, as large as fits */
+  #cover { display: none; position: fixed; inset: 0; z-index: 40; }
+  body.over #cover { display: block; }
+  body.over, body:has(#slides) { overflow: hidden; }
+  body.over #c { position: fixed; z-index: 41; border: 0; inset: 0; margin: auto; width: min(100vw, var(--ratio) * 100vh); }
+  /* the Playpen's window can have any size */
+  #grip { display: none; position: absolute; width: 16px; height: 16px; cursor: nwse-resize; touch-action: none;
+    background: repeating-linear-gradient(135deg, #888 0 1px, #eee 1px 4px); clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+  body.sizable #grip { display: block; }
+  #slides { position: fixed; inset: 0; z-index: 45; cursor: none; }
+</style>
+</head>
+<body>
+<div class="row">
+  <label>installed <select id="product">
+    <option value="2" selected>Catz + Dogz</option><option value="0">Catz only</option><option value="1">Dogz only</option>
+  </select></label>
+  <label>seed <input id="seed" type="number" value="1" style="width:6em" title="InitMath's srand: timeGetTime() / 17"></label>
+  <button id="restart">Start</button> <button id="quit">Quit (save)</button> <button id="photos">Photos</button> <button id="wipe">Forget the saved pets</button>
+</div>
+<div class="row">
+  <button id="play">Play</button> <button id="step">Step</button>
+  <label>ms/frame <input id="ms" type="number" value="30" min="1" style="width:4em"></label>
+  <label><input type="checkbox" id="sound" checked> sound</label>
+  <span id="status"></span>
+</div>
+<div class="row">  <!-- VOICE: the port's engine stand-in for IBM ViaVoice (voice.js) -->
+  <button id="vplug" title="the port's recogniser in place of IBM ViaVoice: Enable + LoadVocabulary; then Voice Rec &gt; Mic On">plug in the voice stand-in</button>
+  <input id="vsay" list="vwords" placeholder="say a word..." style="width:12em"><datalist id="vwords"></datalist>
+  <button id="vhear">say</button>
+  <label>mic level <input id="vlevel" type="range" min="0" max="10" value="0"></label>
+  <label title="opt-in: the browser sends your microphone's audio to its vendor's speech service"><input type="checkbox" id="vspeech"> browser speech recognition (sends audio to the browser vendor)</label>
+</div>
+<div id="err"></div>
+<div id="cover"></div>
+<div id="menubar"></div>
+<canvas id="c" width="1024" height="768"></canvas><div id="grip" title="the size of the Playpen"></div>
+<div id="log"></div>
+<script src="play.js"></script>
+<script type="module">
+import { fetchBuf, fetchJson, getManifest, getPalette, fetchHooks, setAssetCache } from './assets.js';
+import { loadGamePalette, buildITable } from './render.js';
+import { W, H, isInGame, toyBase } from './scene.js';
+import { SoundPlayer, audible } from './xsound.js';
+import { Oberon, preloadStoredClothes } from './oberon.js';
+import { Registry, REG_PREFIX, Downloads, installedProduct, isValidUserArea } from './shell.js';
+import { PetSprite } from './petsprite.js';
+import { PetDrawer, makeColorTables } from './pet.js';
+import { loadScpFor } from './scriptvm.js';
+import { brainTables, STATE_NAMES } from './petbrain.js';
+import { BREED_INIT } from './breedinit.js';
+import { breedLnz } from './adoption.js';
+import { storedMixedKits, litterKit } from './born.js';
+import { v2Modules } from './oldpets.js';
+import { kitLnz } from './genetics.js';
+import { preloadLnzKits } from './clothes.js';
+import { Dialogs } from './dialogs.js';
+import { ACCELERATORS } from './gotomenu.js';
+import * as VO from './voice.js';                  // VOICE
+import * as SM from './shellmenu.js';
+import * as TG from './toyguard.js';
+import { forgetMissing } from './caseshelf.js';
+import { DIARY_FILE, pictureFile } from './diary.js';
+import { Splash } from './splash.js';
+import { PET_DB, openDb, readFolder } from './petdisk.js';
+import { MouseInput } from './mouseinput.js';
+import { loadCursorImages } from './cursorimage.js';
+import { xcursor } from './cursorsprite.js';
+import { DESKTOP_FILL, setDesktop, resizePlaypen } from './exeareas.js';
+import { setPainter, canvasPainter } from './textdraw.js';
+
+setPainter(canvasPainter());                        // XDrawText's glyphs: the browser's fonts
+
+const $ = (id) => document.getElementById(id);
+// PORT: the assets kept in Cache Storage between visits, a cache per export (manifest.json's
+// Last-Modified): the start-up's thousands of requests are then local reads (same order, same draws)
+if (globalThis.caches && !new URLSearchParams(location.search).has('nocache')) {   // ?nocache: off
+  const stamp = (await fetch('../data/manifest.json', { method: 'HEAD', cache: 'no-store' })).headers.get('Last-Modified') ?? '';
+  const name = `petz4-assets ${stamp}`;
+  for (const k of await caches.keys()) if (k.startsWith('petz4-assets') && k !== name) await caches.delete(k);
+  setAssetCache(await caches.open(name));
+}
+const manifest = await getManifest().catch(() => null);
+if (!manifest) {
+  $('err').textContent = 'The game data is not there yet: run extract/extract.py on your own copy of the game first (see README.md).';
+  throw new Error('no game data');
+}
+const pal = loadGamePalette(await getPalette());
+const itable = buildITable(pal);
+const pointers = await loadCursorImages(fetchJson);
+// Catz 4 and Dogz 4 were CDs of their own: what can be played is what was extracted
+const installed = installedProduct(manifest);
+for (const o of $('product').options) o.disabled = installed !== 2 && +o.value !== installed;
+$('product').value = installed;
+const io = { fetchBuf, fetchJson, manifest, palette: await getPalette(), exeTables: await fetchJson('exe_tables.json') };
+const colors = makeColorTables(io.palette);
+let ob = null, timer = null, logged = 0, building = null, uiUp = false;
+const dialogs = new Dialogs(io, document.body, (sid) => (ob ? ob.petzString(sid) : ''));
+dialogs.onPicture = addPicture;
+dialogs.photos = () => ob.storePix;
+dialogs.readPicture = (path) => pictureFile(ob, path);
+dialogs.onFile = addDiskFile;
+dialogs.fileExists = (path) => ob.store.has(path.replace(/^.*\\/, ''));
+dialogs.workH = screen.availHeight;
+dialogs.palette = pal;
+const sound = new SoundPlayer({ fetchBuf, manifest, toyBase: (n) => toyBase(io, n) }, null);
+function audioOn() {
+  if (!sound.ctx && $('sound').checked) sound.ctx = new AudioContext();
+  if (sound.ctx && sound.ctx.state === 'suspended') sound.ctx.resume();
+}
+$('sound').onchange = () => { sound.enabled = $('sound').checked; if (!sound.enabled) sound.stop(() => true); else audioOn(); };
+
+// -- the Adopted Petz folder (IndexedDB) and the registry (localStorage) ---------------------------
+class StoreMap extends Map {                       // ob.store: file name -> .pet bytes; marks changes
+  set(k, v) { super.set(k, v); this.dirty = true; return this; }
+  delete(k) { const r = super.delete(k); this.dirty = true; return r; }
+}
+// (`blocked` is not sent while the other tab is asleep: hence the clock)
+const late = setTimeout(() => {
+  $('err').textContent = 'Waiting for the saved pets. If the game is open in another tab or window, close it there: this page then goes on.';
+}, 3000);
+const DB = await openDb(...PET_DB);
+clearTimeout(late);
+$('err').textContent = '';
+async function loadStore(name = 'Adopted Petz', db = DB) {
+  const m = await readFolder(db, name, new StoreMap());
+  m.dirty = false;
+  return m;
+}
+function saveStore(m, name = 'Adopted Petz') {     // the whole folder, as PetzInfo::SaveAPet left it
+  const os = DB.transaction(name, 'readwrite').objectStore(name);
+  os.clear();
+  for (const [k, v] of m) os.put(v, k);
+  m.dirty = false;
+}
+// \Resource\Area\*.env the player adds by dropping the file on the page (Playscene Editor scenes, userscene.js):
+// a database of its own; like the original, the game finds them at its next start
+const SCENES = await openDb('petz4 scenes', 1, ['Area']);
+// the game's own folder: "Travel Diary.dat" (diary.js), in a database of its own too
+const FILES = await openDb('petz4 files', 1, ['Files']);
+let savedDiary = null;                              // (its array: a save makes a new one)
+addEventListener('dragover', (e) => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+addEventListener('drop', async (e) => {
+  const files = [...(e.dataTransfer?.files ?? [])].filter((f) => /\.env$/i.test(f.name));
+  if (!files.length) return;
+  e.preventDefault();
+  for (const f of files) {
+    const b = new Uint8Array(await f.arrayBuffer());
+    if (isValidUserArea(b)) SCENES.transaction('Area', 'readwrite').objectStore('Area').put(b, f.name);
+    $('err').textContent = isValidUserArea(b) ? `${f.name} added: in Go To > Custom Scenes after a restart` : `${f.name} is no Playscene Editor scene`;
+  }
+});
+function savePhoto(name, bytes) {                  // WritePhoto 0x00487190 into <exe>\PetzPix\
+  DB.transaction('PetzPix', 'readwrite').objectStore('PetzPix').put(bytes, name);
+}
+// a picture chosen for a frame -> its name (another file of the same name gets a number: no folders here)
+function addPicture(name, bytes) {
+  const cut = name.lastIndexOf('.'), same = (n) => { const b = ob.pictures.get(n); return !b || (b.length === bytes.length && b.every((x, i) => x === bytes[i])); };
+  let n = name;
+  for (let k = 2; !same(n); k++) n = `${name.slice(0, cut)} (${k})${name.slice(cut)}`;
+  ob.pictures.set(n, bytes);
+  DB.transaction('Pictures', 'readwrite').objectStore('Pictures').put(bytes, n);
+  return n;
+}
+// a pet file the player picked (Petz > Import) -> its path in ob.disk (petimport.js); its own Linez and
+// clothes are loaded first: the pet is made inside a frame
+async function addDiskFile(name, bytes) {
+  const path = `C:\\${name}`;
+  if (/\.(ini|lnz)$/i.test(name)) {                 // Dogz 1.0 (oldpets.js importADog): the files beside the dogz.exe asked for
+    ob.disk.set(/^(dogz\.ini|saved\.lnz)$/i.test(name) ? path : `C:\\Data\\${name}`, bytes);
+    ob.disk.set('C:\\dogz.exe', new Uint8Array(0));
+    return 'C:\\dogz.exe';
+  }
+  try {
+    const m = new Map([[name, bytes]]);
+    await Promise.all(storedMixedKits(m, manifest, ob.downloads.petz).map((n) => refill(n)));
+    await preloadStoredClothes(io, m);
+  } catch (e) { console.warn(`${name}: ${e.message}`); }   // no pet file: the game says so
+  ob.disk.set(path, bytes);
+  await v2Kits(ob.disk, ob.downloads.petz);
+  return path;
+}
+// Petz > Copy to a place outside the Adopted Petz folder: a download
+function saveDiskFile(path) {
+  const a = Object.assign(document.createElement('a'), { download: path.replace(/^.*\\/, ''),
+    href: URL.createObjectURL(new Blob([ob.disk.get(path)], { type: 'application/octet-stream' })) });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+// ShellExecute "open" on one of the game's files (the Web Fun Pack's page): a tab of its own, or a link when the browser stops
+// that; the Publisher's page has one tab: a second time it comes to the front, as the program does
+function openFile(path) {
+  const pub = path === SM.PUBLISHER, target = pub ? 'petz-publisher' : '_blank';
+  const url = pub ? 'publisher.html' : `../data/${path.split('\\').map(encodeURIComponent).join('/')}`;
+  const w = window.open(pub ? '' : url, target);
+  if (w) {
+    if (pub && !w.location.pathname.endsWith('publisher.html')) w.location.href = url;
+    w.focus();
+    return;
+  }
+  $('err').replaceChildren('The browser stopped the new tab: ', Object.assign(document.createElement('a'), { href: url, target, textContent: 'open it here' }));
+}
+// (the files moved away are only added to: nothing reads them)
+function addTo(name, m) {
+  if (!m.size) return;
+  const os = DB.transaction(name, 'readwrite').objectStore(name);
+  for (const [k, v] of m) os.put(v, k);
+  m.clear();
+}
+function persist() {
+  if (!ob) return;
+  if (ob.diaryFile && ob.diaryFile !== savedDiary) {
+    savedDiary = ob.diaryFile;
+    FILES.transaction('Files', 'readwrite').objectStore('Files').put(savedDiary, DIARY_FILE);
+  }
+  if (ob.store.dirty) saveStore(ob.store);
+  addTo('Petz Missing Breedz', ob.storeMissing);
+  addTo('Invalid Petz II Petz', ob.storeInvalid);
+}
+// PORT: against a page that dies without `pagehide` (toyguard.js, OB-300): every GUARD_FRAMES frames, and
+// whenever the page is hidden, the hosts' lists of toys as a quit would write them, kept beside the registry
+const GUARD_FRAMES = 1000;                         // half a minute
+let sinceKept = 0;
+function keepToys() {
+  sinceKept = 0;
+  if (!ob) return;
+  try { TG.guard(ob, localStorage); } catch (e) { console.warn('toys not kept:', e); }   // (storage full)
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') keepToys(); });
+
+// -- the pets' assets: a pool of kits per breed LNZ, loaded ahead (NewPet runs inside a frame:
+// synchronously); a used kit is replaced in the background. PetSprite takes the coat from its own seed
+const libGroups = new Map();
+async function petKit(name) {
+  const [lnz, child] = kitLnz(name);
+  const pd = await PetDrawer.create(io, lnz, { seed: 0, randSeed: 1, colors, child });
+  await preloadLnzKits(io, pd.adult);   // the clothes its LNZ names
+  // every BDT of its ballz libraries (the Bunny's BN after CAT): libGroups path -> buffer
+  const groups = new Map();
+  await Promise.all(pd.bdtPaths().map(async ([g, p]) => {
+    if (!libGroups.has(p)) libGroups.set(p, await fetchBuf(p));
+    groups.set(g, libGroups.get(p));
+  }));
+  return { pd, getBdt: (g) => groups.get(g), scp: await loadScpFor(io, lnz, pd.xb.species), tables: await brainTables(io, lnz) };
+}
+const pool = new Map();
+const POOL_DEPTH = 2;                              // two visitors or two pets out of one breed
+function refill(lnz, depth = POOL_DEPTH) {
+  const q = pool.get(lnz) ?? [];
+  pool.set(lnz, q);
+  const want = depth - q.length - (q.loading ?? 0);
+  const jobs = [];
+  for (let i = 0; i < want; i++) {
+    q.loading = (q.loading ?? 0) + 1;
+    jobs.push(petKit(lnz).then((k) => { q.push(k); q.loading--; }));
+  }
+  return Promise.all(jobs);
+}
+function kitFor(lnz) {
+  const q = pool.get(lnz);
+  if (!q || !q.length) throw new Error(`no pet kit loaded yet for ${lnz}`);
+  const k = q.shift();
+  refill(lnz).catch((e) => { $('err').textContent = e.stack || String(e); });
+  return k;
+}
+// the Petz II files' pets are all made in one go (oldpets.js fixUpV2)
+function v2Kits(files, downloads) {
+  const n = new Map();
+  for (const m of v2Modules(files, downloads)) n.set(m, (n.get(m) ?? 0) + 1);
+  return Promise.all([...n].map(([m, k]) => refill(breedLnz(manifest, m), POOL_DEPTH + k)));
+}
+const BREED_LNZ = Object.keys(BREED_INIT).filter((m) => manifest[`${m}/LNZ`]).map((m) => breedLnz(manifest, m));
+async function restart() {
+  stop();
+  $('err').textContent = '';
+  $('log').textContent = '';
+  logged = 0;
+  sound.stop(() => true);
+  ob = null;
+  closePhoto();
+  $('menubar').textContent = '';
+  $('status').textContent = 'loading the breeds...';
+  const t0 = performance.now();
+  // PORT: the last session ended without a quit: its toys as of the last snapshot (toyguard.js, OB-300)
+  if (TG.recover(localStorage)) console.log('the last session was cut off: its toys are put back');
+  TG.guardStart(localStorage);
+  const reg = new Registry(null, localStorage);
+  const product = +$('product').value;
+  if (installed !== 2) {
+    const lists = Object.keys(localStorage).map((k) => (k.startsWith(REG_PREFIX) ? /^Host (.*)'s ListSize$/.exec(k.slice(REG_PREFIX.length))?.[1] : null)).filter((n) => n);
+    forgetMissing(reg, lists, (toy) => isInGame(manifest, toy));
+  }
+  const splash = await Splash.create(reg, product, document.body);
+  const hook = () => splash.update();              // UpdateInitGasGuage: each asset a loader asks for
+  fetchHooks.add(hook);
+  const p = building = (async () => {
+    const store = await loadStore();
+    // the stored mixed pets', pregnancies' and babies' own Linez
+    const { petz } = await Downloads.load(io, product);
+    const mix = storedMixedKits(store, manifest, petz);
+    await Promise.all([...BREED_LNZ, ...mix].map((n) => refill(n)));
+    await v2Kits(store, petz);
+    $('status').textContent = 'building every area...';
+    return Oberon.create(io, { uptime: 17 * $('seed').value, registry: reg, product,
+      pal, itable, now: Math.floor(Date.now() / 1000), store, kitFor, PetSprite,
+      pictures: await loadStore('Pictures'),
+      userEnv: await loadStore('Area', SCENES),
+      tz: (t) => -60 * new Date(t * 1000).getTimezoneOffset(),   // localtime: the browser's zone
+      workH: screen.availHeight,               // the work area's height: the Go To menu's caps
+      desktop: desktop(),
+      intro: true });                          // PetzApp::Init step 29 + the ViaVoice warnings (PORT: no serial number dialog)
+  })();
+  try {
+    const o = await p;
+    fetchHooks.delete(hook);
+    splash.end();
+    if (building !== p) return;
+    ob = o;
+    o.expecting = (mother) => {
+      const k = litterKit(o, mother);
+      if (k) refill(k).catch((e) => { $('err').textContent = e.stack || String(e); });
+    };
+    keepToys();
+    mouse.reset();
+    ob.storePix = await loadStore('PetzPix');
+    ob.diaryFile = savedDiary = (await loadStore('Files', FILES)).get(DIARY_FILE) ?? null;
+    startupMs = performance.now() - t0;
+    console.log(`start-up: ${(startupMs / 1000).toFixed(2)} s, ${splash.count} asset requests`);
+    menuBar();
+    showUi();
+    show();
+  } catch (e) { fetchHooks.delete(hook); splash.end(); $('err').textContent = e.stack || String(e); }
+}
+let startupMs = 0;
+
+// -- the menu bar (MENU 120, PetzApp::InitMenus 0x00476090): a popup is built by WM_INITMENUPOPUP
+// 0x00473E70 when opened; a pick is a WM_COMMAND (gotomenu.js doWmCommand -> shellmenu.js)
+function menuBar() {
+  const bar = $('menubar');
+  bar.textContent = '';
+  ob.menubar.forEach((top, pos) => {
+    const d = document.createElement('div');
+    d.textContent = top.text.replace(/&(.)/g, '$1');
+    if (!top.sub) { bar.append(d); return; }         // VOICE: the audio meter (InitVocabAndMenu: no popup)
+    d.onclick = () => {
+      if (!ob || ob.ui || uiUp) return;
+      const items = SM.uiItems(SM.initMenuPopup(ob, pos));
+      const strip = (l) => l.map((it) => (it.sep ? it : { ...it, text: it.text.replace(/&(.)/g, '$1'), sub: it.sub && strip(it.sub) }));
+      const c = $('c').getBoundingClientRect(), r = d.getBoundingClientRect();
+      const k = $('c').width / c.width;
+      uiUp = true;
+      dialogs.menu({ items: strip(items), at: [(r.left - c.left) * k, (r.bottom - c.top) * k] }).then((id) => {
+        uiUp = false;
+        if (id === null || id === undefined || !ob) return;
+        if (ob.command(id)) { showUi(); slideShow(); if (!timer) step(); }
+      });
+    };
+    bar.append(d);
+  });
+}
+
+// -- VOICE: the engine stand-in's input (voice.js StandInEngine): typed / picked words, the mic
+// level, and (opt-in) the browser's SpeechRecognition, whose final results are heard as typed words
+function voiceWords() {
+  $('vwords').replaceChildren(...[...ob.voice.words, ...ob.adopted.map((e) => e.name)]
+    .map((w) => Object.assign(document.createElement('option'), { value: w })));
+}
+$('vplug').onclick = () => { if (!ob) return; VO.plugEngine(ob, new VO.StandInEngine()); voiceWords(); menuBar(); showUi(); };
+const voiceSay = (u) => { if (!ob || !u) return; VO.applyInput(ob, [u]); showUi(); };
+$('vhear').onclick = () => voiceSay($('vsay').value);
+$('vsay').onkeydown = (e) => { if (e.key === 'Enter') voiceSay($('vsay').value); };
+$('vlevel').oninput = () => { if (!ob) return; VO.applyInput(ob, [+$('vlevel').value]); menuBar(); };
+let voiceReco = null;
+$('vspeech').onchange = () => {
+  if (voiceReco) { const r = voiceReco; voiceReco = null; r.stop(); }
+  if (!$('vspeech').checked) return;
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $('vspeech').checked = false; $('err').textContent = 'no SpeechRecognition in this browser'; return; }
+  const r = voiceReco = new SR();
+  r.continuous = true;
+  r.lang = 'en-US';
+  r.onresult = (e) => { const x = e.results[e.results.length - 1]; if (x.isFinal) voiceSay(x[0].transcript.trim()); };
+  r.onend = () => { if (voiceReco === r) r.start(); };
+  r.start();
+};
+
+// -- the Petz Photo dialog (DIALOG 135, PhotoDlgProc 0x00487690): modeless, over the page; its
+// buttons go to ob.photoCommand (shellmenu.js photoCommand)
+let photoUrl = null;
+function closePhoto() {
+  $('photo')?.remove();
+  if (photoUrl) URL.revokeObjectURL(photoUrl);
+  photoUrl = null;
+}
+let photoTicks = [], photoFocus = '1052', photoFront = false;   // the control that has its focus; is it before the game's window?
+document.addEventListener('focusin', (e) => {
+  photoFront = !!e.target.closest?.('#photo');
+  if (photoFront) photoFocus = e.target.dataset.cid;
+});
+document.addEventListener('pointerdown', (e) => { photoFront = !!e.target.closest?.('#photo'); }, true);
+async function photoDialog(what) {
+  if (what === 'open') photoFocus = '1052';        // a new window has the focus, on its first button
+  if (what === 'open' || what === 'front' || what === 'show') photoFront = true;
+  // the dialog stays the same one until it is closed: what is ticked in it stays (only a new one reads the options)
+  const old = [...document.querySelectorAll('#photo input')].map((c) => c.checked);
+  if (what === 'open') photoTicks = [];
+  else if (old.length) photoTicks = old;
+  const ticks = photoTicks;
+  closePhoto();
+  if (!ob || !ob.photo || ob.dlg.f30) return;      // (+0x30: hidden in a transition scene)
+  const o = ob, ph = ob.photo;
+  photoUrl = URL.createObjectURL(new Blob([ob.photoDib.bmp], { type: 'image/bmp' }));
+  const t = await dialogs.template(135);
+  if (o !== ob || ob.photo !== ph) return;
+  const DU_X = 1.5, DU_Y = 1.625;
+  const box = document.createElement('div');
+  box.id = 'photo';
+  box.style.cssText += 'background:#c0c0c0;border:2px outset #fff;font:12px "MS Sans Serif",Tahoma,sans-serif;padding:0 6px 6px;';
+  const title = document.createElement('div');
+  title.textContent = t.title;
+  title.style.cssText = 'background:#000080;color:#fff;font-weight:bold;padding:2px 4px;margin:0 -6px 4px;';
+  const body = document.createElement('div');
+  body.style.cssText = `position:relative;width:${Math.round(t.cx * DU_X)}px;height:${Math.round(t.cy * DU_Y)}px;`;
+  box.append(title, body);
+  const checks = {};
+  const en = { 1052: ph.enabled[0], 1053: ph.enabled[1], 1054: ph.enabled[2] };
+  for (const it of t.items) {
+    const st = `position:absolute;left:${Math.round(it.x * DU_X)}px;top:${Math.round(it.y * DU_Y)}px;`
+      + `width:${Math.round(it.cx * DU_X)}px;height:${Math.round(it.cy * DU_Y)}px;box-sizing:border-box;`;
+    let el;
+    if (it.id === 1110) {                          // the picture (PORT: the DIB scaled to fit the frame)
+      el = document.createElement('div');
+      el.style.cssText = st + `border:1px solid #444;background:#000 url("${photoUrl}") no-repeat center / contain;image-rendering:pixelated;`;
+    } else if (it.id === 1109) {
+      el = document.createElement('div');
+      el.style.cssText = st + 'text-align:center;';
+      el.textContent = ph.text;
+    } else if (it.cls === 'button' && (it.style & 0xF) === 3) {
+      el = document.createElement('label');
+      el.style.cssText = st + 'display:flex;align-items:center;gap:2px;white-space:nowrap;';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.style.margin = '0';
+      cb.checked = ticks[Object.keys(checks).length] ?? (it.id === 1051 ? ph.auto : ph.bg);
+      cb.dataset.cid = it.id;
+      if (it.id === 1055) { ob.dlg.photoBg = cb.checked; cb.onchange = () => { o.dlg.photoBg = cb.checked; }; }
+      checks[it.id] = cb;
+      el.append(cb, it.text.replace(/&(.)/g, '$1'));
+    } else if (it.cls === 'button') {
+      el = document.createElement('button');
+      el.textContent = it.text;
+      el.style.cssText = st + 'font:inherit;padding:0;';
+      el.dataset.cid = it.id;
+      el.disabled = en[it.id] === false;
+      el.onclick = () => {
+        if (o !== ob || ob.tasks.length) return;
+        ob.photoCommand(it.id, checks[1051].checked, checks[1055].checked);
+        showUi();
+        if (!timer) step();
+      };
+    } else continue;
+    body.append(el);
+  }
+  $('photo')?.remove();                            // (two redraws in one frame)
+  document.body.append(box);
+  if (photoFront) (box.querySelector(`[data-cid="${photoFocus}"]:enabled`) ?? box.querySelector('button:enabled'))?.focus({ preventScroll: true });
+}
+
+// The screen: the browser's window.  PORT: at least the 1024 x 768 of the playscenes, at most about 1920 x 1200 (the
+// drawing's time); what is shown is scaled to fit
+function desktop() {
+  const k = Math.max(1, innerWidth / 1920, innerHeight / 1200);
+  const size = [Math.max(1024, Math.round(innerWidth / k)), Math.max(768, Math.round(innerHeight / k))];
+  return [size, size];
+}
+window.addEventListener('resize', () => { if (ob?.run && (ob.run.user?.menu ?? true)) setDesktop(ob, ...desktop()[0]); });
+
+const rgba = new Uint32Array(pal.map((c) => new Uint32Array(Uint8Array.of(c[0], c[1], c[2], 255).buffer)[0]));
+function show() {
+  const x = ob.xstage;
+  const img = x.f10 && ob.run.bg?.length === W * H ? ob.run.bg : x.f10 ? x.save : x.screen;   // (the Desktop has no background of its own)
+  const cv = $('c'), ctx = cv.getContext('2d');
+  if (cv.width !== W || cv.height !== H) {
+    cv.width = W; cv.height = H;
+    cv.style.setProperty('--ratio', W / H);
+    $('menubar').style.width = `${W}px`;
+  }
+  const id = ctx.createImageData(W, H), px = new Uint32Array(id.data.buffer);
+  for (let i = 0; i < px.length; i++) px[i] = rgba[img[i]];
+  ctx.putImageData(id, 0, 0);
+  document.body.classList.toggle('sizable', ob.current.name === 'Playpen');
+  $('grip').style.left = `${cv.offsetLeft + cv.offsetWidth - 17}px`;
+  $('grip').style.top = `${cv.offsetTop + cv.offsetHeight - 17}px`;
+  overPage();
+  pointers.show($('c'), xcursor(ob.run).classCursor);
+  if (ob.cursorHidden) $('c').style.cursor = 'none';
+  const pets = ob.allPets().map((b) => `${b.pet.s.id} in ${b.pet.run.name.replace(/_/g, ' ')} (${STATE_NAMES[b.sm.cur] ?? b.sm.cur})`);
+  $('status').textContent = `frame ${ob.tick} | ${ob.current.name}${ob.pending && ob.pending !== ob.current ? ' -> ' + ob.pending.name : ''} | ${pets.join(', ') || 'no pet out'}`;
+}
+
+// -- the areas that own the screen (Area_Transitory::SetUpMyWindow 0x0052AE80: a popup window over the work area,
+// no menu).  PORT: the browser's window is the screen (desktop() above); what does not fit is scaled, on
+// black in the screen saver, on the plain picture that stands in for a desktop in the Desktop (exeareas.js)
+let lastAt = null;                                  // the pointer in the browser's window
+function overPage() {
+  const user = ob?.run?.user ?? null, on = !!user && !user.menu;
+  if (on) {
+    const f = pal[DESKTOP_FILL];
+    $('cover').style.background = user.shlMode === 4 ? '#000' : `rgb(${f[0]},${f[1]},${f[2]})`;
+    $('cover').style.cursor = ob.cursorHidden ? 'none' : '';
+  }
+  if (document.body.classList.contains('over') === on) return;
+  document.body.classList.toggle('over', on);
+  // the stage has moved under the pointer: no mouse move of the player's
+  if (lastAt && ob?.run) {
+    ob.run.at = toPort(lastAt);
+    if (on && user.shlMode === 4) user.at = [...ob.run.at];
+  }
+}
+
+// -- Petz 4.scr's Slide Show (exeareas.js SlideShow): its window over everything, painted when a new picture
+// is due (WM_TIMER, 50 ms); another program is then in front of the game
+let slides = null;
+function slideShow() {
+  if (slides || !ob?.slideshow) return;
+  const o = ob, show = o.slideshow, cv = document.createElement('canvas');
+  const file = o.shl.f278 === 2 ? 'Petz_4_scr/BITMAP/503.bmp' : `Petz_4/BITMAP/${o.shl.f278 === 1 ? 501 : 502}.bmp`;
+  cv.id = 'slides';
+  document.body.append(cv);
+  mouse.activate(false);
+  if (lastAt) show.at = [lastAt.clientX, lastAt.clientY];   // GetCursorPos
+  const bitmap = async (src) => createImageBitmap(src instanceof Blob ? src : new Blob([await fetchBuf(src)], { type: 'image/bmp' }));
+  const paint = async (d) => {
+    const name = d.wallpaper, tile = name === null ? null
+      : await bitmap((manifest.Wallpaper ?? []).includes(name) ? `Wallpaper/${name}` : 'Petz_4/BITMAP/508.bmp');
+    const pic = d.picture === null ? null : await bitmap(d.picture === 'default' ? file
+      : new Blob([o.storePix.get(d.picture)], { type: 'image/bmp' }));
+    const g = cv.getContext('2d');
+    g.fillStyle = tile && !d.scale ? g.createPattern(tile, 'repeat') : '#000';
+    g.fillRect(0, 0, cv.width, cv.height);
+    if (tile && d.scale) {                          // (whole tiles, closer together: 0x00401DD9)
+      const [sw, sh] = [tile.width, tile.height].map((n) => Math.max(1, Math.floor(n * d.scale[0] / d.scale[1])));
+      for (let y = 0; y < cv.height; y += sh) for (let x = 0; x < cv.width; x += sw) g.drawImage(tile, x, y);
+    }
+    if (pic) {
+      const [x, y, r, b] = d.rect, m = d.border;
+      g.fillStyle = '#404040';                      // GetStockObject(DKGRAY_BRUSH)
+      if (m) g.fillRect(x - m, y - m, r - x + 2 * m, b - y + 2 * m);
+      g.drawImage(pic, x, y, r - x, b - y);
+    }
+    if (d.text) {                                   // DrawText(DT_CENTER | DT_WORDBREAK), white, in the window's font
+      const [sid, [x, y, r]] = d.text;
+      g.fillStyle = '#fff';
+      g.font = 'bold 13px "MS Sans Serif", Tahoma, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'top';
+      let line = '', at = y;
+      for (const w of [...o.petzString(sid).split(' '), null]) {
+        if (w !== null && (!line || g.measureText(`${line} ${w}`).width <= r - x)) { line += (line ? ' ' : '') + w; continue; }
+        g.fillText(line, (x + r) / 2, at);
+        at += 16;
+        line = w ?? '';
+      }
+    }
+  };
+  const tick = () => {
+    if (ob !== o || !o.slideshow) return end();
+    if (cv.width !== innerWidth || cv.height !== innerHeight) { cv.width = innerWidth; cv.height = innerHeight; show.next = 0; }
+    const now = performance.now(), d = show.draw(now, cv.width, cv.height);
+    if (d) paint(d).catch((e) => { $('err').textContent = e.stack || String(e); });
+    if (nag) {
+      const at = show.nagPlace(now, cv.width, cv.height, nag.offsetWidth, nag.offsetHeight);
+      if (at) nag.style.cssText += `;left:${at[0]}px;top:${at[1]}px;transform:none;`;
+    }
+  };
+  let nag = null;
+  const tell = (e, kind, x = 0, y = 0) => { e.preventDefault(); e.stopPropagation(); if (show.message(kind, x, y)) end(); else if (kind === 'key') tick(); };
+  const key = (e) => { if (!nag) tell(e, 'key', e.keyCode); };
+  const end = () => {
+    clearInterval(slides);
+    slides = null;
+    cv.remove();
+    removeEventListener('keydown', key, true);
+    if (ob === o) { o.slideshow = null; mouse.activate(true); }
+  };
+  addEventListener('keydown', key, true);
+  cv.onpointerdown = (e) => tell(e, 'button');
+  cv.onpointermove = (e) => tell(e, 'move', e.clientX, e.clientY);
+  if (show.nag) {                                   // no pet to show: DIALOG 10067, moved about
+    cv.style.cursor = 'default';
+    dialogs.run(10067, {}, {}, null, {}, null, { module: 'Petz_4_scr', init: (ctl) => { nag = ctl.box; } })
+      .then(() => { nag = null; if (show.message('nag')) end(); });
+  }
+  slides = setInterval(tick, 50);
+  tick();
+}
+
+// a dialog, menu or message box up (a task of oberon.js): shown as HTML; the frames go on behind it
+// as in the original's modal loops (PetzApp_TimerFrame skips g_DlgGlobals+0x34 timer messages)
+function showUi() {
+  if (!ob || uiUp || !ob.ui) return;
+  uiUp = true;
+  const o = ob;
+  dialogs.show(o.ui).then((v) => {
+    uiUp = false;
+    if (o !== ob) return;
+    try { o.answer(v); } catch (e) { $('err').textContent = e.stack || String(e); }
+    persist();
+    showUi();
+    show();
+  }, (e) => { uiUp = false; $('err').textContent = e.stack || String(e); });
+}
+
+function step() {
+  if (!ob) return;
+  try {
+    ob.timerFrame();
+    if (ob.ended) {                                 // the original's window procedure caught an error (OB-571)
+      quit();
+      $('status').textContent = 'the game ended with an error, as the original does; the pets are saved (Start to play again)';
+      return;
+    }
+    showUi();
+    persist();
+    if (++sinceKept >= GUARD_FRAMES) keepToys();
+    if (ob.events.length !== logged) {
+      const evs = ob.events.slice(logged);
+      sound.handle(ob.run, audible(ob.shl, evs, ob.ssv.f8));      // the General Options' three sound boxes
+      for (const e of evs) {
+        if (e[2] === 'fileSaved') saveDiskFile(e[3][0]);
+        if (e[2] === 'shellExecute') openFile(e[3][0]);
+        if (e[2] === 'photoSaved') savePhoto(e[3][0], ob.storePix.get(e[3][0]));
+        if (e[2] === 'photoDialog') { if (e[3][0] === 'close') closePhoto(); else photoDialog(e[3][0]); }
+      }
+      if (evs.some((e) => e[2] === 'close') && close()) return;   // Exit: PostMessage(WM_CLOSE)
+      $('log').textContent = ob.events.slice(-12).map(([t, id, what, args]) => `${t}  ${id ?? 'area'}  ${what} ${JSON.stringify(args, (k, v) => (k !== '' && v && typeof v === 'object' && !Array.isArray(v) && !ArrayBuffer.isView(v) ? v.s?.id ?? v.id ?? v.pet?.s?.id ?? '{}' : v))}`).join('\n');
+      logged = ob.events.length;
+    }
+    show();
+  } catch (e) { stop(); $('err').textContent = e.stack || String(e); }
+}
+
+function stop() {
+  if (timer) clearInterval(timer);
+  timer = null;
+  $('play').textContent = 'Play';
+  if (sound.ctx) sound.ctx.suspend();
+}
+$('play').onclick = () => {
+  if (timer) return stop();
+  audioOn();
+  timer = setInterval(step, Math.max(1, +$('ms').value));   // WM_TIMER: one frame per message
+  $('play').textContent = 'Pause';
+};
+$('step').onclick = () => { stop(); audioOn(); step(); };
+$('restart').onclick = restart;
+// WM_CLOSE (oberon.js wmClose): refused on the way to a travel scene
+function close() {
+  if (ob?.current.trn) {
+    $('status').textContent = 'not on the way: quit after the arrival';
+    return false;
+  }
+  quit();
+  return true;
+}
+// PetzApp::Cleanup (oberon.js quit).  PORT: `pagehide` cannot be refused in a transition scene
+function quit() {
+  if (!ob) return;
+  stop();
+  // PORT: SaveGlobals clears First Time Run only under a serial-number check; with no serial number
+  // dialog here it is cleared at the first quit (the start-up intro pages then show on a product change)
+  ob.reg.set('First Time Run', 0);
+  closePhoto();
+  ob.quit();
+  TG.unguard(localStorage);
+  saveStore(ob.store);
+  ob = null;
+  $('status').textContent = 'quit: the pets are saved (Start to play again)';
+}
+$('quit').onclick = close;
+$('photos').onclick = async () => dialogs.photoWindow(ob?.storePix ?? await loadStore('PetzPix'));
+window.addEventListener('pagehide', quit);
+$('wipe').onclick = () => {
+  if (ob) { stop(); ob = null; }
+  for (const k of Object.keys(localStorage)) if (k.startsWith(REG_PREFIX)) localStorage.removeItem(k);
+  TG.unguard(localStorage);
+  saveStore(new StoreMap());
+  DB.transaction('Pictures', 'readwrite').objectStore('Pictures').clear();
+  $('status').textContent = 'no saved pets (Start: the Adoption Center)';
+};
+// the screen saver: any key ends it (Area_ScreenSaver::HandleScreenSaverMessage 0x0052C4B0)
+window.addEventListener('keydown', (e) => {
+  if (!ob?.shl.f2B || ob.ui || slides) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  ob.run.keydown(e.keyCode);
+  if (!timer) step();
+}, true);
+// WinMain's TranslateAccelerator(ACCELERATOR 125): Ctrl+letter -> a WM_COMMAND between frames
+window.addEventListener('keydown', (e) => {
+  if (!ob || !e.ctrlKey || e.altKey || e.key.length !== 1) return;
+  const k = e.key.toUpperCase().charCodeAt(0) - 64;
+  if (!ACCELERATORS.has(k)) return;
+  e.preventDefault();
+  if (ob.accelerator(k)) { showUi(); if (!timer) step(); }
+});
+// The keys the game reads as held (XSystem::NonTestingKeyIsPressed): the Red Toy Car's arrows, the
+// heart's Enter.  Losing the focus lets them go (GetAsyncKeyState is only asked with the focus).
+const KEYS = { ArrowLeft: 0x25, ArrowUp: 0x26, ArrowRight: 0x27, ArrowDown: 0x28, Enter: 0x0D };
+const typing = (e) => /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target?.tagName ?? '');
+window.addEventListener('keydown', (e) => {
+  if (!ob?.run || !(e.key in KEYS) || e.ctrlKey || e.altKey || ob.ui || typing(e)) return;
+  e.preventDefault();
+  ob.run.keydown(KEYS[e.key]);
+});
+window.addEventListener('keyup', (e) => { if (e.key in KEYS) ob?.run?.keyup(KEYS[e.key]); });
+// The space bar takes a photo (Oberon.spaceBar), as long as the game's window would get the key: not with a menu or a box
+// open, in a field, or with the photo dialog in front, where it presses the button that has the focus.  The page neither
+// scrolls nor presses a button of its own that was clicked before.
+function spaceKey(e, down) {
+  if (e.key !== ' ' || e.altKey || e.metaKey || !ob?.run || ob.shl.f2B || slides) return;
+  if (ob.ui || uiUp || document.querySelector('.pz-modal')) { if (e.target === document.body) e.preventDefault(); return; }
+  if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName ?? '')) return;
+  if (photoFront && ob.photo && !ob.dlg.f30) { if (!e.target?.closest?.('#photo')) e.preventDefault(); return; }
+  e.preventDefault();
+  if (ob.spaceBar(down) && down && !timer && !e.repeat) step();
+}
+window.addEventListener('keydown', (e) => spaceKey(e, true));
+window.addEventListener('keyup', (e) => spaceKey(e, false));
+$('ms').onchange = () => { if (timer) { stop(); $('play').click(); } };
+
+// The mouse (mouseinput.js): the messages of PetzApp::DoWndProc, sampled once per frame.
+function toPort(e) {
+  const r = $('c').getBoundingClientRect();
+  return [Math.floor((e.clientX - r.left) * W / r.width), Math.floor((e.clientY - r.top) * H / r.height)];
+}
+const mouse = new MouseInput({ run: () => ob?.run ?? null, port: toPort, inside: (e) => e.target === $('c') || (e.target === $('cover') && !!ob?.shl.f2B),
+  busy: () => !!ob?.ui });
+function onMouse(e) {
+  lastAt = { clientX: e.clientX, clientY: e.clientY };
+  try { if (mouse.event(e) && !timer) step(); } catch (x) { stop(); $('err').textContent = x.stack || String(x); }
+}
+$('c').onpointerdown = (e) => {
+  audioOn();
+  try { $('c').setPointerCapture(e.pointerId); } catch { /* a synthetic pointer */ }   // SetCapture
+};
+$('grip').onpointerdown = (e) => {                   // the Playpen's window frame
+  e.preventDefault();
+  e.stopPropagation();
+  const k = W / $('c').getBoundingClientRect().width, from = [W - e.clientX * k, H - e.clientY * k];
+  const drag = (m) => {
+    m.stopPropagation();
+    if (m.type !== 'pointermove') {
+      for (const t of ['pointermove', 'pointerup', 'pointercancel']) window.removeEventListener(t, drag, true);
+      return;
+    }
+    if (ob?.current.name !== 'Playpen' || ob.ui) return;
+    resizePlaypen(ob, Math.max(200, Math.round(from[0] + m.clientX * k)), Math.max(150, Math.round(from[1] + m.clientY * k)));
+    show();
+  };
+  for (const t of ['pointermove', 'pointerup', 'pointercancel']) window.addEventListener(t, drag, true);
+};
+$('c').oncontextmenu = (e) => e.preventDefault();
+for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) window.addEventListener(t, onMouse);
+window.addEventListener('focus', () => mouse.activate(true));
+window.addEventListener('blur', () => mouse.activate(false));
+globalThis.session = () => ob;                      // the live Oberon, for the console
+globalThis.startupMs = () => startupMs;
+await restart();
+</script>
+</body>
+</html>

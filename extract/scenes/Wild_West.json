@@ -1,0 +1,645 @@
+{
+ "scene": "Wild_West",
+ "dll": "Wild West.env",
+ "areaClass": "Area_WildWest",
+ "vtable": "0x10007E18",
+ "kind": "area",
+ "base": "WildWest",
+ "background": "WILDWEST",
+ "schemaNotes": {
+  "rect.centre": "{\"centre\": [x, y]}: the sprite's frame is placed by AlpoSprite::SetDrawPoint (vslot +0x38, 0x00522220: shifts the draw rect, initially (0,0,0,0) from XSprite::XSprite 0x00468080, so its centre is (x, y)) followed by the first UpdateFilmstripAndRect (0x005220F0 -> Filmstrip::Update 0x0043FC30, no frame shown yet after Reset(0)): the frame's bounds are centred on (x, y) with C integer division: rect = bounds + (x - (l+r)/2, y - (t+b)/2). 'computed' gives that rect for the frame named in 'frame'.",
+  "zFix": "{\"target\": id, \"mode\": 2}: AlpoSprite +0x3B80 (smart ptr to target) / +0x3B90 (mode), set as (target ? 2 : -1). Host::FixZFixes 0x0053E870 (from Host::FixZOrder) moves the sprite directly after its target in the host's sprite list for mode 2 (drawn just above it, assuming list order = draw order).",
+  "frame.byFlag": "{\"byFlag\": flag, \"groups\": [...]}: the group is groups[value of flag]; the first frame of that group is shown.",
+  "draw[].picture": "Sprite_Pict picture: LoadPicture (0x0057C9A0) loads the file named by the flag (empty -> \\Art\\AutoBuild\\Picture.bmp), scaled (CreateScaled +0x2FC) into 'at'; Sprite_Pict::Draw 0x0057CEC0 draws it after (over) the main frame."
+ },
+ "overrides": {
+  "RunUpdate +0x08": "0x100033E0 (Area::RunUpdate; every 14th tick: SpawnHost +0x134 when no host (+0x918 == 0) and tick (g_ShlGlobals+0x360) > 50 (0x10003418); then 0x10003060 ambient sounds)",
+  "RealFillOnce +0x1C": "0x10004060 (empty: ret 8; no default toys)",
+  "GetIsIndoor +0x3C": "0x10002FA0 (returns false)",
+  "SetAdjRegion +0x4C": "0x10003430",
+  "GetHasMice +0x9C": "0x10002FB0 (returns false)",
+  "GetWorldBoundary +0xA4": "0x10003720 (Area::GetWorldBoundary, then left -= 200, right += 200, top -= 1000 (0x10003734..0x10003740))",
+  "SetHostCharacterInfo +0xBC": "0x10004460",
+  "RealInitArea +0xC4": "0x10003760 (DownloadArea::RealInitArea, 6 ledges, clear host ptr +0x90C, +0x924 = 0; no lairs)",
+  "RealExitArea +0x104": "0x10003040 (vslot +0x138 then DownloadArea::RealExitArea)",
+  "InitTempAlpo +0x110": "0x10003A90",
+  "KillTempAlpo +0x114": "0x10003FC0 (deletes pump +0x928 and door +0x92C; removes the western toy +0x930 via vslot +0x6C(1) only if its host dynamic_casts to this area (0x1000401F); poster +0x934 vslot +0x6C(1); deletes the tortoise +0x938; Tumbleweedz +0x93C untouched)",
+  "SpawnHost (new) +0x134": "0x10004070",
+  "DismissHost (new) +0x138": "0x100044F0"
+ },
+ "flags": {
+  "troughLevel": {
+   "default": 1,
+   "persist": "%s %d's Level",
+   "va": "0x100016BE",
+   "doc": "Sprite_Trough +0x3C70 (int 0..3, ctor 0x10001530 sets 1 at 0x10001652) + time() at +0x3C74; 8 bytes of inst data. Load (0x100016A0 with false, called from Init 0x10001A1F): GetInstData; if whole days since the saved time (difftime * 1/86400, _ftol) != 0 -> level 0 (0x10001792); else if minutes (difftime * 1/60) > 20 and level > 0 -> level - 1 (0x10001783). Picks the trough frame (frame.byFlag)."
+  },
+  "posterPhysical": {
+   "default": false,
+   "persist": "%s %d's Physical",
+   "va": "0x0057C575",
+   "doc": "Sprite_Pict +0x3669 (ctor 0x0057C2C2 sets 0). Sprite_Pict::InitToyExtraCode 0x0057C550: only when false PushGroup(\"HangingA\") (0x0057C5AC), z -50000, sortFlag."
+  },
+  "posterPictFile": {
+   "default": "",
+   "persist": "%s %d's PictFile",
+   "va": "0x0057C5CF",
+   "doc": "Sprite_Pict +0x3C80 (ctor 0x0057C2E0 sets \"\"); LoadPicture (vslot +0x2F0, 0x0057C5FE); empty -> \\Art\\AutoBuild\\Picture.bmp."
+  }
+ },
+ "choices": {
+  "westernToy": {
+   "options": [
+    false,
+    true
+   ],
+   "default": false,
+   "doc": "InitTempAlpo 0x10003D4F: (rand()>>2)%100 < 5. First rand() of InitTempAlpo (RealInitArea and the trough/door/pump code use none). default = none (the 95% case)."
+  },
+  "westernToyName": {
+   "options": [
+    "Longhorn Skull",
+    "Arrowhead",
+    "Fossil",
+    "Rattlesnake Tail"
+   ],
+   "default": "Longhorn Skull",
+   "doc": "0x10003D5D: ((rand()>>2) & 3) indexes table 0x1000A144 (\\Resource\\Toyz\\<name>.toy). default = first option (arbitrary)."
+  },
+  "desertTortoise": {
+   "options": [
+    false,
+    true
+   ],
+   "default": false,
+   "doc": "0x10003EFC: (rand()>>2)%100 < 10 (after the poster is made). default = none (90%)."
+  },
+  "tumbleweedz": {
+   "options": [
+    false,
+    true
+   ],
+   "default": false,
+   "doc": "0x10003F37: (rand()>>2)%100 < 10. default = none (90%)."
+  }
+ },
+ "ledges": [
+  {
+   "rect": [
+    42,
+    158,
+    151,
+    160
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x100037D0"
+  },
+  {
+   "rect": [
+    175,
+    158,
+    265,
+    162
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x1000383F"
+  },
+  {
+   "rect": [
+    438,
+    251,
+    540,
+    262
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x100038A6"
+  },
+  {
+   "rect": [
+    541,
+    251,
+    818,
+    270
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x10003907"
+  },
+  {
+   "rect": [
+    827,
+    280,
+    834,
+    282
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x10003968"
+  },
+  {
+   "rect": [
+    198,
+    237,
+    256,
+    245
+   ],
+   "args": [
+    1,
+    1
+   ],
+   "va": "0x100039E9"
+  }
+ ],
+ "adjRegion": [
+  {
+   "rect": [
+    50,
+    382,
+    479,
+    713
+   ],
+   "list": 0,
+   "va": "0x1000344C"
+  },
+  {
+   "rect": [
+    479,
+    327,
+    651,
+    568
+   ],
+   "list": 0,
+   "va": "0x1000347C"
+  },
+  {
+   "rect": [
+    651,
+    394,
+    735,
+    507
+   ],
+   "list": 0,
+   "va": "0x100034A6"
+  },
+  {
+   "rect": [
+    50,
+    384,
+    754,
+    713
+   ],
+   "list": 8,
+   "va": "0x100034CD"
+  },
+  {
+   "rect": [
+    754,
+    556,
+    971,
+    713
+   ],
+   "list": 8,
+   "va": "0x100034FD"
+  },
+  {
+   "rect": [
+    0,
+    0,
+    279,
+    109
+   ],
+   "list": 6,
+   "va": "0x10003524"
+  },
+  {
+   "rect": [
+    0,
+    333,
+    188,
+    349
+   ],
+   "list": 5,
+   "va": "0x10003551"
+  },
+  {
+   "rect": [
+    188,
+    352,
+    303,
+    369
+   ],
+   "list": 5,
+   "va": "0x10003581"
+  },
+  {
+   "rect": [
+    280,
+    38,
+    376,
+    246
+   ],
+   "list": 3,
+   "va": "0x100035AE"
+  },
+  {
+   "rect": [
+    376,
+    0,
+    427,
+    249
+   ],
+   "list": 3,
+   "va": "0x100035DB"
+  },
+  {
+   "rect": [
+    427,
+    126,
+    494,
+    249
+   ],
+   "list": 3,
+   "va": "0x10003608"
+  },
+  {
+   "rect": [
+    494,
+    0,
+    540,
+    249
+   ],
+   "list": 3,
+   "va": "0x10003635"
+  },
+  {
+   "rect": [
+    638,
+    0,
+    690,
+    252
+   ],
+   "list": 3,
+   "va": "0x10003662"
+  },
+  {
+   "rect": [
+    690,
+    133,
+    779,
+    241
+   ],
+   "list": 3,
+   "va": "0x10003692"
+  },
+  {
+   "rect": [
+    779,
+    0,
+    929,
+    187
+   ],
+   "list": 3,
+   "va": "0x100036DB"
+  },
+  {
+   "rect": [
+    929,
+    0,
+    1023,
+    152
+   ],
+   "list": 3,
+   "va": "0x1000370E"
+  }
+ ],
+ "sprites": [
+  {
+   "id": "pump",
+   "sounds": "Area/Wild_West/SOUNDS_AREA_WILDWEST_TROUGH",
+   "soundsVa": "0x100022B0",
+   "class": "Sprite_Pump (DLL, Sprite_LocalProp subclass, vtable 0x10006DC8)",
+   "created": "InitTempAlpo 0x10003C0A (Init 0x10001E60, +0x928)",
+   "alpo": {
+    "name": "Pump",
+    "etype": 5,
+    "va": "Init LoadInfo 0x10001E8E"
+   },
+   "filmstrip": "PUMP_X1",
+   "frame": {
+    "group": "Pump"
+   },
+   "rect": {
+    "rect": [
+     63,
+     385,
+     253,
+     641
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10001E60 Init, 0x10001270 Sprite_LocalProp::Init",
+   "notes": "Init(id, libs): LoadInfo \"Pump\" (0x10001EA4); LocalProp Init(libs, \"\\Art\\Sprites\\Area\\WildWest\\Pump_X1.flm\", \"Pump\", z=0) (0x10001EC5) = LoadFilmstrip, Reset(0), PushFrame(GetCommentIndex(group)), AddAlpo, sortFlag + z (0x10001332), MoveAlpoToHere (0x10001348); rect = GetBounds(Pump) + (30, 385) (0x10001EEF..0x10001F16), SetDrawRect (0x10001F23), UpdateFilmstripAndRect (0x10001F2A; frame centred on the same centre, unchanged). Pump frame bounds [33,0,223,256]. Its centre (158, 513) (GetDrawPoint +0x34 at 0x10001F39 / 0x100020B4 / 0x10002169) anchors the handle, trough and water flow."
+  },
+  {
+   "id": "pumpHandle",
+   "sounds": "Area/Wild_West/SOUNDS_AREA_WILDWEST_PUMP",
+   "soundsVa": "0x10002072",
+   "class": "Sprite_PumpHandle (DLL, Sprite_LocalProp subclass, vtable 0x10007450)",
+   "created": "Pump Init 0x10002057 (pump +0x3C68)",
+   "alpo": {
+    "name": "PmpH",
+    "etype": 5,
+    "va": "Pump Init LoadInfo 0x10002024"
+   },
+   "filmstrip": "PMPH_X1",
+   "frame": {
+    "group": "Handle"
+   },
+   "rect": {
+    "centre": [
+     96,
+     455
+    ],
+    "computed": [
+     56,
+     349,
+     136,
+     561
+    ]
+   },
+   "z": 9498,
+   "sortFlag": true,
+   "zFix": {
+    "target": "pump",
+    "mode": 2
+   },
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10001270 Sprite_LocalProp::Init, 0x10001430 RunClicks (+0x3430 slot +0x00)",
+   "notes": "Ctor 0x10001120 + vtable at 0x10001FB7. Point = pump centre - (62, 58) (0x10001FEB/0x10001FEE). LoadInfo \"PmpH\" (0x10002036), LocalProp Init(libs, PmpH_X1.flm, \"Handle\", z=0x251A) (0x10002057), SetDrawPoint (0x1000206F), XSoundInit Sounds_Area_WildWest_Pump.txt (0x10002079), UpdateFilmstripAndRect (0x10002083). Handle +0x3C68 = pump (0x1000202C); zFix set at 0x10002096/0x100020AC. Frame 0 bounds [79,17,159,229]. Clicking pushes the Handle group (0x10001516)."
+  },
+  {
+   "id": "trough",
+   "class": "Sprite_Trough (DLL, Sprite_LocalProp + SpriteDrinkable, vtable 0x10006A64)",
+   "created": "Pump Init 0x10002135 (pump +0x3C6C)",
+   "alpo": {
+    "name": "Trough",
+    "etype": 5,
+    "va": "Init LoadInfo 0x100019FA"
+   },
+   "filmstrip": "TRGH_X1",
+   "frame": {
+    "byFlag": "troughLevel",
+    "groups": [
+     "Refill0to1",
+     "Refill1to2",
+     "Refill2to3",
+     "Refill3to3"
+    ]
+   },
+   "rect": {
+    "centre": [
+     175,
+     602
+    ],
+    "computed": [
+     98,
+     551,
+     253,
+     653
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "zFix": {
+    "target": "pumpHandle",
+    "mode": 2
+   },
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10001530 ctor, 0x100019E0 Init, 0x100016A0 level load/save, 0x10001910 +0x2DC",
+   "notes": "Point = pump centre + (17, 89) (0x100020FE/0x10002103). Init(id, libs, pump, &pt): LoadInfo \"Trough\" (0x10001A0C), load level (0x10001A1F), group by level via jump table 0x10001AAC (0x10001A34), LocalProp Init(libs, Trgh_X1.flm, group, z=0) (0x10001A67), vslot +0x2DC(0, 0) (0x10001A74, no-op when the first arg is false), SetDrawPoint (0x10001A91), UpdateFilmstripAndRect (0x10001A98). All four groups' first frames (147/168/189/210) have bounds [38,54,193,156], so the rect does not depend on the level. zFix set at 0x1000214D/0x10002161. Sounds_Area_WildWest_Trough.txt is XSoundInit'ed on the pump (0x100022C1)."
+  },
+  {
+   "id": "waterFlow",
+   "class": "Sprite_WaterFlow (DLL, Sprite_LocalProp subclass, vtable 0x1000710C)",
+   "created": "Pump Init 0x1000226F (pump +0x3C70)",
+   "alpo": {
+    "name": "Pmp2",
+    "etype": 5,
+    "va": "Pump Init LoadInfo 0x10002243"
+   },
+   "filmstrip": "PUMP_X2",
+   "frame": {
+    "group": "Drops"
+   },
+   "rect": {
+    "centre": [
+     160,
+     514
+    ],
+    "computed": [
+     140,
+     458,
+     180,
+     570
+    ]
+   },
+   "z": 0,
+   "sortFlag": true,
+   "zFix": {
+    "target": "trough",
+    "mode": 2
+   },
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10001270 Sprite_LocalProp::Init",
+   "notes": "Point = pump centre + (2, 1) (0x1000220C/0x1000220F). LoadInfo \"Pmp2\" (0x10002251), LocalProp Init(libs, Pump_X2.flm, \"Drops\", z=0) (0x1000226F), SetDrawPoint (0x10002287), UpdateFilmstripAndRect (0x1000228E): shows frame 0 (first of Drops, bounds [111,82,151,194]) from the start. zFix set at 0x100022A7/0x100022BB."
+  },
+  {
+   "id": "door",
+   "sounds": "Area/Wild_West/SOUNDS_AREA_WILDWEST_DOORS",
+   "soundsVa": "0x10003D26",
+   "class": "Sprite_DoorWW (DLL, Sprite_LocalProp subclass, vtable 0x10007794)",
+   "created": "InitTempAlpo 0x10003D0A (+0x92C)",
+   "alpo": {
+    "name": "Door",
+    "etype": 4,
+    "va": "InitTempAlpo LoadInfo 0x10003CE1"
+   },
+   "filmstrip": "DOOR_X1",
+   "frame": {
+    "group": "In"
+   },
+   "rect": {
+    "centre": [
+     588,
+     144
+    ],
+    "computed": [
+     541,
+     64,
+     636,
+     225
+    ]
+   },
+   "z": -50000,
+   "sortFlag": true,
+   "draw": [
+    {
+     "main": true
+    }
+   ],
+   "va": "0x10001270 Sprite_LocalProp::Init, 0x100027A0 RunUpdate, 0x10002870 RunClicks",
+   "notes": "Ctor 0x10001120 + vtable at 0x10003C78 (bytes +0x3C68/+0x3C6A = 0). LoadInfo \"Door\" (0x10003CE9), LocalProp Init(libs, \"\\Art\\Sprites\\Area\\WildWest\\Door_X1.flm\", \"In\" (0x1000A8F0), z=-50000) (0x10003D0A), SetDrawPoint(588, 144) (point stored 0x10003CC0/0x10003CC8, call 0x10003D22), XSoundInit Sounds_Area_WildWest_Doors.txt (0x10003D2C), UpdateFilmstripAndRect (0x10003D36). Only frame 0 of In is pushed (PushFrame), so it rests on frame 0 (bounds [113,47,208,208]). Clicking (RunClicks 0x10002870) pushes group In (0x1000A8F0) or the one at 0x1000A914 by rand() parity (+0x839, 0x10002961..0x1000297C); when that ends RunUpdate pushes ClosingIn / ClosingOut (0x100027E6..0x100027F4). No persisted state."
+  },
+  {
+   "id": "wantedPoster",
+   "sounds": "Area/Wild_West/SOUNDS_AREA_WILDWEST_POSTER",
+   "soundsVa": "0x10002D14",
+   "class": "Sprite_WantedPoster (DLL, Sprite_Pict subclass, vtable 0x10007AD8)",
+   "created": "InitTempAlpo 0x10003EEA (+0x934)",
+   "alpo": {
+    "name": "WantedA",
+    "etype": 4,
+    "adj": [
+     [
+      0,
+      4
+     ]
+    ],
+    "va": "Init LoadInfo 0x10002C03, then SetAdjValue(0, 4) 0x10002C22"
+   },
+   "filmstrip": "WANT_X1",
+   "frame": {
+    "group": "HangingA"
+   },
+   "rect": {
+    "centre": [
+     878,
+     80
+    ],
+    "computed": [
+     811,
+     18,
+     946,
+     142
+    ]
+   },
+   "z": -55000,
+   "sortFlag": true,
+   "draw": [
+    {
+     "main": true
+    },
+    {
+     "picture": {
+      "flag": "posterPictFile",
+      "default": "\\Art\\AutoBuild\\Picture.bmp"
+     },
+     "at": [
+      833,
+      36,
+      925,
+      111
+     ],
+     "va": "0x10002DBC (GetBounds(current + 1)), stored +0x3C70..+0x3C7C at 0x10002E03..0x10002E19"
+    }
+   ],
+   "va": "0x10002BE0 Init, 0x10002D50 FixRects (+0x1B0), 0x0057CEC0 Sprite_Pict::Draw, 0x0057C550 Sprite_Pict::InitToyExtraCode",
+   "notes": "Ctor: Sprite_Pict::Sprite_Pict (0x10003E5B), +0x3667 = 0, +0x365D = 0, +0x366A = 1. Init(id, libs, &pt(878, 80) set at 0x10003ECA/0x10003ED2): LoadInfo \"WantedA\" (0x10002C11), vslot +0x190(0, 4), Want_X1.flm (0x10002C9D), Reset(0), PushFrame(GetCommentIndex(\"Hanging\")) (0x10002CC9) = PushFrame(-1): the strip's only groups are HangingA and Mask (exact strcmp; original bug), AddAlpo, MoveAlpoToHere, SetDrawPoint (0x10002D02), InitToyExtraCode(0, 0) (0x10002D0D) which pushes group HangingA (posterPhysical false), XSoundInit Sounds_Area_WildWest_Poster.txt, then z = -55000 (0x10002D27) and sortFlag. No UpdateFilmstripAndRect in Init: the first filmstrip update pops -1 (GetBounds clamps index < 1 to 0, so the rect is HangingA's bounds centred on (878, 80)), the next pops frame 0 (HangingA, same rect). Picture rect = FixRects 0x10002D50 (runs when vslot +0x23C is true or its arg is true): bounds of frame (current + 1) shifted by draw rect.tl - bounds(current).tl; with current = 0 (HangingA) that is Mask [82,39,174,114] + (751, -3)."
+  }
+ ],
+ "toys": [],
+ "randomToys": [
+  {
+   "id": "westernToy",
+   "name": {
+    "choice": "westernToyName"
+   },
+   "when": {
+    "choice": "westernToy",
+    "is": true
+   },
+   "va": "0x10003D7A DLLNew, 0x10003D9E InitToy(1, NULL), 0x10003DEF SetDrawPoint (+0x38), 0x10003E01 MoveAlpoToHere(-1)",
+   "area": "R = playpen (g_ShlGlobals+0x2AC, 0x10003AB6); R.top = max(R.bottom - 250, GetHorizonAt(centre of R)) (vslot +0x6C at 0x10003B00, compare 0x10003B11); R inset by 50 on all sides (0x10003B2F -> 0x10004960)",
+   "at": "x = R.left + (rand1>>2) % (R.right-R.left), y = R.top + (rand2>>2) % (R.bottom-R.top); rand1 (0x10003DAE) drawn before rand2 (0x10003DC3), both after the name rand() (0x10003D58)",
+   "notes": "Kept in +0x930."
+  },
+  {
+   "id": "desertTortoise",
+   "name": "Desert Tortoise",
+   "at": [
+    600,
+    500
+   ],
+   "when": {
+    "choice": "desertTortoise",
+    "is": true
+   },
+   "va": "0x10003F21 (InitFillToyz vslot +0x20; point set at 0x10003F11/0x10003F19)",
+   "notes": "Kept in +0x938 (deleted by KillTempAlpo)."
+  },
+  {
+   "id": "tumbleweedz",
+   "name": "Tumbleweedz",
+   "when": {
+    "choice": "tumbleweedz",
+    "is": true
+   },
+   "va": "0x10003F90 (InitFillToyz vslot +0x20)",
+   "area": "same R as westernToy",
+   "at": "x = R.left + (rand1>>2) % (R.right-R.left) (0x10003F8A), y = R.top + (rand2>>2) % (R.bottom-R.top) (0x10003F7B); rand1 (0x10003F46) before rand2 (0x10003F5B)",
+   "notes": "Kept in +0x93C; KillTempAlpo does not remove it."
+  }
+ ],
+ "hosts": [
+  {
+   "lnz": "ch-westhost.lnz",
+   "id": "0x3F3",
+   "kind": "dog",
+   "at": null,
+   "va": "0x100040F0",
+   "script": "BEvent_Dog_Ch_westhost.txt",
+   "key": "West DogHostInfo Key"
+  },
+  {
+   "lnz": "ac-westhost.lnz",
+   "id": "0x3F0",
+   "kind": "cat",
+   "at": null,
+   "va": "0x100040F0",
+   "script": "BEvent_Cat_Ac_westhost.txt",
+   "key": "West CatHostInfo Key"
+  }
+ ],
+ "unused": []
+}
