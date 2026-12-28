@@ -28,7 +28,7 @@ test('portraits: the DIB and rand() as tools/headshot.py', { skip }, async () =>
     new FrameData(pd.xb, (g) => groups.get(g));          // the synchronous loader
     return pd;
   };
-  for (const c of await fetchJson('fixtures/shellbits/portraits.json')) {
+  for (const c of await fetchJson('../fixtures/shellbits/portraits.json')) {
     const pd = await kit(c.lnz), kid = c.baby ? await kit(c.baby) : null;
     const dib = headShotDib(pd, kid), what = `${c.lnz} ${c.baby ?? ''}`;
     assert.equal(dib.length, c.bytes, what);
@@ -42,7 +42,7 @@ test('portraits: the DIB and rand() as tools/headshot.py', { skip }, async () =>
 test('wallpapers: the tile port and the window as tools/shellmenu.py', { skip }, async () => {
   const pal = loadGamePalette(await fetchJson('palette.json')), itable = buildITable(pal);
   const info = await fetchJson('shell/wallpaper.json'), md5 = (b) => createHash('md5').update(b).digest('hex');
-  for (const c of await fetchJson('fixtures/shellbits/wallpapers.json')) {
+  for (const c of await fetchJson('../fixtures/shellbits/wallpapers.json')) {
     const t = wallpaperTile(await fetchBuf(c.name in info ? `Wallpaper/${encodeURIComponent(c.name)}` : 'Petz_4/BITMAP/508.bmp'), pal, itable);
     assert.deepEqual([t.w, t.h, md5(t.img), md5(tileWindow(t, 1024, 768))], [c.w, c.h, c.tile, c.window], c.name);
   }
