@@ -29,7 +29,14 @@ const MAGIC = 'PFM_[V2.001] (c) 1997 PF. Magic, Inc. Lets not talk about me.';
 /** The number of the first action that a breed or a toy adds without giving it a place of its own. */
 export const FIRST_ADDED = 100000;
 
+const read = new WeakMap<ArrayBuffer, ScriptFile>();
+/** Nobody changes what is in it: all who play the same file share it. */
 export function parseScp(file: ArrayBuffer, name = '?'): ScriptFile {
+  let scripts = read.get(file);
+  if (scripts?.name !== name) read.set(file, scripts = readScp(file, name));
+  return scripts!;
+}
+function readScp(file: ArrayBuffer, name: string): ScriptFile {
   const v = new DataView(file);
   if (new TextDecoder('latin1').decode(new Uint8Array(file, 0, MAGIC.length + 1)) !== `${MAGIC}\0`) throw new Error(`${name}: bad magic`);
   const header = MAGIC.length + 1, first = header + 20, count = v.getInt32(header + 16, true), pool = first + 32 * count + 4;
@@ -49,8 +56,16 @@ export function parseScp(file: ArrayBuffer, name = '?'): ScriptFile {
   }) };
 }
 
+const merged = new WeakMap<ScriptFile, WeakMap<ScriptFile, ScriptFile>>();
 /** A species' scripts with a breed's own. */
 export function mergeScp(species: ScriptFile, breed: ScriptFile): ScriptFile {
+  let ofSpecies = merged.get(species);
+  if (!ofSpecies) merged.set(species, ofSpecies = new WeakMap());
+  let both = ofSpecies.get(breed);
+  if (!both) ofSpecies.set(breed, both = putTogether(species, breed));
+  return both;
+}
+function putTogether(species: ScriptFile, breed: ScriptFile): ScriptFile {
   const actions = [...species.actions];
   for (const a of breed.actions) if (a.id < species.actions.length) actions[a.id] = a; else actions.push(a);
   return { name: `${species.name}+${breed.name}`, header: breed.header, actions };

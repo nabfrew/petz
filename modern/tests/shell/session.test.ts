@@ -28,7 +28,7 @@ async function adoptTwo({ s, ob, until }: TestSession, breeds: [string, string],
 
 describe.skipIf(!haveData)('a session', () => {
   test('asks for every file by its real name, in every place', async () => {
-    const t = await startSession();
+    const t = await startSession({ isDrawn: true });
     const places: string[] = t.ob.areas.map((a: any) => a.name).filter((n: string) => !['Editor', 'Screen Saver', 'Fullscreen'].includes(n) && !n.endsWith('Trn'));
     expect(places).toContain('Snow Scene');
     for (const p of places) { t.ob.goToAreaByName(p); t.frames(60); }
@@ -37,7 +37,7 @@ describe.skipIf(!haveData)('a session', () => {
   });
 
   test('CH-04: the space bar takes a photo of a pet that is there', async () => {
-    const t = await startSession(), { s, ob } = t;
+    const t = await startSession({ isDrawn: true }), { s, ob } = t;
     await adoptTwo(t, ['Calico', 'Siamese'], ['Mimi', 'Tom']);
     t.until(() => !s.travelling && !s.modal);
     expect(s.photo).toBeNull();

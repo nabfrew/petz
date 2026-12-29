@@ -7,6 +7,7 @@ import { Status } from '@/sim/mind/goal-tokens';
 import { greetsNewSpecies } from '@/sim/mind/goals/greet-new-species';
 import { Goal, Move, Plan, Priority } from '@/sim/mind/words';
 import { adoptTwo } from '../helpers/adopting';
+import { pause } from '../helpers/pause';
 import { startSession } from '../helpers/session';
 import { world, type World } from '../helpers/two-minds';
 import { haveData } from '../helpers/port';
@@ -72,11 +73,11 @@ describe.skipIf(!haveData)('in the game', () => {
       return more;
     };
     const pets = await adoptTwo(t, breeds, ['Mimi', 'Rex']), know = (): boolean[] => pets.map((b, i) => b.getAffinity(pets[1 - i].sprite)[0]);
-    for (let i = 0; i < 40 && !know().every(Boolean); i++) t.frames(200);
+    for (let i = 0; i < 40 && !know().every(Boolean); i++) { t.frames(200); await pause(); }
     // as when they are out the next day
     for (const b of pets) b.saidHello = undefined;
     const before = times, met = know();
-    t.frames(1000);
+    for (let i = 0; i < 5; i++) { t.frames(200); await pause(); }
     return { hello: [...begun].sort(), later: times - before, know: met };
   }
 

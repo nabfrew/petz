@@ -80,7 +80,7 @@ describe('the stage without a scene', () => {
 
 describe.skipIf(!haveData)('in the game', () => {
   const start = async (fixes: Fixes, more = {}) => {
-    const t = await startSession({ fixes, ...more });
+    const t = await startSession({ isDrawn: true, fixes, ...more });
     await adoptTwo(t, ['Calico', 'Siamese'], ['Mimi', 'Tom']);
     t.until(() => !t.s.travelling && !t.s.modal);
     return t;
@@ -192,7 +192,7 @@ describe.skipIf(!haveData)('in the game', () => {
     first.until(() => first.s.whole === 'desktop');
     first.frames(30);
     first.s.checkpoint();
-    const { s, until } = await startSession({ fixes: APP_FIXES, registry, files: first.files });
+    const { s, until } = await startSession({ isDrawn: true, fixes: APP_FIXES, registry, files: first.files });
     until(() => s.whole === 'desktop', 50);
     expect(s.whole).toBe('desktop');
     s.setDesk([1365, 768], [1365, 740]);
@@ -204,7 +204,7 @@ describe.skipIf(!haveData)('in the game', () => {
   }, 60_000);
 
   test('its options, and after how many minutes it begins by itself (CH-30)', async () => {
-    const { s, ob } = await startSession({ fixes: APP_FIXES });
+    const { s, ob } = await startSession({ isDrawn: true, fixes: APP_FIXES });
     s.command(20012);
     const ui = await s.ui as any, { spec } = ui.model, blocks = JSON.stringify(spec.blocks);
     expect([spec.title, spec.buttons.map((b: any) => b.label)]).toEqual(['Screen Saver Options', ['OK', 'Cancel']]);
@@ -218,7 +218,7 @@ describe.skipIf(!haveData)('in the game', () => {
   });
 
   test('CH-30 off: it never begins by itself', async () => {
-    const { s, ob } = await startSession({ fixes: PORT_RULES });
+    const { s, ob } = await startSession({ isDrawn: true, fixes: PORT_RULES });
     ob.reg.set('SSV Starts After', 5);
     expect(s.saverAfter).toBe(0);
   });

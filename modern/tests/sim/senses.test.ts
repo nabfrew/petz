@@ -14,6 +14,7 @@ import { installSenses } from '@/sim/mind/senses';
 import { attributeOf, getDistanceToSprite, getOtherPetSprites, getAllToys, isMouse, isPet, isRooted, type Run, type Sprite, type Thing } from '@/sim/mind/sprites';
 import { Attr, Emotion, Event, Goal, Need, State } from '@/sim/mind/words';
 import { Dice, pet, scene, toy } from '../helpers/mind';
+import { FOR_RELEASE } from '../helpers/port';
 
 namePortClasses(TheirGoals, Theirs);
 
@@ -98,7 +99,7 @@ function same(times: number, act: (w: World, roll: (n: number) => number) => unk
   return seen;
 }
 
-describe('against the faithful version', () => {
+describe.skipIf(!FOR_RELEASE)('against the faithful version', () => {
   it('answers events the same', () => {
     const seen = same(2000, ({ b, toys, other, run }, roll) => {
       const who = (): Thing => [null, 'cursor', b.sprite, other.sprite, ...toys, ...run.area.filter(isMouse)][roll(10)] as Thing;

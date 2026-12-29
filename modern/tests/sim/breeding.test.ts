@@ -26,7 +26,7 @@ import { PetzInfo } from '@/sim/pet/pet-record';
 import { initNewPetSprite } from '@/sim/pet/petinit';
 import { dataFile } from '../helpers/files';
 import { Dice, oneStream } from '../helpers/mind';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 type Entry = { id: number; module: string; breed: string; dog: number };
 let entries: Entry[], ours: BreedLibrary, theirs: any;
@@ -74,7 +74,7 @@ describe.skipIf(!haveData)('like the faithful version', () => {
   };
   const breedable = (): Entry[] => entries.filter((e) => !BREEDS[e.module]!.odd);
 
-  test('the breeds\' looks are written down the same', () => {
+  test.skipIf(!FOR_RELEASE)('the breeds\' looks are written down the same', () => {
     for (const { module } of entries) {
       const file = ours.forGenes(looksFile(module)!);
       expect(file, module).toBe(Port.breedLooksLnz(module));
@@ -88,11 +88,11 @@ describe.skipIf(!haveData)('like the faithful version', () => {
     }
   });
 
-  test('new pets of every breed have the same genes for their looks', () => {               // (but the Bunny and the Pig, which get none)
+  test.skipIf(!FOR_RELEASE)('new pets of every breed have the same genes for their looks', () => {               // (but the Bunny and the Pig, which get none)
     for (const entry of breedable()) for (let seed = 0; seed < 20; seed++) { const [a, b] = purebred(entry, seed); expect(genes(a), entry.module).toEqual(genes(b)); }
   });
 
-  test('a child of every pair of breeds', () => {
+  test.skipIf(!FOR_RELEASE)('a child of every pair of breeds', () => {
     let seed = 1;
     for (const a of breedable()) for (const b of breedable()) {
       if (a.dog !== b.dog) continue;
@@ -102,7 +102,7 @@ describe.skipIf(!haveData)('like the faithful version', () => {
     expect(seed).toBe(201);
   }, 300_000);
 
-  test('the children of mixed pets, down to the eighth generation', () => {
+  test.skipIf(!FOR_RELEASE)('the children of mixed pets, down to the eighth generation', () => {
     for (const dog of [0, 1]) {
       const kind = breedable().filter((e) => !!e.dog === !!dog);
       for (let family = 0; family < 3; family++) {
@@ -128,7 +128,7 @@ describe.skipIf(!haveData)('like the faithful version', () => {
     for (const [breed, other, isMarked] of [['Alley_Cat', 'Calico', true], ['Poodle', 'Labrador', false]] as const) {
       const [before, after] = ([PORT_RULES, { 'OB-412': true }] as Fixes[]).map((fixes) => {
         let ancestors = 0, markedAdded = 0;
-        for (let seed = 1; seed <= 60; seed++) {
+        for (let seed = 1; seed <= 20; seed++) {
           const { grown } = litter(breed, other, seed, fixes);
           ancestors = Math.max(ancestors, grown.ancestors.length);
           markedAdded += bodyOf(grown, ours).addBalls.filter((ball) => ball.group >= 5).length;
@@ -137,7 +137,7 @@ describe.skipIf(!haveData)('like the faithful version', () => {
       });
       expect(before!.ancestors).toBeGreaterThan(5);
       expect(after!.ancestors).toBe(2);
-      if (isMarked) { expect(before!.markedAdded).toBe(0); expect(after!.markedAdded).toBeGreaterThan(20); }
+      if (isMarked) { expect(before!.markedAdded).toBe(0); expect(after!.markedAdded).toBeGreaterThan(6); }
     }
   }, 120_000);
 

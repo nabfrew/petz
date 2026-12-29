@@ -5,7 +5,7 @@ import { Rng } from '@/core/random';
 import type { Pace } from '@/core/pace';
 import type { RunReport } from '@play/run';
 import { compare, compareRuns, FAMILIES, measure, type Measures, type Observation } from '@play/compare';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 // Sessions like the game's: many measures, mostly rare (often 0), skewed and tied to each other
 // through the pet's character.
@@ -61,7 +61,7 @@ describe('the comparison', () => {
   });
 });
 
-describe.skipIf(!haveData)('the comparison on real sessions', () => {
+describe.skipIf(!FOR_RELEASE || !haveData)('the comparison on real sessions', () => {
   // Small, to be quick: this size sees a changed need, but often misses a goal that is gone.
   // What it takes to see how much: scripts/play-sanity.mjs.
   test('the faithful version is like itself, and a port whose pets get hungry faster is not', async () => {

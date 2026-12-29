@@ -6,8 +6,14 @@ import type { Choices, Chooser } from './variants';
 
 const NEXT_FILE = '[Default Linez File]';
 
+const texts = new WeakMap<ArrayBuffer, string>();
 /** A file's text without the carriage returns. */
 export function fileText(file: ArrayBuffer): string {
+  let text = texts.get(file);
+  if (text === undefined) texts.set(file, text = readText(file));
+  return text;
+}
+function readText(file: ArrayBuffer): string {
   const bytes = new Uint8Array(file), pieces: string[] = [];
   for (let i = 0; i < bytes.length; i += 0x8000) pieces.push(String.fromCharCode(...bytes.subarray(i, i + 0x8000)));
   return pieces.join('').replace(/\r/g, '');

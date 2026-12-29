@@ -51,6 +51,14 @@ export class BallzHeader {
     this.frameOffset = Uint32Array.from({ length: this.numFrames }, (_, f) => v.getUint32(HEADER_SIZE + 4 * f, true));
   }
 
+  private static readonly read = new WeakMap<ArrayBuffer, BallzHeader>();
+  /** Every body of a kind has the same file: it is read once. */
+  static of(file: ArrayBuffer, name?: string): BallzHeader {
+    let header = BallzHeader.read.get(file);
+    if (!header) BallzHeader.read.set(file, header = new BallzHeader(file, name));
+    return header;
+  }
+
   /** The group of a frame counted from the file's first. */
   groupOf(frame: number): number {
     const g = this.groupEnd.findIndex((end) => frame < end);

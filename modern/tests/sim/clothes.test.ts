@@ -5,7 +5,7 @@ import { nodeData } from '@play/node-data';
 import type { AddGarment, FlatGarment, Garment } from '@/sim/clothes/garment';
 import { dressForTest } from '../helpers/clothes';
 import { dataFiles } from '../helpers/files';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 const plain = (o: unknown): unknown => JSON.parse(JSON.stringify(o, (_k, v) => (typeof v === 'number' && Number.isNaN(v) ? 'nan' : v)));
 
@@ -53,7 +53,7 @@ describe.skipIf(!haveData)('clothes', () => {
     lists: ['color', 'baseColor', 'outlineColor', 'fuzz', 'group', 'outlineType', 'ballTexture', 'bodyArea', 'omit', 'textureRotate', 'sizeDiff'].map((k) => L[k].slice(0, xb.nb + L.addBalls.length)),
     spots: L.paintBallz.slice(0, xb.nb + L.addBalls.length).map((s: any[]) => s.map(({ ball, mem, scroll, ...rest }) => rest)), flags: L.clothing.flags, active: xb.addActive, scene: scene.balls.length });
 
-  test('put on and taken off in any order, a pet looks like the faithful version\'s, and in the end has only its own balls', async () => {
+  test.skipIf(!FOR_RELEASE)('put on and taken off in any order, a pet looks like the faithful version\'s, and in the end has only its own balls', async () => {
     const r = new Rng(3), files = dataFiles(/^(Catz|Dogz)\/[^/]+\/LNZ\/.*\.lnz$/i).filter((f) => !/BUNNY|ALLEY|_Alley/i.test(f));
     let worn = 0, off = 0;
     for (const file of files) {

@@ -8,6 +8,7 @@ import { BRAIN, asPort, madeFor, nameMade, portName } from '@play/port-names';
 import type { Run, Sprite, Thing } from '@/sim/mind/sprites';
 import { Attr, Event, Goal, Occasion, Priority } from '@/sim/mind/words';
 import { Dice, pet, scene, sprite, toy } from '../helpers/mind';
+import { FOR_RELEASE } from '../helpers/port';
 
 /** What a pet thinks and knows, for a brain whose own filters are being tested. */
 interface Mind {
@@ -175,7 +176,7 @@ function situation(seed: number, install: (cls: { prototype: object }) => void, 
 
 const plain = (x: unknown): unknown => (typeof x === 'object' && x !== null && 'id' in x ? (x as Sprite).id : typeof x === 'object' && x !== null && !Array.isArray(x) ? 'nobody' : x);
 
-describe('against the faithful version', () => {
+describe.skipIf(!FOR_RELEASE)('against the faithful version', () => {
   const both = (seed: number, goal: number) => [
     [GOAL_FILTERS, (c: { prototype: object }) => installFilters(c)], [THEIRS, installTheirs],
   ].map(([filters, install]) => {

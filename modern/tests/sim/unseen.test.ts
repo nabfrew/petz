@@ -5,6 +5,7 @@ import { GoalToken, Status } from '@/sim/mind/goal-tokens';
 import { Goal, Move, Plan, Priority, Trait } from '@/sim/mind/words';
 import { adopt, goTo, middle, notes, putToy, take, withTraits } from '../helpers/adopt';
 import { haveData } from '../helpers/port';
+import { pause } from '../helpers/pause';
 import { startSession } from '../helpers/session';
 import { world } from '../helpers/two-minds';
 
@@ -117,6 +118,7 @@ describe.skipIf(!haveData)('CH-14: some cats do tricks for treats, and some do n
     const weightOf = (way: number): number => Math.max(0, ...cat.petzinfo.tricks.filter((t: number[]) => t[4]! > 10).map((t: number[]) => (t[1] === way ? t[4]! : 0)));
     let wanted = -1, rewarded = 0;
     for (let round = 0; round < 12 && !(weightOf(wanted) >= 75); round++) {
+      await pause();
       const treat = await putToy(g, 'Cheese', [500, 500]);
       g.frames(20);
       take(g, treat);

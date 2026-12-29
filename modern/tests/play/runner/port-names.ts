@@ -108,10 +108,15 @@ export type Kinds = Kind | readonly Kind[];
 
 /** Tables of several kinds as one. */
 const tables = new Map<string, Record<string, readonly string[]>>();
+/** The same by the very list that was asked with: comparisons ask for the same few millions of times. */
+const tablesAsked = new Map<Kinds, Record<string, readonly string[]>>();
 function tableOf(kinds: Kinds): Record<string, readonly string[]> {
+  const known = tablesAsked.get(kinds);
+  if (known) return known;
   const all = [kinds].flat() as Kind[], key = all.join();
   let table = tables.get(key);
   if (!table) tables.set(key, table = Object.fromEntries(all.flatMap((kind) => Object.entries(PORT_NAMES[kind] as Record<string, string | readonly string[]>).map(([ours, its]) => [ours, [its].flat() as string[]]))));
+  if (typeof kinds === 'string' || kinds === BRAIN) tablesAsked.set(kinds, table);
   return table;
 }
 /** What the faithful version calls a field of ours; one that has no name of its own here is called the same there. */

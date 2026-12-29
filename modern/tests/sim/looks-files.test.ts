@@ -5,7 +5,7 @@ import { LineReader, wholeNumber } from '@/sim/looks/line-reader';
 import { Looks } from '@/sim/looks/looks';
 import { Variants } from '@/sim/looks/variants';
 import { dataFile, dataFiles } from '../helpers/files';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 const describeText = (text: string, number = 0, files: Record<string, string> = {}): Description => {
   const at = Object.fromEntries(Object.entries({ 'X.lnz': text, ...files }).map(([f, t]) => [`Pets/LNZ/${f}`, t]));
@@ -79,7 +79,7 @@ describe('growing', () => {
 
 const NUMBERS = [0, 1, 2, 3, 5, 7, 100, 1234, 32767, 987654321];
 
-describe.skipIf(!haveData)('every file of the game is read as the faithful version reads it', () => {
+describe.skipIf(!FOR_RELEASE || !haveData)('every file of the game is read as the faithful version reads it', () => {
   let port: any, manifest: Record<string, string[]>, files: FileIndex, portFiles: any;
   const texts = new Map<string, string>();
   const textOf = (p: string): string => { let t = texts.get(p); if (t === undefined) texts.set(p, t = fileText(dataFile(p))); return t; };

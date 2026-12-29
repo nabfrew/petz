@@ -8,7 +8,7 @@ import { STRIDE, X, Y, Z } from '@/sim/body/ballz-files';
 import { asCurrent } from '@/sim/toys/pet-goals';
 import { dataFiles, dataFile } from '../helpers/files';
 import { ballState, bdt, dice, ourBody, petFiles, portBody, someState } from '../helpers/every-body';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 const bodyFiles = (): string[] => [...petFiles(), ...dataFiles(/^(Petz_4_Rez|Toyz\/[^/]+)\/LNZ\/.*\.lnz$/i)];
 
@@ -111,7 +111,7 @@ describe.skipIf(!haveData)('OB-41: a pet glides from one pose to the next while 
   test('is in the game', () => { expect(isOn(APP_FIXES, 'OB-41')).toBe(true); });
 });
 
-describe.skipIf(!haveData)('a body, as the faithful version has it', () => {
+describe.skipIf(!FOR_RELEASE || !haveData)('a body, as the faithful version has it', () => {
   let port: any;
   beforeAll(async () => { port = { ...await import('@port/lnz.js'), ...await import('@port/pose.js') }; });
   const both = (f: string) => ({ ...ourBody(f), its: portBody(f, port) });
@@ -183,8 +183,9 @@ describe.skipIf(!haveData)('a body, as the faithful version has it', () => {
     // a body that is in the middle of one plays it to its end, until others come
     expect(body.movements.frame(500_003).balls.length).toBeGreaterThan(0);
     expect(() => body.movements.frame(700_003)).toThrow('none of the movements');
-    new DataView(own).setUint32(8, 600_000, true);
-    body.borrowFrames(own, [], 'y');
+    const others = own.slice(0);                    // (a file is read once: it never changes)
+    new DataView(others).setUint32(8, 600_000, true);
+    body.borrowFrames(others, [], 'y');
     expect(() => body.movements.frame(500_003)).toThrow('none of the movements');
   });
 });

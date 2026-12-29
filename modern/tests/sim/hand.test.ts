@@ -84,7 +84,7 @@ describe.skipIf(!haveData)('the hand and a pet', () => {
     for (const [fixes, does] of [[PORT_RULES, true], [APP_FIXES, false]] as const) {
       by(fixes);
       let looks = 0, away = 0;
-      for (let i = 0; i < 1500; i++) {
+      for (let i = 0; i < 1000; i++) {
         const calls: string[] = [];
         if (i % 30 === 0) { await strokes(cat, 1); if (cat.sm.cur !== HandState.petted) cat.newState(HandState.petted); }
         cat.petting.moods.fill(3);

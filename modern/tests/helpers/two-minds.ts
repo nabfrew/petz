@@ -10,7 +10,9 @@ import * as TheirFilters from '@port/goalfilters.js';
 import * as TheirLedges from '@port/ledges.js';
 import * as TheirSenses from '@port/petsensors.js';
 import { PointSprite as TheirPoint } from '@port/locomote.js';
+import { isDeepStrictEqual } from 'node:util';
 import { expect } from 'vitest';
+import { getCurrentTest } from 'vitest/suite';
 import { BRAIN, madeFor, namePortClasses, portName } from '@play/port-names';
 import { newFidgets } from '@/sim/mind/fidgets';
 import { newSwats } from '@/sim/mind/swatting';
@@ -22,6 +24,7 @@ import * as Ours from '@/sim/mind/repertoire';
 import type { Run, Sprite, Thing } from '@/sim/mind/sprites';
 import { PetFudge } from '@/sim/pet/petfudge';
 import { Dice, scene, sprite, toy } from './mind';
+import { FOR_RELEASE } from './port';
 
 type Any = Record<string, any>;
 namePortClasses(TheirBrain, TheirGoals, TheirFilters, TheirLedges, TheirSenses);
@@ -42,6 +45,11 @@ const moves = (from: number, by: number, n: number): number[] => Array.from({ le
 const MOVES = { uaCat: moves(1, 1, 728), uaDog: moves(2, 1, 728), breed: moves(900, 1, 108), petSound: Array.from({ length: 64 }, (_, i) => [i + 100, i + 200] as [number, number]) };
 
 const NAMES: Record<string, string> = { pt4AE0: 'walk to', pt4B00: 'round the case', pt4AF0: 'dock at' };
+/** Works something out for each name once: the same few are asked for in every one of thousands of worlds. */
+function remembered<T>(of: (name: string) => T): (name: string) => T {
+  const known = new Map<string, T>();
+  return (name) => { let v = known.get(name); if (v === undefined) known.set(name, v = of(name)); return v; };
+}
 /** A value as it can be compared between the two. */
 export function said(v: unknown, deep = 0): unknown {
   if (v === NULL || v === THEIR_NULL) return 'nobody';
@@ -58,7 +66,14 @@ export function said(v: unknown, deep = 0): unknown {
 }
 const goalSaid = (g: GoalToken): unknown[] => ['goal', g.goal, g.priority, said(g.p1), said(g.p2), g.order, g.order2, g.order3];
 /** By the faithful version's names. (Its f68 is a place that no plan uses, and we have none.) */
-const planSaid = (p: PlanToken): unknown => Object.fromEntries(Object.entries(p).filter(([k]) => !k.startsWith('_') && k !== 'sp1Null' && k !== 'sp2Null' && k !== 'f68').map(([k, v]) => [portName('plan', k), said(v)]).concat([['sp1', said(p.p1)], ['sp2', said(p.p2)]]));
+const planSaid = (p: PlanToken): unknown => {
+  const out: Any = {};
+  for (const k of Object.keys(p)) { const name = planField(k); if (name !== null) out[name] = said((p as Any)[k]); }
+  out.sp1 = said(p.p1);
+  out.sp2 = said(p.p2);
+  return out;
+};
+const planField = remembered((k) => (k.startsWith('_') || k === 'sp1Null' || k === 'sp2Null' || k === 'f68' ? null : portName('plan', k)));
 
 /** Only noted, with what they answer. */
 const NOTED: Any = {
@@ -72,14 +87,39 @@ const NOTED: Any = {
   pushTransitionToNeutralPos: undefined, waitAndWatchSprite3: undefined, cleanUpAfterTugging: undefined,
 };
 
+/** What a brain's class has under a name: nothing, something that takes a value (a setter), or something else. (Always the same.) */
+const inClass = new WeakMap<object, (name: string) => 'nothing' | 'setter' | 'other'>();
+function classHas(prototype: object): (name: string) => 'nothing' | 'setter' | 'other' {
+  let known = inClass.get(prototype);
+  if (!known) inClass.set(prototype, known = remembered((k) => {
+    for (let made: object | null = prototype; made; made = Object.getPrototypeOf(made)) {
+      const its = Object.getOwnPropertyDescriptor(made, k);
+      if (its) return its.set ? 'setter' : 'other';
+    }
+    return 'nothing';
+  }));
+  return known;
+}
 /** Gives a pet something of its own, over what all have. */
 function own(b: object, fields: Any): void {
-  for (const [k, value] of Object.entries(fields)) {
-    let made = Object.getPrototypeOf(b), has: PropertyDescriptor | undefined;
-    for (; made && !has; made = Object.getPrototypeOf(made)) has = Object.getOwnPropertyDescriptor(made, k);
-    if (has?.set) (b as Any)[k] = value; else Object.defineProperty(b, k, { value, writable: true, configurable: true, enumerable: true });
+  const has = classHas(Object.getPrototypeOf(b));
+  for (const k of Object.keys(fields)) {
+    // (what its class has not can simply be put there, which is much faster)
+    if (has(k) !== 'other') (b as Any)[k] = fields[k]; else Object.defineProperty(b, k, { value: fields[k], writable: true, configurable: true, enumerable: true });
   }
 }
+
+type Note = (what: string, args: unknown[]) => void;
+/** Where a pet's world notes what it does. */
+const NOTE = Symbol('note');
+/** The brain's class of one of the two, in which what is NOTED is only noted. */
+const noting = (side: new () => object): object => {
+  class Made extends side { constructor() { super(); } }
+  Object.defineProperty(Made.prototype, 'constructor', { value: side });
+  for (const [k, v] of Object.entries(NOTED)) Object.defineProperty(Made.prototype, k, { value(this: { [NOTE]: Note }, ...a: unknown[]) { this[NOTE](k, a); return v; }, writable: true, configurable: true });
+  return Made.prototype;
+};
+const MADE = { ours: noting(OurBrain.Brain as never), port: noting(TheirBrain.Brain as never) };
 
 export function world(whose: 'ours' | 'port', seed: number, fixes: Record<string, boolean> = {}): World {
   const mine = whose === 'ours', dice = new Dice(seed), roll = new Dice(seed * 7 + 4001).int, log: unknown[][] = [], known = roll(1 << 13) * 2 + roll(2);
@@ -103,10 +143,6 @@ export function world(whose: 'ours' | 'port', seed: number, fixes: Record<string
   for (const t of toys) run.beh[t.id] = behaviour(t.id);
   const inCase = roll(2) ? [toys[3]!] : [], size = roll(2), kase = { id: 'case', rect: roll(3) ? [300, 250, 500, 450] : [0, 0, 1000, 700], z: 0, vars: { hosted: inCase } };
   if (roll(3)) Object.assign(run, { case: { s: kase, size, inArea: () => true, getDrawPoint: () => [400, 350], setDrawPoint: (...a: unknown[]) => note('case at', a), fixRects: () => {}, setVelocity: (...a: unknown[]) => note('push case', a), playCaseSound: (_: unknown, i: number) => run.sound(kase, i, 0, 100, 0, 0), eopen: size ? 3 : 1, children: inCase } });
-  const side = mine ? OurBrain.Brain : TheirBrain.Brain;
-  class Made extends side { constructor() { super(); } }
-  Object.defineProperty(Made.prototype, 'constructor', { value: side });
-  for (const [k, v] of Object.entries(NOTED)) Object.defineProperty(Made.prototype, k, { value: (...a: unknown[]) => { note(k, a); return v; }, writable: true, configurable: true });
   const Token = mine ? GoalToken : TheirGoal;
 
   const make = (id: string, at: number, n: number): Brain & Any => {
@@ -128,7 +164,8 @@ export function world(whose: 'ours' | 'port', seed: number, fixes: Record<string
     s.z = 0;
     (s as Any).pet = body;
     new PetFudge(body as never, null);
-    const b = Object.create(Made.prototype) as Brain & Any;
+    const b = Object.create(MADE[whose]) as Brain & Any;
+    Object.defineProperty(b, NOTE, { value: note });
     body.brain = b;
     const traits = Array.from({ length: 22 }, () => [0, 10, 50, 90, 100][roll(5)]!), needs = Array.from({ length: 9 }, () => roll(101)), feels = Array.from({ length: 11 }, () => (roll(4) ? 0 : 90)), likes = Array.from({ length: 6 }, () => roll(101));
     if (id === 'baby') needs[8] = roll(12);
@@ -185,12 +222,14 @@ export function really(w: World, ...what: string[]): void {
 /** Anything one can be about, the hand and nobody in particular included. */
 export const anything = (w: World, roll: Roll): Thing => [...w.toys, w.mouse, w.other.sprite, w.other.sprite, w.baby.sprite, 'cursor' as const, null][roll(11)]!;
 
+/** The faithful version's name of a field, if it is one that it knows by a number only. */
+const brainField = remembered((field) => { const k = portName(BRAIN, field); return /^f[0-9A-F]{3,4}$/.test(k) ? k : null; });
 const fieldsOf = (b: Any, except: ReadonlySet<string>): Record<string, unknown> => {
   const out: Record<string, unknown> = {};
   // (every field that the faithful version has under a name like move, which is what it is called here, whatever we call it)
   for (const field of Object.keys(b)) {
-    const k = portName(BRAIN, field);
-    if (/^f[0-9A-F]{3,4}$/.test(k) && !except.has(k)) { const v = said(b[field]); if (v !== 0) out[k] = v; }
+    const k = brainField(field);
+    if (k !== null && !except.has(k)) { const v = said(b[field]); if (v !== 0) out[k] = v; }
   }
   const swats = b.swats ? [b.swats.otherPaw, b.swats.missed, b.swats.height, b.swats.style] : [b.f4944, b.f4948, b.f494C, b.f4950];
   return { ...out, swats: said(swats), creeps: b.creeps ?? b.f4954, toys: said(b.toys), controlSprite: said(b.controlSprite), tracked: said(b.vm.tracked), suppress: b.vm.suppress, look: b.vm.nbs.look_mode, nbs: [b.vm.nbs.rot, b.vm.nbs.tilt, ...b.vm.nbs.lids], rect: b.sprite.rect, sm: b.sm.cur,
@@ -203,8 +242,9 @@ export interface Compared { seen: Set<string>; fails: Map<string, number>; runs:
 /** What only the faithful version keeps in fields of these names. */
 const PRIVATE = ['f3230', 'f3E34', 'f3E38', 'f3E3C', 'f3E9C', 'f3E90', 'f3E94', 'f3E98', 'f4B88', 'f3E50', 'f3E78', 'f3C18', 'f32FC', 'f3320', 'f4944', 'f4948', 'f494C', 'f4950', 'f4954', 'f3E7C', 'f3E80', 'f4911', 'f3C94', 'f3C98', 'f3C9C', 'f4990', 'f48F0'];
 
-/** Does the same with both, `times` worlds long. `act`: what it answers is compared too. except: fields that one of them has no use for. */
+/** Does the same with both, `times` worlds long (it takes long, and so is only for a release: `npm run test:release`). `act`: what it answers is compared too. except: fields that one of them has no use for. */
 export async function same(times: number, act: (w: World, roll: Roll) => unknown, except: string[] = [], onlySeed: number | null = null): Promise<Compared> {
+  if (!FOR_RELEASE) getCurrentTest()!.context.skip('compares with the faithful version: npm run test:release');
   const seen = new Set<string>(), fails = new Map<string, number>(), skip = new Set([...PRIVATE, ...except.map((field) => portName(BRAIN, field))]);
   for (let seed = onlySeed ?? 1; seed <= (onlySeed ?? times); seed++) {
     if (seed % 100 === 0) await new Promise((go) => { setTimeout(go, 0); });
@@ -220,7 +260,8 @@ export async function same(times: number, act: (w: World, roll: Roll) => unknown
       fails.set(port!.failed!, (fails.get(port!.failed!) ?? 0) + 1);
       continue;
     }
-    expect(ours, `world ${seed}`).toEqual(port);
+    // (what is strictly equal is equal: vitest's own comparison, which is slow, is for saying what differs)
+    if (!isDeepStrictEqual(ours, port)) expect(ours, `world ${seed}`).toEqual(port);
     for (const [what, arg] of ours!.log!) seen.add(what as string).add(`${String(what)} ${String(arg)}`);
   }
   return { seen, fails, runs: onlySeed === null ? times : 1 };

@@ -15,7 +15,7 @@ import { bumpToys, dropToyFromCase } from '@/sim/mind/walking';
 import { installLocomote } from '@/sim/pet/locomote';
 import { Dice, pet, scene, toy } from '../helpers/mind';
 import { startSession } from '../helpers/session';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 namePortClasses(TheirGoals);
 const { GoalToken: TheirGoal, NULL: THEIR_NULL } = TheirGoals;
@@ -110,7 +110,7 @@ async function same(times: number, act: (w: World, roll: (n: number) => number) 
   return seen;
 }
 
-describe('walking, against the faithful version', () => {
+describe.skipIf(!FOR_RELEASE)('walking, against the faithful version', () => {
   it('starts, goes on and ends the same', async () => {
     const seen = await same(4000, (w, roll) => {
       const { b, things, states } = w, own = b as unknown as Record<string, unknown>, target = things[roll(7)]!;

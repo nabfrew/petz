@@ -1,5 +1,6 @@
 // The command line of the headless runner; started by scripts/play.mjs, which has the usage.
 import { readFileSync, writeFileSync } from 'node:fs';
+export { makeBundle } from './data-bundle';
 import { frameMs, type Pace } from '@/core/pace';
 import { framesPerHour } from './adapter';
 import { compareRuns, FAMILIES, type Comparison } from './compare';

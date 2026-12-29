@@ -8,7 +8,7 @@ import { finishPage, pageBytes, type Shelf } from '@/core/publisher/page';
 import { readPly, writePly } from '@/core/publisher/ply';
 import { readTemplate, type Question } from '@/core/publisher/template';
 import { Rng } from '@/core/random';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 const DATA = 'public/data', APP = 'C:\\Petz 4';
 const under = (dir: string): string[] => readdirSync(join(DATA, dir), { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
@@ -33,7 +33,7 @@ describe.skipIf(!haveData)('the Petz Publisher and the faithful version\'s', asy
     files: (p: string) => { const top = `${full(p)}\\`.toLowerCase(); return all.map(theirs).filter((q) => q.toLowerCase().startsWith(top)).map((q) => q.slice(top.length)); } };
 
   it('there are 21 templates', () => { expect(paths).toHaveLength(21); });
-  it.each(paths)('%s', (path) => {
+  it.skipIf(!FOR_RELEASE).each(paths)('%s', (path) => {
     const template = readTemplate(path, letters(bytes.get(path)!)), rng = new Rng(paths.indexOf(path) + 1), any = <T>(of: readonly T[]): T => of[rng.int(of.length)]!;
     for (let run = 0; run < 25; run++) {
       const mine = new Draft(template, 'x'), w = new P.Wizard(host, `${APP}\\Publisher Sessions\\x.wiz`, theirs(path).slice(APP.length + 1)), controls: any[] = w.controls();

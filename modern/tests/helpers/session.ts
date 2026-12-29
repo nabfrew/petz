@@ -3,7 +3,10 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { vi } from 'vitest';
 import type { Session, SessionFiles, SessionOptions } from '@/engine/session';
+import { dataBundle } from '@play/data-bundle';
 import { FileMap, PrefixedStorage } from '@/platform/storage';
+import { pause } from './pause';
+import { FOR_RELEASE } from './port';
 
 const folders = new Map<string, Set<string>>();
 /** Is there a file of exactly this name? (A disk under Windows does not mind capitals, a phone's server does.) */
@@ -32,13 +35,19 @@ export interface TestSession {
   until(holds: () => boolean, within?: number): void;
 }
 
-/** Ends with vi.unstubAllGlobals(). */
-export async function startSession(more: Partial<SessionOptions> = {}): Promise<TestSession> {
+/**
+ * Ends with vi.unstubAllGlobals(). `isDrawn`: for a test that looks at the picture, which else is left out (all else that
+ * drawing does is done, and the game is the same: tests/play/scenarios.test.ts). For a release all are drawn.
+ */
+export async function startSession({ isDrawn = FOR_RELEASE, ...more }: Partial<SessionOptions> & { isDrawn?: boolean } = {}): Promise<TestSession> {
+  await pause();
   const misspelt: string[] = [];
   vi.stubGlobal('document', { baseURI: 'http://data.invalid/' });
   vi.stubGlobal('fetch', async (url: string) => {
-    const file = `public${decodeURIComponent(new URL(url).pathname)}`;
-    if (!existsSync(file)) return new Response(null, { status: 404 });
+    const path = decodeURIComponent(new URL(url).pathname), file = `public${path}`, bundle = path.startsWith('/data/') ? dataBundle() : null;
+    const bundled = bundle?.read(path.slice(6));                // (found by its exact name)
+    if (bundled) return new Response(bundled);
+    if (bundle?.isAbsent(path.slice(6)) || !existsSync(file)) return new Response(null, { status: 404 });
     if (!spelledRight(file)) misspelt.push(file);
     return new Response(readFileSync(file));
   });
@@ -52,9 +61,11 @@ export async function startSession(more: Partial<SessionOptions> = {}): Promise<
     sounds: () => ({ handle: (_run, events) => { sounds.push(...events as TestSession['sounds']); } }),
     painter: () => {}, seed: 1, onError: (e) => { throw e; }, ...more,
   }, () => {});
+  const { ob } = s as unknown as { ob: any };
+  if (!isDrawn) (await import('@play/without-pixels')).withoutPixels(ob.xstage);
   const frames = (n: number): void => { for (let i = 0; i < n; i++) s.frame(); };
   const until = (holds: () => boolean, within = 3000): void => {
     for (let i = 0; !holds(); i++) { if (i === within) throw new Error(`not in ${within} frames: ${holds}`); s.frame(); }
   };
-  return { s, files, ob: (s as unknown as { ob: any }).ob, sounds, misspelt, frames, until };
+  return { s, files, ob, sounds, misspelt, frames, until };
 }

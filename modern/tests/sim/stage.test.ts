@@ -11,7 +11,7 @@ import { loadThings, defaultState } from '@/sim/stage/scene-file';
 import { nodeData } from '@play/node-data';
 import { namePortClasses } from '@play/port-names';
 import { dataFiles } from '../helpers/files';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 const W = 1024, H = 768;
 
@@ -97,7 +97,7 @@ describe.skipIf(!haveData)('as the faithful version has it', () => {
     }
   });
 
-  test('what stands in each scene', async () => {
+  test.skipIf(!FOR_RELEASE)('what stands in each scene', async () => {
     const d = nodeData(), io = { ...d, manifest: await d.fetchJson('manifest.json') }, told = (things: any[]) => things.map((t) => ({ ...t, strip: t.strip?.name ?? null, shelf: t.shelf && { ...t.shelf, toys: [...t.shelf.toys].map(([k, s]: any) => [k, s.name]) } }));
     let things = 0;
     for (const file of dataFiles(/^scenes\/[^/]+\.json$/)) {
@@ -113,7 +113,7 @@ describe.skipIf(!haveData)('as the faithful version has it', () => {
     expect(things).toBeGreaterThan(100);
   }, 120_000);
 
-  test('what is drawn again, whatever moves, comes, goes and changes', () => {
+  test.skipIf(!FOR_RELEASE)('what is drawn again, whatever moves, comes, goes and changes', () => {
     const r = new Rng(6), background = Uint8Array.from({ length: W * H }, () => r.int(250));
     const strip = (n: number, w: number, h: number) => {
       const px = Uint8Array.from({ length: w * h }, (_, i) => ((i * 7) % 5 ? 20 + n : 0xfd));

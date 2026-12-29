@@ -36,7 +36,7 @@ npm run typecheck:tests
 npm test
 ```
 
-The modern tests take a quarter of an hour or more with the game data. `npx vitest run tests/sim/clothes.test.ts` runs one
+The modern tests take a few minutes with the game data. `npx vitest run tests/sim/clothes.test.ts` runs one
 file, and `--maxWorkers=2` keeps the computer usable meanwhile.
 
 `npm run play -- run --pets Calico --frames 2000 --seeds 1-4` lets pets live in the game without a screen and reports what
@@ -44,7 +44,9 @@ they do; `scripts/play.mjs` says how to compare two versions that way.
 
 `node scripts/long-play.mjs --seeds 1-4 --minutes 60` plays whole sessions at random and says what broke.
 
-`modern/tests/parity/` runs both versions on the same inputs and compares every result. If one fails after you changed the
+`npm run test:release` also runs the long comparisons, which play both versions on the same inputs and compare every result;
+`npm test` shows them as skipped. Run it before a release, and when you changed how pets, toys or places behave in either
+version. GitHub runs it, without the game data, for every version tag. If a comparison fails after you changed the
 faithful version, carry the change over to the modern one; do not adjust the test.
 
 Tests are skipped when what they need is missing:

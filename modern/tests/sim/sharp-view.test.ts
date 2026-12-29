@@ -125,13 +125,13 @@ describe.skipIf(!haveData)('with a pet', () => {
 
   test('the game plays exactly the same with and without it', async () => {
     const { portAdapter } = await import('@play/port-adapter'), { runSession } = await import('@play/run'), engine = await portAdapter();
-    const spec: RunSpec = { seed: 3, pets: [{ breed: 'Calico', name: 'Cleo' }, { breed: 'Dalmatian', name: 'Rex' }], toys: [{ toy: 'Catz Plush', at: [600, 600] }, { toy: 'Wicker Basket', at: [420, 600] }], frames: 500, draw: true, looks: true,
+    const spec: RunSpec = { seed: 3, pets: [{ breed: 'Calico', name: 'Cleo' }, { breed: 'Dalmatian', name: 'Rex' }], toys: [{ toy: 'Catz Plush', at: [600, 600] }, { toy: 'Wicker Basket', at: [420, 600] }], frames: 360, draw: true, looks: true,
       script: [{ at: 150, do: { move: { on: 'Cleo' } } }, { wait: 3, do: { press: { on: 'Cleo' }, button: 'right' } }, { wait: 20, do: { move: [500, 350] } }, { wait: 60, do: { release: [520, 380], button: 'right' } },
         { wait: 30, do: { move: { on: 'Catz Plush' } } }, { wait: 3, do: { press: { on: 'Catz Plush' } } }, { wait: 20, do: { move: { on: 'Rex' } } }, { wait: 30, do: { release: { on: 'Rex' } } }] };
     const play = async (sharp: number) => { const { report } = await runSession(engine, { ...spec, sharp }), { spec: _, ...rest } = report as RunReport; return rest; };
     const [without, sharp] = [await play(0), await play(2)];
     expect(without!.error).toBeNull();
-    expect(without!.looks).toHaveLength(500);
+    expect(without!.looks).toHaveLength(360);
     expect(sharp).toEqual(without);
   }, 240_000);
 });

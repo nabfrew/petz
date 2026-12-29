@@ -5,7 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import { APP_FIXES, PORT_RULES, type Fixes } from '@/core/fixes';
 import { ATTIC, wav, writeScene } from '@play/made-up-scenes';
 import { readScene } from '@/sim/files/scene-file';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 afterEach(() => { vi.unstubAllGlobals(); });
 
@@ -167,7 +167,7 @@ describe.skipIf(!haveData)('the sound player', () => {
     expect(started.map((s) => s.stopped)).toEqual([false]);
   });
 
-  test('reads, finds and unpacks sounds like the faithful version', async () => {
+  test.skipIf(!FOR_RELEASE)('reads, finds and unpacks sounds like the faithful version', async () => {
     const X: any = await import('@port/xsound.js'), W: any = await import('@port/wav.js'), S = await import('@/platform/sound-files'), A = await import('@/platform/adpcm');
     const manifest = JSON.parse(readFileSync('public/data/manifest.json', 'utf8')), files = new S.SoundFiles(manifest), names = X.wavIndex(manifest);
     let lists = 0, sounds = 0;

@@ -7,7 +7,7 @@ import { TipsBar } from '@/sim/session/tips-bar';
 import type { Game } from '@/sim/session/game';
 import { dataFile, dataFiles } from '../helpers/files';
 import { Dice, oneStream } from '../helpers/mind';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 import { startSession } from '../helpers/session';
 
 const textOf = (path: string): string => new TextDecoder('latin1').decode(dataFile(path));
@@ -34,7 +34,7 @@ describe.skipIf(!haveData)('fixes', () => {
 describe.skipIf(!haveData)('as the faithful version does it', () => {
   const NAMES = { kind: 0, edition: 1, species: 2, place: 3, oneIn: 11, frames: 12 } as const;
   const asOurs = (b: any): unknown => ({ text: b.text, ...Object.fromEntries(Object.entries(NAMES).map(([name, i]) => [name, b.n[i]])) });
-  test('all files', async () => {
+  test.skipIf(!FOR_RELEASE)('all files', async () => {
     const { parseEvents } = await import('@port/banner.js' as string), files = dataFiles(/\/TXT\/(BEVENT|BCYCLE)_.*\.txt$/);
     expect(files.length).toBeGreaterThan(100);
     for (const f of files) expect(readTips(textOf(f), PORT_RULES), f).toEqual(parseEvents(textOf(f)).map(asOurs));

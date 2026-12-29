@@ -6,6 +6,7 @@ import { SurfaceMap } from '@/sim/toys/ground';
 import { Motion, readyToMove, stateOf } from '@/sim/toys/state';
 import type { Rect, Sprite } from '@/sim/mind/sprites';
 import { Dice } from '../helpers/mind';
+import { FOR_RELEASE } from '../helpers/port';
 
 // With the faithful version's exact sines: a last bit decides now and then whether 1.9999 or 2 pixels are gone.
 vi.mock('@engine/x87.js', () => import('@port/x87.js').catch(() => import('@/sim/math/x87')));
@@ -64,7 +65,7 @@ describe('flight, as in the faithful version', () => {
     return copy;
   }
 
-  test.each([[false, 4000], [true, 1000]])('a few frames of any thing at all (flat scene: %s)', (flat, count) => {
+  test.skipIf(!FOR_RELEASE).each([[false, 4000], [true, 1000]])('a few frames of any thing at all (flat scene: %s)', (flat, count) => {
     const dice = new Dice(7), kinds = new Set<string>();
     for (let k = 0; k < count; k++) {
       const c = randomCase(dice), copy = forPort(c), ourDice = new Dice(c.seed), theirDice = new Dice(c.seed), log: unknown[] = [], theirLog: unknown[] = [];

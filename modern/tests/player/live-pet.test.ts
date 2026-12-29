@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { GAME_PACE } from '@/core/pace';
 import { readPly, writePly } from '@/core/publisher/ply';
 import { nodeData } from '@play/node-data';
+import { withoutPixels } from '@play/without-pixels';
 import { PET, WALLPAPER, filesOf, joined, parted, readArchive, writeArchive } from '@/player/archive';
 import { LivePet, handFor, placeFor } from '@/player/live-pet';
 import { Rng } from '@/core/random';
@@ -92,6 +93,7 @@ describe.skipIf(!haveData)('a live pet', () => {
   it('CH-26: is in the window for nearly all the time while nobody touches it', async () => {
     const { name, pet, wallpaper } = read('Templates/Golden_Live/_preview_/Scrappy.ply'), [w, h] = [400, 400], manifest = await data.fetchJson('manifest.json');
     const live = await LivePet.start({ manifest, fetchBuf: data.fetchBuf }, { size: [w, h], pet: petForPage(pet, library, pal), wallpaper, seed: 1, pace: GAME_PACE, onError: (e) => { throw e; } });
+    withoutPixels((live as any).game.xstage);
     let seen = 0;
     const FRAMES = 3000;
     for (let i = 0; i < FRAMES; i++) {

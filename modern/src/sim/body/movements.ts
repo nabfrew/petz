@@ -29,7 +29,7 @@ export class Movements {
   private add(header: ArrayBuffer | null, place: Pick<Library, 'dir' | 'prefix' | 'files'>, name: string | null): Library {
     const { numBallz } = this.libraries[0]!.bhd;
     if (!header) throw new Error(name ?? '');
-    const bhd = new BallzHeader(header, `${name === null ? '?' : fileStem(name)}.bhd`);
+    const bhd = BallzHeader.of(header, `${name === null ? '?' : fileStem(name)}.bhd`);
     if (bhd.numBallz !== numBallz) throw new Error(`numBallz ${bhd.numBallz} != ${numBallz}`);
     const library: Library = { bhd, g0: this.nextGroup, ...place };
     this.nextGroup += bhd.numGroups;

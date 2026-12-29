@@ -8,6 +8,8 @@ export interface RunSpec extends SessionSpec {
   /** How many timer messages to play (2000 a minute, 120000 an hour; at the pace of 4.2 1200 and 72000). */
   readonly frames: number;
   readonly script?: Script;
+  /** Stops as soon as the script is through (or has waited too long), however many frames are left. */
+  readonly endsWithScript?: boolean;
   /** Needs and moods are sampled every so many frames. Default: every 6 s, which is 200 (4.2: 120). */
   readonly sampleEvery?: number;
   /** Also write down, as a number a frame, how all bodies look: where their eyes go, their lids, blends...; with `draw` the whole picture too. */
@@ -143,6 +145,7 @@ export async function runSession(engine: EngineAdapter, spec: RunSpec): Promise<
       const wait = s.prepare();
       if (wait) await wait;
       script.before(f, s);
+      if (spec.endsWithScript && script.result.status !== 'waiting') break;
       seeDialog();
       const { advanced, events } = s.step();
       report.frames = f;

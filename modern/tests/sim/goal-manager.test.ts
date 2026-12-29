@@ -4,6 +4,7 @@ import { Goal, Priority } from '@/sim/mind/words';
 import type { Brain } from '@/sim/mind/brain';
 import { madeFor, namePortClasses } from '@play/port-names';
 import { Dice, pet, scene, toy } from '../helpers/mind';
+import { FOR_RELEASE } from '../helpers/port';
 
 type Module = typeof ours;
 
@@ -89,7 +90,7 @@ describe('the goals of a pet', () => {
   });
 });
 
-test('goals come and go as in the faithful version, whatever happens', async () => {
+test.skipIf(!FOR_RELEASE)('goals come and go as in the faithful version, whatever happens', async () => {
   const port = await import('@port/goalmanager.js') as unknown as Module;
   namePortClasses(port);
   expect(ours.GOAL_BYTES).toEqual(port.GOAL_BYTES);

@@ -35,6 +35,17 @@ export class Texture {
   readonly tileH: number;
   private readonly known = new Map<number, Uint8Array>();
 
+  private static readonly made = new WeakMap<TextureFile, Texture[]>();
+  /** The one there is already, or a new one: bodies with the same pattern share it. */
+  static of(file: TextureFile, kind: number, w: number, h: number, tables: ShadeTables): Texture {
+    let all = Texture.made.get(file);
+    if (!all) Texture.made.set(file, all = []);
+    let one = all.find((t) => t.kind === kind && t.w === w && t.h === h);
+    if (one && (one.tables[0] !== tables[0] || one.tables[1] !== tables[1])) { all.length = 0; one = undefined; }      // (of another session)
+    if (!one) all.push(one = new Texture(file, kind, w, h, tables));
+    return one;
+  }
+
   /**
    * `kind`: 0: it keeps its own colours and is only shaded; 1: it is a pattern of shades, in the colour of
    * what it is on; a colour number: only its colours of that family are replaced.

@@ -2,7 +2,7 @@
 // `create` loads all that a pet needs, for any number its variants are chosen by; `withSeed` then makes the pet itself.
 //
 // The fields keep the faithful version's names: its mice fill them in.
-import { Rng } from '@/core/random';
+import { Rng, type RngState } from '@/core/random';
 import type { BallzBody } from '../body/ballz-body';
 import { BallzHeader } from '../body/ballz-files';
 import { copyBodyState, freshBodyState, type BodyState } from '../body/body-state';
@@ -23,7 +23,7 @@ import type { PortRng } from './rough';
 import { DrawingMemory, readyScene, type BodyScene, type Eyes, type RawScene, type Recorded, type Stacked } from './scene';
 import { newSpotMemory, type SpotMemory } from './spots';
 import type { Scroll } from './discs';
-import { Texture, readTexture, type ShadeTables } from './textures';
+import { Texture, readTexture, type ShadeTables, type TextureFile } from './textures';
 
 export interface ArtIo {
   fetchBuf(path: string): Promise<ArrayBuffer>;
@@ -47,9 +47,14 @@ export function artOf(io: LooseIo): Promise<ArtIo> {
 
 /** The palette, and what is worked out from it. */
 export interface ColourTables { pal: Rgb[]; itable: Uint8Array; translate: number[] }
+let lastTables: { of: string; tables: ColourTables } | null = null;
 export function colourTables(palette: ArtIo['palette']): ColourTables {
-  const pal = gamePalette(palette), itable = nearestColours(pal);
-  return { pal, itable, translate: pictureColours(pal, itable) };
+  const of = palette.join();
+  if (lastTables?.of !== of) {
+    const pal = gamePalette(palette), itable = nearestColours(pal);
+    lastTables = { of, tables: { pal, itable, translate: pictureColours(pal, itable) } };
+  }
+  return lastTables.tables;
 }
 
 /** Where the movements of a kind of animal are: the module, and what its files' names begin with. */
@@ -189,15 +194,14 @@ export abstract class BodyDrawer {
     this.lnzPath = lnzPath;
     this.breed = from.breed;
     this.library = [dir, prefix];
-    const description = from.descriptionOf(lnzPath, variants), balls = new BallzHeader(movements).numBallz;
+    const description = from.descriptionOf(lnzPath, variants), balls = BallzHeader.of(movements).numBallz;
     description.clothesNamed = from.clothes;
     this.L = finished(new Looks(description, balls).load());
     this.xb = this.bodyOf(movements, this.L);
     Object.assign(this.xb.libs[0]!, { dir, prefix });
     if (breedMovements) this.xb.loadBreedFrames(breedMovements.header, null, breedMovements);
     Object.assign(this, colours);
-    this.rng = nobodys(from.randSeed);
-    this.tables = new Outlines(this.rng);
+    ({ rng: this.rng, tables: this.tables } = edgesFor(from.randSeed));
     this.dstate = new DrawingMemory();
     const tables: ShadeTables = [io.exeTables.remapA, io.exeTables.remapB];
     this.textures = this.L.textureList.map((t) => {
@@ -205,7 +209,7 @@ export abstract class BodyDrawer {
       if (!file) return null;
       const bytes = from.textures.get(file);
       if (!bytes) throw new Error(`${file}: not loaded`);
-      return new Texture(readTexture(bytes, this.pal, this.itable), t.flag, t.p1, t.p2, tables);
+      return Texture.of(textureOf(bytes, colours), t.flag, t.p1, t.p2, tables);
     });
     this.ownTextures = [...this.textures];
     this.adult = new Looks(description, balls).copy(this.L);
@@ -295,9 +299,26 @@ export abstract class BodyDrawer {
 }
 
 /** Random numbers for a body that is drawn outside of any session. */
-export function nobodys(seed: number): PortRng {
-  const rng = new Rng(seed);
+export function nobodys(seed: number, rng = new Rng(seed)): PortRng {
   return { rng, rand: () => rng.int(0x8000) } as PortRng;
+}
+
+const edges = new Map<number, { tables: Outlines; after: RngState }>();
+/** The outlines that these random numbers make, the same for each body; and the numbers that come after them. */
+function edgesFor(seed: number): { tables: Outlines; rng: PortRng } {
+  let made = edges.get(seed);
+  if (!made) {
+    const rng = new Rng(seed);
+    edges.set(seed, made = { tables: new Outlines(nobodys(seed, rng)), after: rng.state() });
+  }
+  return { tables: made.tables, rng: nobodys(seed, Rng.restore(seed, made.after)) };
+}
+
+const pictures = new WeakMap<ArrayBuffer, { colours: ColourTables; file: TextureFile }>();
+function textureOf(bytes: ArrayBuffer, colours: ColourTables): TextureFile {
+  let made = pictures.get(bytes);
+  if (made?.colours !== colours) pictures.set(bytes, made = { colours, file: readTexture(bytes, colours.pal, colours.itable) });
+  return made!.file;
 }
 
 /** Null: there is none of that name. The game goes on without it. */

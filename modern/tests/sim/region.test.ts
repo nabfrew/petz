@@ -2,7 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { Rng } from '@/core/random';
 import { Region, partOf, partsOf } from '@/sim/draw/region';
 import { dataFile, dataFiles } from '../helpers/files';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 describe('a region', () => {
   test('joins what lies close together, not what is far apart', () => {
@@ -40,7 +40,7 @@ describe('a region', () => {
     }
   });
 
-  test.skipIf(!haveData)('every area of the game has the faithful version\'s parts', async () => {
+  test.skipIf(!FOR_RELEASE || !haveData)('every area of the game has the faithful version\'s parts', async () => {
     const port = await import('@port/xregion.js') as any;
     let parts = 0;
     for (const f of dataFiles(/^scenes\/.*\.json$/)) {

@@ -4,7 +4,7 @@ import { Transitions, breedScpPath, mergeScp, parseScp, type ScriptAction, type 
 import { Stack } from '@/sim/body/script-stack';
 import { WORD, Word, argumentsOf } from '@/sim/body/script-words';
 import { dataFile, dataFiles } from '../helpers/files';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 /** Random numbers that are always the largest. */
 const largest = { int: (n: number) => n - 1, range: (_: number, hi: number) => hi, percent: () => false };
@@ -80,7 +80,7 @@ describe.skipIf(!haveData)('all the game\'s scripts', () => {
     }
   });
 
-  test('are read as the faithful version reads them, with the same ways between poses', async () => {
+  test.skipIf(!FOR_RELEASE)('are read as the faithful version reads them, with the same ways between poses', async () => {
     const port = await import('@port/scriptvm.js');
     let ways = 0;
     const same = (is: ScriptFile, was: any): void => {

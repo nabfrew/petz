@@ -9,6 +9,7 @@ import { Attr, Event, Goal, Kind, Plan, Trait } from '@/sim/mind/words';
 import { lettersApart, plain, understand } from '@/sim/hearing/sentence';
 import { NAMES, NO_WORD, TO_FETCH, Vocabulary, readWords } from '@/sim/hearing/vocabulary';
 import { adoptTwo } from '../helpers/adopting';
+import { pause } from '../helpers/pause';
 import { startSession, type TestSession } from '../helpers/session';
 import { haveData } from '../helpers/port';
 
@@ -176,6 +177,7 @@ describe.skipIf(!haveData)('what the pets hear', () => {
     mimi.mapTraitToRange = (trait: number, from: number, to: number) => (trait === Trait.intelligence ? 100 : range(trait, from, to));
     for (const say of ['Mimi, bring me the ball!', 'fetch the brush']) {
       for (let k = 0; k < 6 && !brought.includes(say); k++) {
+        await pause();
         t.free();
         voice.heard(say);
         for (let i = 0, on = false; i < 1500; i++) {

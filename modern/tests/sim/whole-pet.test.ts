@@ -8,7 +8,7 @@ import { haveData } from '../helpers/port';
 describe.skipIf(!haveData)('the whole pet', () => {
   afterEach(() => { vi.unstubAllGlobals(); });
   it('takes whatever can happen to it', async () => {
-    const t = await startSession();
+    const t = await startSession({ isDrawn: true });
     t.ob.goToAreaByName('Adoption Center');
     t.until(() => t.s.area === 'Adoption Center' && !!t.ob.run.adpt);
     const b = t.ob.run.adpt.loadPetz(3000, true, true) as Brain;

@@ -9,10 +9,11 @@ import { GoalToken, NULL } from '@/sim/mind/goal-tokens';
 import type { Brain } from '@/sim/mind/brain';
 import { Attr, Goal, Stuff, Trait } from '@/sim/mind/words';
 import { Dice, oneStream, pet, scene, toy } from '../helpers/mind';
+import { FOR_RELEASE } from '../helpers/port';
 
 const values = (genes: Genes | { a: Allele[][]; b: Allele[][] }): unknown => [genes.a, genes.b].map((set) => set.map((part) => part.map(({ value, spread, weight, b10, b11, kind }) => [value, spread, weight, b10, b11, kind])));
 
-describe('against the faithful version', () => {
+describe.skipIf(!FOR_RELEASE)('against the faithful version', () => {
   const breeds = [...Object.keys(BREED_GENOME), 'Dogz/Unheard_of'];
   it.each(breeds)('a %s has the same genes and the same character from the same dice', (breed) => {
     for (let seed = 0; seed < 60; seed++) {

@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, test } from 'vitest';
 import { BallzHeader, checkBdt, readRawFrame } from '@/sim/body/ballz-files';
 import { Filmstrip } from '@/sim/body/filmstrip';
 import { dataFile, dataFiles } from '../helpers/files';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 /** A strip of three frames 5 wide and 2 high; the first two are the group 'DoorA'. */
 function strip(): Filmstrip {
@@ -37,7 +37,7 @@ describe('film strips', () => {
     expect([...to.img.slice(0, 4)]).toEqual([5, 4, 3, 2]);
   });
 
-  test.skipIf(!haveData)('are the faithful version\'s, for every strip of the game', async () => {
+  test.skipIf(!FOR_RELEASE || !haveData)('are the faithful version\'s, for every strip of the game', async () => {
     const port = await import('@port/filmstrip.js');
     const files = dataFiles(/\/FLH\/.*\.flh$/i);
     expect(files.length).toBeGreaterThan(500);

@@ -8,6 +8,8 @@ import { vi } from 'vitest';
 
 /** False without the game data in public/data (npm run data): the tests that need it skip. */
 export const haveData = process.env.PETZ_DATA_PRESENT === '1';
+/** In `npm run test:release` only: what takes long and says no more than that the faithful version does the same. Quick ones run always. */
+export const FOR_RELEASE = import.meta.env.MODE === 'release';
 
 /**
  * A fresh copy of the faithful version's modules (no state shared with an earlier import). Pass a static

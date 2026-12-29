@@ -7,6 +7,7 @@ import type { StackMode } from '@/sim/draw/scene';
 import { drawBeside, giveTo, hostSpriteOf, mouthOf, putInScene, takeAway } from '@/sim/toys/holding';
 import { onBodyOf } from '@/sim/stage/on-body';
 import { setStageSize } from '@/sim/stage/size';
+import { FOR_RELEASE } from '../helpers/port';
 
 const W = 90, H = 70;
 
@@ -18,7 +19,7 @@ const strip = (r: Rng, w: number, h: number) => {
   } };
 };
 
-test('draws what the faithful version draws, straight into the picture', async () => {
+test.skipIf(!FOR_RELEASE)('draws what the faithful version draws, straight into the picture', async () => {
   await import('@port/petbrain.js');
   const port = await import('@port/hold.js') as any, scene = await import('@port/scene.js') as any, r = new Rng(4);
   const { StagePort } = await import('@port/render.js') as any;

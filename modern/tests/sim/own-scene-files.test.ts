@@ -12,7 +12,7 @@ import { PasserPreview } from '@/sim/rooms/passer-preview';
 import { loadOurPicture } from '@/sim/toys/pictures';
 import { Rng } from '@/core/random';
 import { lengthOfWav, wavOf } from '@/platform/scene-media';
-import { fresh, haveData } from '../helpers/port';
+import { FOR_RELEASE, fresh, haveData } from '../helpers/port';
 
 /** One has something in every field that only the Editor asks for; the last is as those of players are. */
 const FILES = [...madeUpScenes().values(), writeScene({ ...MEADOW, full: true }), writeScene({ ...ATTIC, size: 0 })];
@@ -42,7 +42,7 @@ describe.skipIf(!haveData)('scenes that players made, against the faithful versi
     };
   };
 
-  it('reads the same in a file, also in one that we have written', () => {
+  it.skipIf(!FOR_RELEASE)('reads the same in a file, also in one that we have written', () => {
     for (const file of FILES) for (const f of [file, writePlan(readScene(file))]) expect(readScene(f)).toEqual(inOurWords(port.readScene(f)));
   });
 
@@ -59,7 +59,7 @@ describe.skipIf(!haveData)('scenes that players made, against the faithful versi
     expect(lengthOf([0, 0], [3, 4])).toBe(5);
   });
 
-  it('draws the same pictures', () => {
+  it.skipIf(!FOR_RELEASE)('draws the same pictures', () => {
     for (const clear of [-2, -1, 0, 4, 8, 9, 150, 255, 0xffff00ff | 0, -123456]) {
       const frames = [disc(40, 40, 3), disc(61, 50, 4)], ours = new PictureStrip(frames, clear), theirs = new port.MemStrip(frames, clear);
       for (const cutTo of [null, [30, 20] as Point]) for (const i of [0, 1]) for (const [x, y] of [[10, 10], [-15, -12], [80, 70]] as const) {

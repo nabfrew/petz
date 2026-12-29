@@ -14,7 +14,7 @@ import { newSpotMemory } from '@/sim/draw/spots';
 import { ball, colours, limb, nobody, outlines, scene } from '../helpers/bodies';
 import { readyFor } from '../helpers/every-body';
 import { dataFiles } from '../helpers/files';
-import { haveData } from '../helpers/port';
+import { FOR_RELEASE, haveData } from '../helpers/port';
 
 const picture = (w = 100, h = 80): Picture => { const p = new Picture(w, h); p.initCircleLookup(outlines); p.translate = colours; return p; };
 const disc = (more: Partial<Disc> = {}): Disc => ({ x: 20, y: 20, size: 21, edge: -1, colour: 50, outline: 60, rough: 0, texture: null, scroll: null, ...more });
@@ -123,7 +123,7 @@ const graphs = async () => {
   ] as any[];
 };
 
-describe.skipIf(!haveData)('the faithful version\'s pixels', () => {
+describe.skipIf(!FOR_RELEASE || !haveData)('the faithful version\'s pixels', () => {
   test('in the faithful version\'s colours', async () => {
     const [port] = await graphs(), data = await nodeData().fetchJson('palette.json');
     const pal = gamePalette(data), nearest = nearestColours(pal), wanted = port.draw.loadGamePalette(data);

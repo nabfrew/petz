@@ -1,3 +1,4 @@
+import { pause } from './pause';
 import type { TestSession } from './session';
 
 /** Two pets from the Adoption Center, named through the game's own dialogs -> their minds; they are out, in the place where one gets to from there. */
@@ -8,6 +9,7 @@ export async function adoptTwo({ s, ob, until, frames }: TestSession, breeds: [s
     ob.run.adpt.pick = i;
     ob.run.adpt.loadPetz(3000 + ob.downloads.petz.findIndex((d: any) => d.display === breed), true, true);
     frames(150);                                            // (until it has come)
+    await pause();
   }
   ob.pushRequest(4);
   s.frame();

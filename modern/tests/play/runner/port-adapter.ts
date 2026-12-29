@@ -33,7 +33,8 @@ import { GOAL_MATE } from '@engine/goallove.js';
 import { kitLnz } from '@engine/genetics.js';
 import { preloadLnzKits } from '@engine/clothes.js';
 import { CLASS_SOUNDS, bankFor, parseSoundList } from '@/platform/sound-files';
-import { spriteItems, toyBase } from '@engine/scene.js';
+import { toyBase } from '@engine/scene.js';
+import { withoutPixels } from './without-pixels';
 import { applyInput, startSessionVoice } from '@engine/voice.js';
 import { frameMs } from '@/core/pace';
 import { APP_FIXES, PORT_RULES } from '@/core/fixes';
@@ -182,20 +183,6 @@ function moduleOf(downloads: any[], breed: string): any {
 const NOT_KEPT = /^Host (Toy Closet \d+|Clothes Closet \d+)'s OnceOnly$|^\w+ (Cat|Dog)HostInfo Key$|^Playscene Editor Advanced$/;
 
 const uptime = (seed: number, label: string): number => 17 * (1 + new Rng(seed).fork(`headless/${label}`).int(60_000_000));
-
-/** Leaves out the stage's pixels, and nothing else that drawing does. */
-function withoutPixels(stage: any): void {
-  stage.fillSavePort = stage.copySavePort = (): void => {};
-  stage.drawClipped = (_port: unknown, p: any, _clip: unknown, st: unknown): void => {
-    const body = p.pet ?? p.ballz ?? p.mouseObj;
-    if (body) {
-      // a pet on its way through the door is not drawn (PetSprite.draw)
-      const b = p.pet?.brain;
-      if (b && !(b.isShown ?? 1) && (b.sm.cur === 0x0e || b.sm.cur === 0x48)) return;
-      body.xb.display(body.vm.nbs, [p.rect[0], p.rect[1]]);
-    } else if (!p.petDraw && !p.shelf && !p.caseDraw) spriteItems(p, st);     // some toys work out their parts here
-  };
-}
 
 /**
  * The session's pets, adopted in the Adoption Center the way a player does it: brought out by the

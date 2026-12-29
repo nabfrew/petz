@@ -8,7 +8,7 @@ afterEach(() => { vi.unstubAllGlobals(); });
 
 describe.skipIf(!haveData)('a photo', () => {
   test.each([[false], [true]])('CH-07 (%s): of a pet below the window is none, unless another can be seen', async (changed) => {
-    const t = await startSession({ fixes: { ...APP_FIXES, 'CH-07': changed } }), { s, ob } = t;
+    const t = await startSession({ isDrawn: true, fixes: { ...APP_FIXES, 'CH-07': changed } }), { s, ob } = t;
     ob.goToAreaByName('Adoption Center');
     t.until(() => s.area === 'Adoption Center' && !!ob.run.adpt);
     for (const i of [0, 1]) {

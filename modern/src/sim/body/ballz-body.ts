@@ -99,7 +99,7 @@ export class BallzBody {
   private readonly ownSizes = new Int16Array(MOST_BALLS);
 
   constructor(header: ArrayBuffer, readonly L: Looks) {
-    const bhd = new BallzHeader(header);
+    const bhd = BallzHeader.of(header);
     this.nb = bhd.numBallz;
     this.skeletonSizes = ballSizes(header, this.nb);
     this.species = L.species;

@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:tests": "tsc --noEmit -p tsconfig.tests.json",
     "test": "vitest run",
+    "test:release": "vitest run --mode release",
     "test:watch": "vitest",
     "play": "node scripts/play.mjs"
   },

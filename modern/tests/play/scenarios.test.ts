@@ -28,10 +28,10 @@ describe.skipIf(!haveData)('headless sessions', () => {
   });
 
   test('a hungry pet eats from a bowl of food; a full one does not', async () => {
-    const at = (fullness: number, more: Pick<RunSpec, 'frames' | 'script'>): Promise<RunReport> => play({ seed: 2, pets: [{ breed: 'Calico', needs: { fullness } }],
+    const at = (fullness: number, more: Pick<RunSpec, 'frames' | 'script' | 'endsWithScript'>): Promise<RunReport> => play({ seed: 2, pets: [{ breed: 'Calico', needs: { fullness } }],
       toys: [{ toy: 'Green Cat Food Bowl', at: [400, 650] }], ...more });
     // (some come to it at once, some only when they have done other things)
-    const hungry = (await at(5, { frames: 6000, script: [{ until: { need: 'fullness', above: 50 }, within: 6000 }] })).pets[0]!;
+    const hungry = (await at(5, { frames: 6000, endsWithScript: true, script: [{ until: { need: 'fullness', above: 50 }, within: 6000 }] })).pets[0]!;
     const full = (await at(100, { frames: 1500 })).pets[0]!;
     expect(hungry.goals.Eat!.chosen).toBeGreaterThan(0);
     expect(hungry.states.eatDrinkFromBowl!.frames).toBeGreaterThan(100);
