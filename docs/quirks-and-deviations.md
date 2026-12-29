@@ -110,6 +110,9 @@ number too, `CH-…`, in the same [list](../modern/src/core/fixes.ts).
 
 - A Playscene Editor inside the game, the Travel Diary and the Petz Publisher, all with new windows.
 - Your own tunes in the Music Box.
+- Petz that ran away or were given back are kept, and "Bring Back Petz..." in the Petz menu brings them back. One that
+  ran away still feels neglected, and leaves again if nobody looks after it.
+- The game says so when it makes a picture fit its frame. The original has the text for it, but never shows it.
 - The whole game can be saved to a file and loaded on another computer.
 - Links to www.petz.com and the like lead to the Internet Archive, after a question.
 
@@ -122,15 +125,9 @@ number too, `CH-…`, in the same [list](../modern/src/core/fixes.ts).
 - speech recognition on phones
 - registration, sending pages to a web space, and opening pages begun in the original Publisher (`.wiz`)
 - the Playscene Editor's own room; the editor is a page over the game
-
-**Not there yet, or still to be decided**
-
-- getting back a pet that ran away or was given back: its file is only kept until the page is closed
 - a Playpen larger than 1024 x 768
 - the page to practise voice commands; "What You Can Say" has the words
 - searching the whole disk for pets of older games, which a web page can't do; you choose the files yourself
-- the little pictures beside the places in the Go To menu, and "About the Petz Publisher"
 - setting all options back by holding Ctrl and Shift at the start
-- two warnings: that two mothers with babies may be slow, and that a picture of another size will be made to fit
 
 Playscenes made here are laid out as the original's editor does it, but have not been tried in the original game.

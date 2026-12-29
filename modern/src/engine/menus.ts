@@ -15,6 +15,8 @@ export interface MenuItem {
   /** A pet or a breed: its picture (made by the game, or a file of the game's data). */
   portrait?: Picture | null;
   image?: string;
+  /** Beside the words: a place's little picture (place-pictures.ts). */
+  icon?: Picture;
   sex?: 'female' | 'male';
   runaway?: boolean;
 }

@@ -20,6 +20,7 @@ const WORDS: Record<StoreName, (files: Files) => string> = {
   diary: (files) => { const pages = files.get('pages'), n = pages ? readPages(pages)?.length : 0; return n === 0 ? '' : 'your Travel Diary'; },
   publisher: (files) => count([...files.keys()].filter((n) => n.startsWith('page ')).length, 'page of the Petz Publisher', 'pages of the Petz Publisher'),
   unreadable: (files) => [files.has(DraftEntry.NAME) ? 'the playscene that you are making' : '', count(files.size - Number(files.has(DraftEntry.NAME)), 'file that could not be read', 'files that could not be read')].filter(Boolean).join(', '),
+  left: ({ size }) => count(size, 'pet that ran away or was given back', 'Petz that ran away or were given back'),
   older: ({ size }) => count(size, 'older copy of a pet', 'older copies of Petz'),
 };
 const petsIn = ({ folders }: SavedGame): string[] => [...folders.get('pets')?.keys() ?? []].map((file) => file.replace(/\.pet$/i, '')).sort((a, b) => a.localeCompare(b));

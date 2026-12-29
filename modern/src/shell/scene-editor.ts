@@ -654,7 +654,7 @@ class SceneEditor {
       shown.getContext('2d')!.putImageData(to, 0, 0);
     }
     return [
-      this.text('Choose an Icon for your playscene. It is for the original Petz 4, which shows it with the playscene: the Go To menu here has no icons.'),
+      this.text('Choose an Icon for your playscene. It is shown beside its name in the Go To menu, under Custom Scenes.'),
       this.file('Browse...', 'image/*,.bmp,.jpg,.jpeg', async ([f]) => put(await f!.read(LARGEST_PICTURE).then(sceneIcon), f!.name, `"${f!.name}" is not a picture that can be used.`), { cd: ['Icons', 'Clouds'] }),
       picture ? shown : this.text('No Icon Selected'), ...(icon && iconFile ? [this.text(iconFile)] : []),
       h('div.pz-scene-buttons', {}, this.button('Copy From Background', () => put(iconOfCanvas(this.canvas), this.plan.background, 'That did not work.')), icon ? this.button('Remove', () => { this.change({ icon: null, iconFile: '' }); this.refill(); }) : null)];

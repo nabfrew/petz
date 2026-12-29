@@ -4,12 +4,14 @@
 // A picture is a path: "Wallpaper/Stars.BMP" in the game's data, "own:Rex.jpg" for one of the player's.
 import type { Shelf } from '@/core/publisher/page';
 import { fileOf, folderOf, readTemplate, type Template } from '@/core/publisher/template';
+import { parseDialog } from '@/engine/template';
 import { dataUrl, fetchBuf, getManifest } from '@/platform/assets';
 import type { PublisherFolder } from '@/platform/storage';
 
 const OWN = 'own:';
 export const ownPath = (name: string): string => OWN + name;
 const TEMPLATES = 'Templates', WALLPAPERS = 'Wallpaper', FUN_PACK = 'Web Fun Pack';
+const ABOUT = { folder: 'Publisher/DIALOG', file: '100.bin' } as const;
 const PICTURE = /\.(bmp|jpe?g|gif)$/i;
 const inAddress = (path: string): string => path.split('/').map(encodeURIComponent).join('/');
 const byName = (a: string, b: string): number => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
@@ -40,6 +42,13 @@ export class PublisherShelf implements Shelf {
     let template = this.read.get(path);
     if (!template) this.read.set(path, template = this.bytes(path).then((b) => readTemplate(path, new TextDecoder('windows-1252').decode(b))));
     return template;
+  }
+
+  /** What the original's box about itself says: its title, its lines. null: it is not in this copy of the data. */
+  async about(): Promise<{ readonly title: string; readonly lines: readonly string[] } | null> {
+    if (!this.manifest[ABOUT.folder]?.includes(ABOUT.file)) return null;
+    const { title, items } = parseDialog(await fetchBuf(`${ABOUT.folder}/${ABOUT.file}`));
+    return { title, lines: items.filter((i) => i.cls === 'static' && typeof i.text === 'string').map((i) => String(i.text)) };
   }
 
   files(folder: string): readonly string[] { return this.in(`${folder}/`); }

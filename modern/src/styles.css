@@ -172,6 +172,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 .pz-menu-list.pictures { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 4px; width: min(38rem, calc(100vw - 24px)); }
 .pictures .pz-menu-item { flex-direction: column; justify-content: flex-start; gap: 0.3rem; padding: 6px; text-align: center; font-size: 0.9rem; }
 .pz-menu-picture { max-width: 108px; max-height: 90px; border-radius: 4px; }
+/* (no higher than a line of words: the menu is as high with them as without) */
+.pz-menu-icon { flex: none; display: grid; place-items: center; width: 25px; height: 25px; }
+.pz-menu-icon canvas { max-width: 25px; max-height: 25px; }
 .pz-menu-item.female .pz-menu-picture { box-shadow: 0 0 0 3px #f09eb7; }
 .pz-menu-item.male .pz-menu-picture { box-shadow: 0 0 0 3px #82caff; }
 .pz-menu-item.runaway .pz-menu-picture { filter: grayscale(1) contrast(0.6); }
@@ -210,6 +213,13 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--deep);
 .pz-photo-buttons { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
 .pz-photo .pz-dialog-buttons { padding: 0.4rem 0 0.7rem; margin-bottom: -0.7rem; position: sticky; bottom: -0.7rem; background: var(--panel); }
 @media (max-height: 420px) { .pz-photo { top: 6px; max-height: calc(100dvh - 12px); } }
+
+/* ---------------------------------------------------------------- Petz that ran away or were given back */
+.pz-left { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.pz-left li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem; padding: 0.6rem 0; border-top: 1px solid var(--line); }
+.pz-left-words { flex: 1 1 10rem; min-width: 0; display: flex; flex-direction: column; gap: 0.15rem; overflow-wrap: anywhere; line-height: 1.35; }
+.pz-left-words span { color: var(--muted); font-size: 0.9rem; }
+.pz-left-buttons { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-left: auto; }
 
 /* ---------------------------------------------------------------- the player's own tunes */
 .pz-tunes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }

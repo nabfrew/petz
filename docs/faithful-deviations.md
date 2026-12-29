@@ -17,6 +17,8 @@ A difference that is neither on this page nor marked in the code is probably a m
 | Printing photos | the Windows print dialog | nothing |
 | Serial number | asked for at the first start | not asked, and the check was not looked into |
 | Registration, upload, "Let's Go!" | servers of 1999 | nothing. The Petz Publisher's page is a ZIP to download |
+| The Go To menu's little pictures | one beside each place | names only |
+| "About Publisher..." | in the Publisher's Help menu | not there |
 | Starting with Windows | a shortcut in the Startup folder | nothing |
 | Screen saver | Windows starts it when the computer is idle | only the menu starts it |
 | Screen saver's password and small preview | belong to Windows' settings | nothing |
@@ -61,6 +63,7 @@ Pets are run by the original's rules, down to the order of the random numbers. W
 | Playscenes made with release 4.2 | refused | accepted. **This is on purpose the other way round**: the format is the same but for its number |
 | A playscene that can't be read | ends the game | is refused |
 | Several copies of the game's files (both CDs) | whatever was installed | with one CD, a pet of the other game is kept and comes back when both are there |
+| Files of pets that ran away or were given back | moved to the folders "RunAway Petz" and "Returned Petz", from which a player can copy them back | kept only until the page is closed, and out of reach |
 | Adding toys, breeds and clothes made by players | copied into the game's folders | not supported. A pet of such a breed is adopted and has its profile, but can't come out, as in the original when the breed's file is missing |
 
 ## The Petz Publisher and the Web Fun Pack

@@ -145,9 +145,9 @@ function* loadAhead(game: Game, kits: readonly string[], worn: readonly Label[] 
 /** Without what a pet's name cannot have in it (it is a file's name too), and what cannot be seen. Any letters are right; some computers write "š" in a file's name as two. */
 const legal = (name: string): string => [...name.normalize('NFC').replace(/[\\/:*?<>|"&\p{C}]/gu, '')].slice(0, LONGEST_NAME).join('').trim();
 const isTaken = (game: Game, name: string): boolean => Files.nameAmong(game.store, `${name}.pet`) !== null || game.adopted.some((e) => e.name.toLowerCase() === name.toLowerCase());
-function freeName(game: Game, name: string): string {
+function freeName(game: Game, name: string, second: number): string {
   let free = name;
-  for (let n = 1; isTaken(game, free); n++) free = `${name}${n}`;
+  for (let n = second; isTaken(game, free); n++) free = `${name}${n}`;
   return free;
 }
 const withoutEnding = (file: string): string => file.replace(/^.*[\\/]/, '').replace(/\.[^.]*$/, '');
@@ -170,7 +170,7 @@ function* bringLater(game: Game, { name: file, bytes }: Chosen): Task {
     p.ancestry.flags = (p.ancestry.flags & ~FEMALE) | (female ? FEMALE : 0);
   } else if (!(yield* ask(game, Dialog.found, { name, what: kindOf(!!load_type) }))) return;
   makeSound(p, !!load_type, game.timeNow());
-  yield* join(game, pet, name, true);
+  for (const { name: its, petzinfo: { clothes } } of yield* join(game, pet, name, { isTried: true })) if (isOn(fixesOf({ session: game }), 'CH-36')) yield* tellOfUnseen(game, its, clothes);
 }
 
 // ---------------------------------------------------------------- the games before
@@ -184,7 +184,7 @@ function* bringSecond(game: Game, { name: file, bytes }: Chosen): Task {
   const { petzinfo: { pod } } = pet;
   Object.assign(pod, old.numbers, { block_50: withTricks(pod.block_50, old.tricks) });
   makeSound(pet.petzinfo, old.isDog, game.timeNow());
-  yield* join(game, pet, name, false);
+  yield* join(game, pet, name, { isTried: false });
 }
 function withTricks(block: Uint8Array, tricks: Uint8Array): Uint8Array {
   const all = block.slice();
@@ -210,7 +210,7 @@ function* bringFirst(game: Game, old: FirstGamePet): Task {
     if (!name) yield* game.warnErrMessageBox(NO_NAME, NAME_TITLE, SORRY);
   }
   const pet = yield* newPet(game, { module, name, female, coat, needs: null, age: Math.max(AGES.least, Math.min(AGES.most, AGES.of + years)), paint });
-  yield* join(game, pet, name, false);
+  yield* join(game, pet, name, { isTried: false });
   yield* say(game, isDog ? Text.dog : Text.cat, Text.imported, name, name);
 }
 
@@ -262,16 +262,26 @@ function whileAlive<T>(game: Game, make: () => Pet, use: (b: Pet) => T): T {
 // ---------------------------------------------------------------- into the household
 
 const installed = (game: Game, module: string | null) => game.downloads.petz.find((d) => d.module === module) ?? null;
+/** All numbers for pets are taken. */
+export class TooManyPets extends Error {}
 /** The number of a new pet of the player's. */
 function newId(game: Game, from = FIRST_ID): number {
   const id = game.newSessionId(from);
-  if (id > LAST_ID) throw new Error('there are too many pets');
+  if (id > LAST_ID) throw new TooManyPets('there are too many pets');
   return id;
 }
 const isSame = (a: Uint8Array, b: Uint8Array): boolean => a.length === b.length && a.every((v, i) => v === b[i]);
 
-/** `isTried`: nobody has seen it alive yet. */
-function* join(game: Game, pet: PetFile, wanted: string, isTried: boolean): Task {
+interface Joining {
+  /** Nobody has seen it alive yet. */
+  readonly isTried: boolean;
+  /** What is put after a name that is taken: this number, or the next that is free. */
+  readonly second?: number;
+  /** Called at the moment that it is the player's. */
+  joined?(): void;
+}
+/** -> its entry, and that of its baby. Throws, and then nothing has changed. */
+export function* join(game: Game, pet: PetFile, wanted: string, { isTried, second = 1, joined }: Joining): Generator<unknown, Entry[], any> {
   const { geneticsLib: library, pal } = game, file = writeSafely(pet, library, pal), read = (): PetFile => readPetFile(file, library, pal);
   const kits = [...kitsOfPets(new Map([['', file]]), game.manifest, game.downloads.petz, library), ...plainKits(game, pet)], worn = [...pet.petzinfo.clothes, ...pet.petzinfo.dependent_pet?.clothes ?? []];
   const portraits: Uint8Array[] = [];
@@ -282,7 +292,7 @@ function* join(game: Game, pet: PetFile, wanted: string, isTried: boolean): Task
   }
   yield* loadAhead(game, kits, worn);                       // (what was used up)
   // from here on nothing is asked
-  const name = freeName(game, wanted), e = entryFor(game, name, read());
+  const name = freeName(game, wanted, second), e = entryFor(game, name, read());
   e.thumbs = e.thumbs.map((t: Uint8Array, i: number) => (isPortrait(t) ? t : portraits[i])).filter(Boolean);
   if (!e.thumbs.length) e.thumbs = portraits;
   e.thumb = e.thumbs[0] ?? null;
@@ -299,10 +309,11 @@ function* join(game: Game, pet: PetFile, wanted: string, isTried: boolean): Task
     game.store.delete(`${name}.pet`);
     throw error;
   }
+  joined?.();
   Files.setNumAdoptedPetz(game);
   game.event(null, 'SetNumAdoptedPetz', game.adopted.length);
   game.event(null, 'voiceRebuildPetNames');
-  if (isOn(fixesOf({ session: game }), 'CH-36')) for (const { name: its, petzinfo: { clothes } } of comers) yield* tellOfUnseen(game, its, clothes);
+  return comers;
 }
 
 /** Players made garments of their own. */

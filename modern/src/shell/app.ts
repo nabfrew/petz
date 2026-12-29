@@ -1,7 +1,7 @@
 // The page around the game: start-up, the frame loop, pausing, saving, the tool bar, and what is
 // shown when something goes wrong.
 import { canvasPainter } from '@/sim/draw/text';
-import { MENU_OPTIONS, MENU_VOICE, Session, type SessionEvent } from '@/engine/session';
+import { MENU_OPTIONS, MENU_PETZ, MENU_VOICE, Session, type SessionEvent } from '@/engine/session';
 import { GameAudio } from '@/platform/audio';
 import { OnDeviceSpeech } from '@/platform/on-device-speech';
 import { closePacks, dataUrl, fetchExtra, fetchJson, getManifest, openAssets, type Download } from '@/platform/assets';
@@ -23,6 +23,7 @@ import { LISTEN_COMMAND, NO_FILES, TROUBLE, TalkPanel, WORDS_COMMAND, askToListe
 import { Talking } from './talking';
 import { showPublisher } from './publisher-view';
 import { showDiary } from './diary-view';
+import { BRING_BACK_COMMAND, showLeft, withBringBack } from './left-view';
 import { LOAD_COMMAND, SAVE_COMMAND, showLoad, showSave } from './save-view';
 import { TUNES_COMMAND, showTunes } from './tunes-view';
 import { LARGEST_SCENE, UiView, readFiles } from './ui-view';
@@ -95,10 +96,10 @@ export class App {
       const loading: Loading = { game: 0, packs: null, show: () => {} };
       await openAssets((d) => { loading.packs = d; loading.show(); });
       const progress = await this.showLoading(this.store, loading);
-      const file = (n: 'pets' | 'photos' | 'pictures' | 'unreadable' | 'older' | 'scenes') => this.store!.folder(n);
+      const file = (n: 'pets' | 'photos' | 'pictures' | 'unreadable' | 'older' | 'scenes' | 'left') => this.store!.folder(n);
       const session = await Session.start({
         registry: this.store.engine,
-        files: { pets: file('pets'), photos: file('photos'), pictures: file('pictures'), unreadable: file('unreadable'), older: file('older'), scenes: file('scenes') },
+        files: { pets: file('pets'), photos: file('photos'), pictures: file('pictures'), unreadable: file('unreadable'), older: file('older'), scenes: file('scenes'), left: file('left') },
         decodePicture,
         sounds: (manifest, toyBase) => (this.audio = new GameAudio(manifest, toyBase, this.store!.setting('sound', true), APP_FIXES, (tune) => this.store!.tunes.read(tune))),
         painter: canvasPainter(APP_FIXES),
@@ -430,6 +431,17 @@ export class App {
     this.stage.canvas.focus({ preventScroll: true });
   }
 
+  /** Petz that ran away or were given back. */
+  private async bringBack(): Promise<void> {
+    this.hold('asking');
+    const session = this.session!, key = await showLeft(this.root, session);
+    this.release('asking');
+    this.stage.canvas.focus({ preventScroll: true });
+    if (!this.session) return;
+    if (key !== null) { if (session.bringBack(key)) this.ui!.sync(); else this.say('Not now: finish what is open first, or wait until you have arrived.'); }
+    this.keepFiles();
+  }
+
   private async openDiary(): Promise<void> {
     this.hold('asking');
     const store = this.store!;
@@ -626,6 +638,7 @@ export class App {
         if (id === TUNES_COMMAND) { await this.chooseTunes(); return; }
         if (id === SAVE_COMMAND) { await this.saveGame(); return; }
         if (id === LOAD_COMMAND) { this.loadGame(); return; }
+        if (id === BRING_BACK_COMMAND) { await this.bringBack(); return; }
         if (id === TRAVEL_DIARY) { await this.openDiary(); return; }
         if (this.ownCommand(id)) return;
         if (id === SHARP_COMMAND) this.setSharp(!this.sharp);
@@ -661,7 +674,7 @@ export class App {
     this.talkButton.hidden = true;
     this.pauseButton = tool('pause', 'Pause', () => this.togglePause());
     this.bar.replaceChildren(
-      h('div.pz-bar-menus', {}, menu('Go To', () => session.goToMenu()), ...session.menuBar().map((m) => menu(m.title, () => (m.index === MENU_OPTIONS ? withOurs(session.menu(m.index), this.sharp) : m.index === MENU_VOICE ? talkMenu(this.talking.microphone) : session.menu(m.index))))),
+      h('div.pz-bar-menus', {}, menu('Go To', () => session.goToMenu()), ...session.menuBar().map((m) => menu(m.title, () => (m.index === MENU_OPTIONS ? withOurs(session.menu(m.index), this.sharp) : m.index === MENU_PETZ ? withBringBack(session.menu(m.index)) : m.index === MENU_VOICE ? talkMenu(this.talking.microphone) : session.menu(m.index))))),
       h('div.pz-bar-tools', {}, hand, zoom, this.talkButton, sound,
         document.fullscreenEnabled ? tool('full', 'Full screen', () => { void (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); }) : null,
         this.pauseButton, tool('exit', 'Save and exit', () => { if (!session.modal) void this.exit(); })));

@@ -16,6 +16,7 @@
 //   4  'scenes' has the playscenes that players made (src/sim/session/own-scenes.ts)
 //   5  'diary' has the Travel Diary's pages (src/core/diary.ts) and their pictures. Nothing else is different
 //   6  'publisher' has the pages made with the Petz Publisher (src/core/publisher) and the pictures in them
+//   7  'left' has the pets that ran away or were given back (src/sim/files/left-pets.ts)
 //
 // All of it can go into one file and come back from it (everything, replace; core/save-file.ts): whatever is in the database
 // or under our names in localStorage, so a new folder needs nothing for that but its words in shell/save-view.ts. A file has
@@ -24,12 +25,12 @@ import { readPages, writePages, type DiaryPage } from '@/core/diary';
 import type { SavedGame } from '@/core/save-file';
 import { byTuneName } from '@/core/tunes';
 
-export const FORMAT = 6;
+export const FORMAT = 7;
 const PREFIX = 'petz-modern.';
 const DB_NAME = 'petz-modern';
-const FOLDERS = ['pets', 'photos', 'pictures', 'unreadable', 'older', 'scenes'] as const;
+const FOLDERS = ['pets', 'photos', 'pictures', 'unreadable', 'older', 'scenes', 'left'] as const;
 /** The folders that are written together: a pet that goes from one to another is never in neither. */
-const TOGETHER: readonly (readonly FolderName[])[] = [['pets', 'older', 'unreadable'], ['photos'], ['pictures'], ['scenes']];
+const TOGETHER: readonly (readonly FolderName[])[] = [['pets', 'older', 'unreadable', 'left'], ['photos'], ['pictures'], ['scenes']];
 export type FolderName = (typeof FOLDERS)[number];
 const TUNES = 'tunes', DIARY = 'diary', PUBLISHER = 'publisher';
 export type StoreName = FolderName | typeof TUNES | typeof DIARY | typeof PUBLISHER;
@@ -435,6 +436,7 @@ export function migrate(db: Pick<IDBDatabase, 'createObjectStore'>, from: number
   if (from < 4) db.createObjectStore('scenes');
   if (from < 5) db.createObjectStore(DIARY);
   if (from < 6) db.createObjectStore(PUBLISHER);
+  if (from < 7) db.createObjectStore('left');
 }
 
 class Database implements FileBackend {

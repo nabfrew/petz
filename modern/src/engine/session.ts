@@ -22,6 +22,7 @@ import { Command, menuItems } from '@/sim/session/menu-bar';
 import { DESKTOP, SCREEN_SAVER, resizeDesk } from '@/sim/rooms/whole-screen';
 import { STARTS_AFTER, type Slide } from '@/sim/session/screen-saver';
 import { OPEN } from '@/sim/stage/sharp-view';
+import { bringBack, petsThatLeft, type LeftPet } from '@/sim/session/bring-back';
 import { addScenes, ownSceneFiles, saveScene, type SceneFileChosen } from '@/sim/session/own-scenes';
 import { Said } from '@/sim/mind/commands';
 import type { Understood } from '@/sim/hearing/hearing';
@@ -41,6 +42,7 @@ import { addFile, type FileMap, type KeyValues } from '@/platform/storage';
 import { KitPool } from './kits';
 import { convertOlderPets } from './older-pets';
 import { bmpPicture, portraitPicture } from './pictures';
+import { PlacePictures } from './place-pictures';
 import { petForPage } from '@/player/pet-for-page';
 import { isDependent, nameAmong } from '@/sim/files/household-files';
 import { isWallpaper, makePly, petInPly } from '@/sim/files/ply-files';
@@ -54,7 +56,7 @@ import { dialogFor, type DialogModel, type DialogSources, type Template } from '
 /** Where the engine's sounds go. `run` and `events` are the engine's own. */
 export interface SoundSink { handle(run: unknown, events: unknown[]): void }
 
-export interface SessionFiles { pets: FileMap; photos: FileMap; pictures: FileMap; unreadable: FileMap; /** Pets' files as an earlier version of the game wrote them. */ older: FileMap; /** Scenes that players made. */ scenes?: FileMap }
+export interface SessionFiles { pets: FileMap; photos: FileMap; pictures: FileMap; unreadable: FileMap; /** Pets' files as an earlier version of the game wrote them. */ older: FileMap; /** Scenes that players made. */ scenes?: FileMap; /** Pets that ran away or were given back. */ left?: FileMap }
 
 export interface SessionOptions {
   registry: KeyValues;
@@ -111,11 +113,13 @@ const SUBJECTS: Readonly<Record<Exclude<Subject, 'fetching'>, readonly number[]>
 };
 export type { Understood };
 
+/** One that ran away or was given back. `pet` is null when its file is damaged. */
+export interface PetThatLeft { readonly key: string; readonly name: string; readonly pet: (Omit<NonNullable<LeftPet['pet']>, 'portrait'> & { readonly portrait: Picture | null }) | null }
 export interface PetToPublish { readonly name: string; readonly isDog: boolean; readonly portrait: Picture | null; readonly hasYoung: boolean }
 export interface MenuTop { index: number; title: string }
 const MENU_FILE = 0;
 /** (What is in the second is the page's: the original's items are about its recogniser.) */
-export const MENU_OPTIONS = 1, MENU_VOICE = 5;
+export const MENU_OPTIONS = 1, MENU_PETZ = 2, MENU_VOICE = 5;
 
 /** Of the first games: the colours are in files of their own. */
 const COLOURS_TOO = 'Its colors are in other files: saved.lnz, and those of its breed in Data (Dogz) or PTZFILES\\CAT\\RESOURCE (Catz). Choose them together with it to bring them too.';
@@ -135,6 +139,7 @@ export class Session {
   private readonly templates = new Map<string, Promise<Template>>();
   private uiShown: { raw: unknown; request: Promise<UiRequest> } | null = null;
   private over = false;
+  private placePictures!: PlacePictures;
   /** 256 colours. */
   readonly palette: readonly Rgb[];
   /** The length of a frame, which the engine's clock goes by: frame() must be called this often (milliseconds). */
@@ -172,7 +177,7 @@ export class Session {
       const pal = gamePalette(palette), product = productOf(manifest);
       if (product !== 2) forgetMissing(reg, listsOfToys(registry), (toy) => isInGame(manifest, toy));
       const kits = new KitPool(io, opts.onError);
-      const [{ petz }, library] = await Promise.all([Downloads.load(io, product), BreedLibrary.load(io)]);
+      const [{ petz, areas }, library] = await Promise.all([Downloads.load(io, product), BreedLibrary.load(io)]), pictures = PlacePictures.load(io, areas);
       const unusable = convertOlderPets(files, library, pal);
       await Promise.all([kits.loadBreeds(), kits.loadFor(files.pets, petz, library), preloadStoredClothes(io, files.pets)]);
       const ob = await startGame(io, {
@@ -182,6 +187,7 @@ export class Session {
         ours: newContext(frameMs(opts.pace), opts.fixes ?? PORT_RULES, new Rng(opts.seed), opts.neglect ?? PORT_NEGLECT, opts.ownTunes),
       });
       ob.storePix = files.photos;
+      if (files.left) ob.left = files.left;
       // A litter's looks are its own: they are loaded from the day it is conceived, to be there when it is born.
       ob.expecting = (mother: unknown): void => {
         const name = kitOfLitter(ob as never, mother as never);
@@ -190,6 +196,7 @@ export class Session {
       ob.loadAhead = async (names: readonly string[], worn: readonly Label[]): Promise<void> => { await Promise.all([...names.map((name) => kits.load(name)), loadSaved(io as never, worn)]); };
       reg.set('Num Inits', asked);
       const s = new Session(ob as never, io, opts, opts.sounds(manifest, (n) => toyBase(io, n)));
+      s.placePictures = await pictures;
       Guard.guard(ob as never, registry);
       s.setAside();
       return s;
@@ -362,8 +369,10 @@ export class Session {
   }
 
   goToMenu(): MenuItem[] {
-    return this.travelling ? [] : withWebItems(cleanMenu(goToItems(this.ob)));
+    return this.travelling ? [] : this.placesOf(goToItems(this.ob));
   }
+
+  private placesOf(items: Parameters<typeof cleanMenu>[0]): MenuItem[] { return this.placePictures.beside(withWebItems(cleanMenu(items)), this.ob); }
 
   /** Whether the player wants to be asked before a web page is opened. General Options turns it on again with the other questions. */
   static asksBeforeWeb(registry: KeyValues): boolean { return !!new Registry(null, registry).get(ASKS_BEFORE_WEB, 1); }
@@ -391,7 +400,7 @@ export class Session {
   private async describe(ui: any): Promise<UiRequest> {
     switch (ui.kind) {
       case 'menu': {
-        const items: MenuItem[] = ui.menu === 'goto' ? withWebItems(cleanMenu(ui.items)) : await Promise.all(ui.items.map((it: any) => this.menuItem(it)));
+        const items: MenuItem[] = ui.menu === 'goto' ? this.placesOf(ui.items) : await Promise.all(ui.items.map((it: any) => this.menuItem(it)));
         return { kind: 'menu', items, at: ui.at ?? null, anchor: ui.anchor?.[1] ?? null };
       }
       case 'message': return { kind: 'message', title: ui.caption, text: String(ui.text).replace(/\r\n?/g, '\n'), shutoff: !!ui.shutoff, yesNo: !!ui.yesno };
@@ -490,6 +499,17 @@ export class Session {
     this.ob.startTask(saveScene(this.ob, name, bytes));
     return true;
   }
+
+  /** The pets that ran away or were given back, the last one first. */
+  petsThatLeft(): PetThatLeft[] { return petsThatLeft(this.ob).map(({ pet, ...its }) => ({ ...its, pet: pet && { ...pet, portrait: portraitPicture(pet.portrait) } })); }
+  /** One of them becomes the player's again. False: not now. The game says what becomes of it. */
+  bringBack(key: string): boolean {
+    if (this.modal || this.travelling) return false;
+    this.ob.startTask(bringBack(this.ob, key));
+    return true;
+  }
+  /** For good. */
+  forgetLeft(key: string): void { this.ob.left.delete(key); }
 
   /** A photo the player saved. */
   photoFile(name: string): Uint8Array | undefined { return this.opts.files.photos.get(name); }

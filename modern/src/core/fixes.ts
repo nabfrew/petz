@@ -37,6 +37,7 @@ export const APP_FIXES: Fixes = Object.freeze({
   'OB-571': true, // a pet in the screen saver looks for another toy when it picks a garment that cannot lie about, instead of ending the game
   'CH-36': true, // a pet keeps a garment that the game does not have, unseen
   'CH-37': true, // on a Desktop that is smaller than it was, and in the Playpen, toys lie where they can be seen
+  'CH-40': true, // when a picture is larger than the frame it was chosen for, the game says that it is made to fit
   'OB-08': true, // the warning about a damaged pet file and the one about a missing breed are turned off each for itself
   'OB-242': true, // the family tree says of a mixed ancestor that it is one, instead of naming one of its breeds
   'OB-350': true, // sounds that were silenced while the game was not in front are as loud afterwards as before

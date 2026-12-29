@@ -23,6 +23,7 @@ import type { Game } from '../session/game';
 import type { Entry, Pet } from '../session/pets';
 import { latin1 } from './bytes';
 import { readOriginal } from './from-original';
+import { writeLeft, type How } from './left-pets';
 import { readLoadinfo, readPet, type Ancestry, type Loadinfo } from './original-file';
 import { clothesInPetFile, isOurs, readPetFile, writePetFile, type PetFile, type PetRecord } from './pet-file';
 
@@ -332,13 +333,16 @@ export function babyOf(ob: Household, e: Entry): Entry | null {
   return dependentLoadEntry(ob, e, e.thumbs[1] ?? null);
 }
 
+/** Is a pet of this kind (0 a cat, 1 a dog) of the game that is not installed? Each was sold on a CD of its own. */
+export const isOfOtherGame = (product: number | undefined, kind: number | null): boolean => (product === DOGS_ONLY && kind === 0) || (product === CATS_ONLY && kind === 1);
+
 /** The entry for a file; or why there is none: of the game that is not installed, damaged. */
 export function loadPetFile(ob: any, file: string): [Entry, null] | [null, Trouble] {
   const game = ob as Household, data = game.store.get(file)!, only: number | undefined = game.shl.product;
   if (game.unusable?.has(file)) return [null, 'bad'];
   try {
     const kind = isOurs(data) ? null : readLoadinfo(data).load_type;
-    if ((only === DOGS_ONLY && kind === 0) || (only === CATS_ONLY && kind === 1)) return [null, 'other'];
+    if (isOfOtherGame(only, kind)) return [null, 'other'];
     return [entryFor(game, withoutEnding(file), readFile(data, game.geneticsLib, paletteOf(game))), null];
   } catch { return [null, 'bad']; }
 }
@@ -445,15 +449,16 @@ const FOLDER = 'Adopted Petz', NO_FILE = '2 = The system cannot find the file sp
 /** Capitals do not count in the names of files. */
 export const nameAmong = (files: ReadonlyMap<string, unknown>, name: string): string | null => [...files.keys()].find((k) => k.toLowerCase() === name.toLowerCase()) ?? null;
 
-function* moveOut(ob: Household, name: string, to: Map<string, Uint8Array>, ...message: [error: number, caption: number, before: number]): Generator<unknown, boolean, any> {
+/** Its file is kept with those of all that left. (session/bring-back.ts) */
+function* moveOut(ob: Household, name: string, how: How, ...message: [error: number, caption: number, before: number]): Generator<unknown, boolean, any> {
   const file: string | null = nameAmong(ob.store, `${name}.pet`);
   if (file === null) {
     yield* ob.warnErrMessageBox(...message, [NO_FILE, name]);
     return false;
   }
   let as = `${name}.pet`;
-  for (let n = 2; nameAmong(to, as) !== null; n++) as = `${name}${n}.pet`;
-  to.set(as, ob.store.get(file)!);
+  for (let n = 2; nameAmong(ob.left, as) !== null; n++) as = `${name}${n}.pet`;
+  ob.left.set(as, writeLeft({ how, when: ob.timeNow(), pet: ob.store.get(file)! }));
   ob.store.delete(file);
   return true;
 }
@@ -469,7 +474,7 @@ export function* thisPetIsStillHere(ob: Household, id: number): Generator<unknow
     yield { kind: 'dialog', id: Dialog.ranAway, name: e.name, breed: getBreedText(ob, e) };
     shl.dialogsOpen -= 1;
   }
-  if (!(yield* moveOut(ob, e.name, ob.storeRunaway, 0x28, 0x1594, 0x1595))) return false;
+  if (!(yield* moveOut(ob, e.name, 'ranAway', 0x28, 0x1594, 0x1595))) return false;
   ob.adopted.splice(at, 1);
   setNumAdoptedPetz(ob);
   ob.events.push([ob.tick, null, 'SetNumAdoptedPetz', [ob.adopted.length]]);
@@ -492,7 +497,7 @@ export function* returnPet(ob: Household, at: number): Generator<unknown, void, 
     yield* ob.warnErrMessageBox(0x49, ...message, [e.name]);
     return;
   }
-  if (!(yield* moveOut(ob, e.name, ob.storeReturned, 0x11, ...message))) return;
+  if (!(yield* moveOut(ob, e.name, 'givenBack', 0x11, ...message))) return;
   // her baby goes with her (it comes after her in the list)
   const baby = hasBaby(e) ? ob.adopted.findIndex((x) => x.petzinfo && isDependent(x) && isSame(x.petzinfo.ancestry.parent0?.guid, e.loadinfo.guid)) : NO_ID;
   if (baby >= 0) ob.adopted.splice(baby, 1);

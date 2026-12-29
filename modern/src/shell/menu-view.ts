@@ -29,7 +29,8 @@ export function showMenu(root: HTMLElement, items: MenuItem[], place: MenuPlace 
       draw(0);
     };
 
-    const row = (it: MenuItem, i: number): HTMLElement => {
+    /** `aside`: others in the list have a little picture beside them. */
+    const row = (it: MenuItem, i: number, aside: boolean): HTMLElement => {
       if (it.separator) return h('div.pz-menu-line', { role: 'separator' });
       const b = h('button.pz-menu-item', { type: 'button', role: it.checked === undefined ? 'menuitem' : 'menuitemcheckbox',
         'aria-checked': it.checked === undefined ? null : String(it.checked), 'aria-disabled': it.disabled ? 'true' : null,
@@ -44,11 +45,12 @@ export function showMenu(root: HTMLElement, items: MenuItem[], place: MenuPlace 
       else if (it.image) b.append(h('img.pz-menu-picture', { src: it.image, alt: '', width: 16, height: 16 }));
       if (it.sex) b.classList.add(it.sex);
       if (it.runaway) b.classList.add('runaway');
+      if (aside) b.append(h('span.pz-menu-icon', {}, it.icon && pictureEl(it.icon)));
       b.append(h('span.pz-menu-text', {}, it.text));
       return b;
     };
     const draw = (focus: number): void => {
-      const list = h('div.pz-menu-list', { role: 'menu', 'aria-label': current.title || label }, ...current.items.map(row));
+      const list = h('div.pz-menu-list', { role: 'menu', 'aria-label': current.title || label }, ...current.items.map((it, i) => row(it, i, current.items.some((other) => other.icon))));
       if (current.items.some((i) => i.portrait || i.image)) list.classList.add('pictures');
       dlg.replaceChildren(...(trail.length ? [h('button.pz-menu-item.back', { type: 'button', onclick: back }, current.title)] : []), list);
       position();

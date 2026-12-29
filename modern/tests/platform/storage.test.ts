@@ -80,9 +80,9 @@ describe('the format', () => {
 describe('a database of an older format', () => {
   it('gets what it does not have yet, and nothing is made anew', () => {
     const made = (from: number): string[] => { const out: string[] = []; migrate({ createObjectStore: (name: string) => { out.push(name); return null as never; } }, from); return out; };
-    expect(made(0).sort()).toEqual(['diary', 'older', 'pets', 'photos', 'pictures', 'publisher', 'scenes', 'tunes', 'unreadable']);
-    expect(made(3)).toEqual(['scenes', 'diary', 'publisher']);
-    expect(made(5)).toEqual(['publisher']);
+    expect(made(0).sort()).toEqual(['diary', 'left', 'older', 'pets', 'photos', 'pictures', 'publisher', 'scenes', 'tunes', 'unreadable']);
+    expect(made(3)).toEqual(['scenes', 'diary', 'publisher', 'left']);
+    expect(made(5)).toEqual(['publisher', 'left']);
     expect(made(FORMAT)).toEqual([]);
   });
   it('of small values opens, and is of this one then', async () => {

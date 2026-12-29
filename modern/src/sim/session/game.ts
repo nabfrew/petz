@@ -96,9 +96,8 @@ export class Game extends Asking implements SessionContext {
   scenes: FileMap | Map<string, Uint8Array> = new Map();
   decodePicture: DecodePicture | null = null;
   storePix: FileMap | Map<string, Uint8Array> = new Map();
-  /** Pets that ran away, that were given back; whose file cannot be read. */
-  readonly storeRunaway = new Map<string, Uint8Array>();
-  readonly storeReturned = new Map<string, Uint8Array>();
+  /** Pets that ran away or were given back (files/left-pets.ts); those whose file cannot be read. */
+  left: FileMap | Map<string, Uint8Array> = new Map();
   readonly storeInvalid = new Map<string, Uint8Array>();
   /** Files that are known to be of the last kind. */
   unusable: ReadonlySet<string> = new Set();

@@ -12,8 +12,10 @@ import { choosePublisherPicture } from './publisher-pictures';
 import { PublisherShelf, type TemplateChoice } from './publisher-shelf';
 import { PETZ } from './web-site';
 
-const OK = 1, CANCEL = 2, BACK = 3, PREVIEW = 4, NO = 5;
+const OK = 1, CANCEL = 2, BACK = 3, PREVIEW = 4, NO = 5, ABOUT = 6;
 const TITLE = 'Petz Publisher';
+/** The original has it in the Help menu of its window. */
+const ABOUT_IT = 'About Publisher...';
 const NO_TEMPLATES = 'The Petz Publisher was not able to find any website templates.';
 const BAD_NAME = 'Invalid filename. The filename specified is either too long, or contains special characters: / \\ : * ? " < > |';
 const LIVE = 'With a live pet';
@@ -83,9 +85,14 @@ class Publisher {
       (buttons.find((b) => b.getAttribute('aria-label') === about) ?? buttons[0])?.focus();
     };
     draw();
-    const shown = openDialog(this.root, { title: TITLE, look: 'wide', cancel: CANCEL, buttons: [{ id: CANCEL, label: 'Exit' }, { id: OK, label: 'Create a new web page', primary: true }] }, [
+    const about = await this.shelf.about().catch(() => null), mayClose = async (id: number): Promise<boolean> => { if (id === ABOUT) await this.about(about!); return id !== ABOUT; };
+    const shown = openDialog(this.root, { title: TITLE, look: 'wide', cancel: CANCEL, mayClose, buttons: [{ id: CANCEL, label: 'Exit' }, ...(about ? [{ id: ABOUT, label: ABOUT_IT }] : []), { id: OK, label: 'Create a new web page', primary: true }] }, [
       h('p.pz-text', {}, 'Make a web page about your Petz: choose a template, answer its questions, and you get a ZIP file with the finished page. Nothing is put on the internet by the game.'), earlier, said]);
     return await shown.result === OK ? chosen ?? '' : null;
+  }
+
+  private async about({ title, lines }: { readonly title: string; readonly lines: readonly string[] }): Promise<void> {
+    await openDialog(this.root, { title, cancel: OK, buttons: [{ id: OK, label: 'OK', primary: true }] }, lines.map((line) => h('p.pz-text', {}, line))).result;
   }
 
   private async rename(name: string): Promise<string | null> {

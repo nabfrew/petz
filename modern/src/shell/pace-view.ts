@@ -49,6 +49,6 @@ export async function askPace(root: HTMLElement, playing: Pace, chosen: Pace): P
 
 /** Asks what becomes of neglected Petz -> the choice, or null. */
 export async function askNeglect(root: HTMLElement, chosen: Neglect): Promise<Neglect | null> {
-  const v = await askFor(root, 'Neglected Petz', NEGLECTS, CARE, chosen, 'A change counts at once. Petz that have already run away do not come back.');
+  const v = await askFor(root, 'Neglected Petz', NEGLECTS, CARE, chosen, 'A change counts at once. Petz that have already run away do not come back by themselves: see "Bring Back Petz..." in the Petz menu.');
   return isNeglect(v) ? v : null;
 }

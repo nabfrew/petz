@@ -50,6 +50,11 @@ export function ownSceneItems(game: Game): Item {
 }
 /** The name of the place this item leads to. */
 export const ownSceneOf = (game: Game, id: number): string | null => (id >= GO && id < ADD ? places(game)[id - GO]?.name ?? null : null);
+/** The icon its maker gave it; null: none; undefined: the item leads to no such place. */
+export function ownSceneIcon(game: Game, id: number): Uint8Array | null | undefined {
+  const place = id >= GO && id < ADD ? places(game)[id - GO] : undefined;
+  return place && (place.run!.user as unknown as OwnPlace).plan.icon;
+}
 export const isAboutOwnScenes = (id: number): boolean => id >= ADD && id < END;
 
 export function* ownSceneCommand(game: Game, id: number): Task {
