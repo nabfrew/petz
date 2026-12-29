@@ -2,6 +2,7 @@
 // needs. They are in one script, for a page that is opened from a disk may load scripts and nothing else.
 import { base64, unbase64 } from '@/sim/files/bytes';
 import { inOne, packed, unpackedBy } from '@/core/packed';
+import { foldMovements, unfoldMovements, type Shape } from './movements';
 
 /** The pet's own file and the picture behind it, among those of the game. */
 export const PET = 'the pet', WALLPAPER = 'the wallpaper', ABOUT = 'about the page';
@@ -9,17 +10,28 @@ export const PET = 'the pet', WALLPAPER = 'the wallpaper', ABOUT = 'about the pa
 export const VARIABLE = 'petzPet';
 export interface About { readonly name: string; readonly pace: string }
 
-/** A list of names and lengths, and then all the bytes. */
+type Entry = readonly [name: string, length: number, shape?: Shape];
+const HEADER = /\.bhd$/i, MOVEMENTS = /\.bdt$/i, BALLZ_AT = 6;
+/** How many balls the bodies have whose movements are here. */
+const bodiesIn = (files: ReadonlyMap<string, Uint8Array>): Set<number> => new Set([...files].filter(([name, { length }]) => HEADER.test(name) && length > BALLZ_AT + 1).map(([, b]) => b[BALLZ_AT]! | b[BALLZ_AT + 1]! << 8));
+
+/** A list of names and lengths, and then all the bytes. Movements are written in a way that packs better (movements.ts): these have their shape in the list. */
 export function joined(files: ReadonlyMap<string, Uint8Array>): Uint8Array<ArrayBuffer> {
-  const list = new TextEncoder().encode(JSON.stringify([...files].map(([name, { length }]) => [name, length])));
+  const bodies = bodiesIn(files), entries: Entry[] = [], parts: Uint8Array[] = [];
+  for (const [name, bytes] of files) {
+    const made = MOVEMENTS.test(name) ? foldMovements(bytes, bodies) : null;
+    entries.push(made ? [name, bytes.length, made.shape] : [name, bytes.length]);
+    parts.push(made?.bytes ?? bytes);
+  }
+  const list = new TextEncoder().encode(JSON.stringify(entries));
   const before = new Uint8Array(4);
   new DataView(before.buffer).setUint32(0, list.length, true);
-  return inOne([before, list, ...files.values()]);
+  return inOne([before, list, ...parts]);
 }
 export function parted(bytes: Uint8Array): Map<string, Uint8Array> {
-  const length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), list = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + length))) as [string, number][];
+  const length = new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true), list = JSON.parse(new TextDecoder().decode(bytes.subarray(4, 4 + length))) as Entry[];
   let at = 4 + length;
-  return new Map(list.map(([name, size]) => [name, bytes.subarray(at, at += size)]));
+  return new Map(list.map(([name, size, shape]) => { const its = bytes.subarray(at, at += size); return [name, shape ? unfoldMovements(its, shape) : its]; }));
 }
 
 export async function writeArchive(files: ReadonlyMap<string, Uint8Array>): Promise<Uint8Array> {

@@ -22,7 +22,6 @@ import { readPet, writePet, seal } from './petfile.js';
 import { breedOf } from './petmodule.js';
 import { PlaypenArea, setDesktop } from './exeareas.js';
 import { wallpaperTile, tileWindow } from './shellmenu.js';
-import { loadOne } from './caseshelf.js';
 import { W, H } from './scene.js';
 import { SoundPlayer, audible, resolve } from './xsound.js';
 import { isInGame, toyBase } from './scene.js';
@@ -119,9 +118,7 @@ export async function createPlayer(io, ply, [w, h], { uptime = 17 * Math.floor(M
     const rect = [at, at, at + 40, at + 40];                // (both balls' size)
     if (!isInGame(io.manifest, toy)) return { rect };        // PORT: the bottle came with Catz 4 only
     if (kind !== null && dog !== !!kind) return { rect };    // PORT: the other ball is not made, only its size is known
-    const t = loadOne(run, { toy, name: toy, index: 0, sid: ob.newSessionId(1000), rect, adj: [] });
-    run.moveToArea(t);
-    return t;
+    return run.makeToy(toy, [at, at]);                       // new, by its name (vslot 0x20): it gets its adjectives
   });
   const e = ob.adopted[0];
   if (!e) throw new Error(`${name} cannot be read`);

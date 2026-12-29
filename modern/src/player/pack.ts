@@ -6,6 +6,7 @@ import type { Pace } from '@/core/pace';
 import { SoundFiles, parseSoundList } from '@/platform/sound-files';
 import { toyBase } from '@/sim/stage/scene-file';
 import { ABOUT, PET, WALLPAPER, type About } from './archive';
+import { isNeverHeard, withoutUnseen } from './left-out';
 import { LivePet, toysFor } from './live-pet';
 
 export interface PackOptions { readonly name: string; readonly pet: Uint8Array; readonly wallpaper: Uint8Array | null; readonly size: readonly [number, number]; readonly pace: Pace }
@@ -28,11 +29,11 @@ export async function filesForPet(fetchBuf: (path: string) => Promise<ArrayBuffe
   const lists = [...[...HAND, live.sounds].map((key) => sounds.list(key)), ...await Promise.all(toys)].flatMap((list) => list ?? []);
   await Promise.all([recorded(POINTERS), ...lists.map(async (list) => {
     const names = parseSoundList(new TextDecoder('latin1').decode(await recorded(list)))?.names ?? [], folder = list.slice(0, list.lastIndexOf('/TXT/'));
-    await Promise.all([...new Set(names.flatMap((n) => sounds.find(n, folder) ?? []))].map(recorded));
+    await Promise.all([...new Set(names.flatMap((n) => sounds.find(n, folder) ?? []))].filter((path) => !isNeverHeard(path)).map(recorded));
   })]);
   // (it looks far ahead: whatever still comes is there soon)
   for (let i = 0; i < 100; i++) live.frame();
   await new Promise((go) => { setTimeout(go, 0); });
   if (trouble) throw trouble;
-  return new Map([...files].sort(([a], [b]) => (a < b ? -1 : 1)));
+  return new Map([...files].map(([path, bytes]) => [path, withoutUnseen(path, bytes)] as const).sort(([a], [b]) => (a < b ? -1 : 1)));
 }

@@ -102,6 +102,22 @@ test('the archive holds all that the player asks for, and the player runs from i
   assert.ok(seen.size > 1, 'the pet moves');
 });
 
+test('the toys are new ones with their adjectives, and a ball let go of by a moving hand slides', { skip }, async () => {
+  const ply = await read(`Templates/${plys.find((f) => f.endsWith('Scrappy.ply'))}`), p = await createPlayer(io, ply, [500, 500], { uptime: 17 });
+  const { run } = p.ob, toys = Object.values(run.props).filter((t) => t.toy), ball = toys.find((t) => t.toy === 'Rubber Star Ball');
+  for (const t of toys) for (const k of [7, 9, 10]) assert.ok(t.vars.adj[k] > 0, `${t.toy}: adj[${k}] ${t.vars.adj[k]}`);
+  const middle = () => [(ball.rect[0] + ball.rect[2]) / 2, (ball.rect[1] + ball.rect[3]) / 2];
+  stepPlayer(p);
+  let [x, y] = middle();
+  const way = x > 250 ? -1 : 1;
+  run.move(x, y); stepPlayer(p); run.press(x, y, 'left'); stepPlayer(p); stepPlayer(p);
+  for (let k = 0; k < 6; k++) { run.move(x += way * 12, y); stepPlayer(p); }
+  run.release(x += way * 12, y, 'left'); run.move(x, y); stepPlayer(p);
+  const [from] = middle();
+  for (let k = 0; k < 8; k++) stepPlayer(p);
+  assert.ok((middle()[0] - from) * way > 40, `${from} -> ${middle()[0]}`);
+});
+
 // (last: the modules keep the files once loaded, and the archive is what a player asks for)
 test('the toys lie anywhere in the page\'s window, whole; the pet\'s own ball only', { skip }, async () => {
   for (const [name, ball] of [['Scrappy.ply', 'Rubber Star Ball'], ['Pouncer.ply', 'Yarn Ball']]) {

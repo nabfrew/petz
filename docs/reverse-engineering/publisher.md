@@ -120,7 +120,7 @@ The 13 shipped `.ply` files are written back byte for byte; they hold garments t
 **The player** (`plyplayer.js`) is this port's Petz 4 engine in a Playpen without carrying case, menu and help line. From the plug-in (Area_Plugin): the `.ply`'s wallpaper; a Milk Bottle,
 for a dog the Rubber Star Ball, for a cat the Yarn Ball; one pet, already there.
 
-Where the toys lie (addresses of `npPetz.dll`, the same on both discs): Area_Plugin's InitArea 0x100DEEC0 makes all three at (20, 20), (40, 40), (60, 60). When a pet
+Where the toys lie (addresses of `npPetz.dll`, the same on both discs): Area_Plugin's InitArea 0x100DEEC0 makes all three, new, by their names (vslot 0x20: no record of a saved toy, so each gets its own adjectives), at (20, 20), (40, 40), (60, 60). When a pet
 has come (0x10002AB0: the page's window becomes the game's, SetShlRect 0x100CDEE0 to its client size; 0x100DFBD0: the pet goes into the area) 0x100DFA80 gives each a new place, in the order bottle, star ball,
 yarn ball: 0x100DF9A0, the middle at x = w + (rand >> 2) % (W - 2w), then y = h + (rand >> 2) % (H - 2h), for a toy of w x h in a window of W x H, so all of it is seen; (0, 0) without a
 draw if the window is no larger than two toys. The ball that is not for this pet goes to the case ("Crib") but draws too. `placeToys`; `tools/emu_plyplayer.py` runs the plug-in's

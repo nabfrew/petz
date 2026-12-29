@@ -1,7 +1,7 @@
 {
   "name": "petz-modern",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "A modern browser version of Petz 4 (Catz 4 and Dogz 4) (TypeScript, Vite).",
   "scripts": {

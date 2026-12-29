@@ -6,17 +6,20 @@ import { readPly, writePly } from '@/core/publisher/ply';
 import { nodeData } from '@play/node-data';
 import { withoutPixels } from '@play/without-pixels';
 import { PET, WALLPAPER, filesOf, joined, parted, readArchive, writeArchive } from '@/player/archive';
+import { isNeverHeard, withoutUnseen } from '@/player/left-out';
 import { LivePet, handFor, placeFor } from '@/player/live-pet';
+import { foldMovements, unfoldMovements } from '@/player/movements';
 import { Rng } from '@/core/random';
 import { filesForPet } from '@/player/pack';
 import { petForPage } from '@/player/pet-for-page';
 import { forToday, sizeIn } from '@/player/place';
 import { gamePalette } from '@/sim/draw/colours';
+import { Attr } from '@/sim/mind/words';
 import { setPainter } from '@/sim/draw/text';
 import { BreedLibrary } from '@/sim/family/breed-library';
 import { readFile } from '@/sim/files/household-files';
 import { isWallpaper, petInPly } from '@/sim/files/ply-files';
-import { dataFiles } from '../helpers/files';
+import { dataFile, dataFiles } from '../helpers/files';
 import { haveData } from '../helpers/port';
 
 const SIZE = [300, 250] as const;
@@ -53,6 +56,23 @@ it('the files come out of the script as they went in', async () => {
   const text = new TextDecoder().decode(await writeArchive(files));
   expect(text).toMatch(/^var petzPet="[A-Za-z0-9+/=]+";\n$/);
   expect(await readArchive(text.slice(text.indexOf('"') + 1, text.lastIndexOf('"')))).toEqual(files);
+});
+
+it('movements come back byte for byte, whatever the numbers; what is no such file stays as it is', () => {
+  const ballz = 3, sizes = [0, 2, 1, 0], dice = new Rng(5), parts = [Uint8Array.from({ length: 84 }, () => dice.int(256))];
+  for (const n of sizes) parts.push(Uint8Array.from({ length: 14 + 10 * ballz }, () => dice.int(256)), Uint8Array.of(n, 0), Uint8Array.from({ length: 4 * n }, () => dice.int(256)));
+  const file = Uint8Array.from(parts.flatMap((p) => [...p])), made = foldMovements(file, [50, ballz])!;
+  expect(made.shape).toEqual([ballz, sizes.length]);
+  expect(made.bytes).not.toEqual(file);
+  expect(unfoldMovements(made.bytes, made.shape)).toEqual(file);
+  for (const none of [file.subarray(0, -1), file.subarray(0, 84), new Uint8Array()]) expect(foldMovements(none, [ballz])).toBeNull();
+});
+it('CH-42: the music of matings and adoptions stays at home, and pictures of what is not there are clear', () => {
+  expect(['Petz_4_Snd/WAV/NEWLUV04B.wav', 'Petz_4_Snd/WAV/PERFUMEVIBE03.wav', 'Petz_4_Snd/WAV/FO_CHEWCLOTH01.wav', 'Dogz/Mutt/WAV/BARK.wav'].map(isNeverHeard)).toEqual([true, true, false, false]);
+  const bytes = Uint8Array.of(1, 2, 3);
+  expect(withoutUnseen('Petz_4_Rez/FLM/HART.flm', bytes)).toEqual(Uint8Array.of(0xfd, 0xfd, 0xfd));
+  for (const seen of ['Petz_4_Rez/FLH/HART.flh', 'Petz_4_Rez/FLM/FOOT_D1.flm', 'Toyz/Milk_Bottle/FLM/MILK_X1.flm', 'Toyz/Yarn_Ball/FLM/BALL_Y1.flm']) expect(withoutUnseen(seen, bytes)).toBe(bytes);
+  expect(bytes).toEqual(Uint8Array.of(1, 2, 3));
 });
 
 it('of a .ply file is the last: files that were really put online have the pet once more for each look at the page before (OB-626)', () => {
@@ -103,6 +123,66 @@ describe.skipIf(!haveData)('a live pet', () => {
     }
     expect(seen, name).toBeGreaterThan(0.85);
   }, 120_000);
+
+  it('its toys are what they are, and a ball that is thrown slides on, turns back at the edge and comes to rest', async () => {
+    const { pet, wallpaper } = read('Templates/Golden_Live/_preview_/Scrappy.ply');
+    const live = await LivePet.start({ manifest: await data.fetchJson('manifest.json'), fetchBuf: data.fetchBuf }, { size: [500, 500], pet: petForPage(pet, library, pal), wallpaper, seed: 3, pace: GAME_PACE, onError: (e) => { throw e; } });
+    withoutPixels((live as any).game.xstage);
+    const toys = Object.values((live.room as any).props).filter((t: any) => t.toy) as any[], ball = toys.find((t) => t.toy === 'Rubber Star Ball'), middle = () => [(ball.rect[0] + ball.rect[2]) / 2, (ball.rect[1] + ball.rect[3]) / 2] as [number, number];
+    expect(toys.map((t) => t.toy).sort()).toEqual(['Milk Bottle', 'Rubber Star Ball']);
+    for (const t of toys) for (const what of [Attr.kind, Attr.weight, Attr.roughness]) expect(t.vars.adj[what], t.toy).toBeGreaterThan(0);
+    live.frame();
+    let [x, y] = middle();
+    live.move(x, y); live.frame(); live.press(x, y, 'left', false); live.frame(); live.frame();
+    expect(live.holding()).toBe(true);
+    for (let i = 0; i < 8; i++) { live.move(x += 15, y); live.frame(); }
+    // (the hand is still moving when it lets go: else it is put down)
+    live.release(x += 15, y, 'left'); live.move(x, y); live.frame();
+    const [from] = middle(), way: number[] = [];
+    for (let i = 0; i < 400 && ball.vars.speed !== 0; i++) { live.frame(); way.push(middle()[0]); }
+    expect(ball.vars.speed).toBe(0);
+    expect(Math.max(...way) - from).toBeGreaterThan(30);
+    expect(Math.max(...way)).toBeLessThan(560);
+    expect(Math.max(...way) - way.at(-1)!).toBeGreaterThan(5);
+  });
+
+  it('CH-42: every movement of the game comes back byte for byte', () => {
+    const bodies = new Set(dataFiles(/\.bhd$/i).map((f) => new DataView(dataFile(f)).getInt16(6, true))), files = dataFiles(/\.bdt$/i);
+    let made = 0;
+    for (const path of files) {
+      const file = new Uint8Array(dataFile(path)), its = foldMovements(file, bodies);
+      if (!its) continue;
+      made++;
+      expect(Buffer.compare(unfoldMovements(its.bytes, its.shape), file), path).toBe(0);
+    }
+    expect(made / files.length).toBeGreaterThan(0.98);
+  });
+
+  it('CH-42: plays from the page exactly as from all the files of the game', async () => {
+    const manifest = await data.fetchJson('manifest.json');
+    for (const path of ['Templates/Golden_Live/_preview_/Scrappy.ply', plys.find((p) => readFile(read(p).pet, library, pal).loadinfo.load_type !== 1)!]) {
+      const { name, pet, wallpaper } = read(path), options = { name, pet: petForPage(pet, library, pal), wallpaper, size: SIZE, pace: GAME_PACE };
+      const script = new TextDecoder().decode(await writeArchive(await filesForPet(data.fetchBuf, options))), packed = await readArchive(script.slice(script.indexOf('"') + 1, script.lastIndexOf('"')));
+      expect(script.length, name).toBeLessThan(8_000_000);
+      const start = (fetchBuf: (path: string) => Promise<ArrayBuffer>) => LivePet.start({ manifest, fetchBuf }, { ...options, seed: 11, onError: (e) => { throw e; } });
+      // (one after the other: the engine keeps the size of its window for all at once)
+      const play = async (fetchBuf: (path: string) => Promise<ArrayBuffer>): Promise<string[]> => {
+        const live = await start(fetchBuf), seen: string[] = [];
+        for (let i = 0; i < FRAMES; i++) {
+          if (i === 200) { live.move(150, 150); live.press(150, 150, 'left', false); }
+          if (i > 200 && i < 400) live.move(150 + i % 40, 150);
+          if (i === 400) live.release(150, 150, 'left');
+          const events = live.frame() as any[];
+          expect(events.filter((e) => e[2] === 'sound_global' && e[3][0] >= 63 && e[3][0] <= 71)).toEqual([]);
+          seen.push(`${live.pixels.reduce((n, v) => Math.imul(n, 31) + v | 0, 0)} ${JSON.stringify(events.filter((e) => /sound/i.test(e[2])))}`);
+        }
+        return seen;
+      };
+      const FRAMES = 1500, whole = await play(data.fetchBuf), page = await play(filesOf(packed));
+      expect(new Set(whole).size).toBeGreaterThan(100);
+      expect(page.findIndex((s, i) => s !== whole[i]), name).toBe(-1);
+    }
+  }, 300_000);
 
   // (a dog and a cat, if there is one)
   it('has all that it asks for, stands in the middle at first, and answers to the hand', async () => {

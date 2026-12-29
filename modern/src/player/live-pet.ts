@@ -15,7 +15,6 @@ import { BreedLibrary } from '@/sim/family/breed-library';
 import { breedLnz } from '@/sim/family/identity';
 import { moduleOfLabel, readPetFile } from '@/sim/files/pet-file';
 import { clothesIn } from '@/sim/files/household-files';
-import { loadOne } from '@/sim/keeping/records';
 import { Registry } from '@/sim/keeping/registry';
 import { useBakedLooks } from '@/sim/looks/variants';
 import { lookOfCursor } from '@/sim/scene/cursor';
@@ -65,7 +64,7 @@ export function handFor(x: number, y: number, [w, h]: PlayerOptions['size']): [x
   const within = (n: number, from: number, to: number, all: number): number => (from < to ? Math.min(Math.max(n, from), to) : all >> 1);
   return [within(x, ROOM.side, w - ROOM.side, w), within(y, ROOM.above, h - ROOM.below, h)];
 }
-const TOY_SIZE = 40, FIRST_ID = 1000, A_MINUTE = 60, MS_PER_SEED = 17;
+const TOY_SIZE = 40, A_MINUTE = 60, MS_PER_SEED = 17;
 /** Where it stands at first: so far down. */
 const STANDS_AT = 0.7;
 
@@ -103,7 +102,8 @@ export class LivePet {
     const dice = new Rng(seed).fork('where the toys are');
     for (const toy of toys) {
       const [x, y] = placeFor(dice, size);
-      run.moveToArea(loadOne(run as never, { toy, name: toy, index: 0, sid: game.newSessionId(FIRST_ID), rect: [x, y, x + TOY_SIZE, y + TOY_SIZE], adj: [] }) as never);
+      // (new ones, as the plug-in made them, 0x100DEEC0: only then is a ball a ball, has a weight, and rolls when it is thrown)
+      run.makeToy(toy, [x + TOY_SIZE / 2, y + TOY_SIZE / 2]);
     }
     // it comes without a door, as in the screen saver, but is in the middle at once
     const pet = game.makeAdoptedPet(run, entry);
