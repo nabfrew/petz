@@ -51,7 +51,8 @@ export class SpriteSpra extends ToyHost {
     if (q) q.vars.bottle = t;
   }
 
-  // Sprite_Spra::RunClicksDropped 0x00580AB0 (the spray)
+  // Sprite_Spra::RunClicksDropped 0x00580AB0 (the spray). Cleanup Area may have deleted the
+  // mist: the pointer is never cleared [ORIG-BUG OB-641]
   runClicksDropped(run, t, dropped, resting) {
     toyRunClicksDropped(run, this, t, dropped, resting);
     const q = t.vars.mist ?? null;

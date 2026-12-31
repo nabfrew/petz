@@ -221,6 +221,8 @@ export class CarryingCase {
     const taker = run.vars.sUserStop === run.tick ? run.vars.sUserStopSprite ?? null : null, isDown = buttonDown(run), wasDown = !!run.buttonPrev;
     if (inHand(run) || (taker !== null && taker !== (this.s as unknown))) { this.held.forEach((how, i) => { if (how === Press.held) this.letGo(i, Press.up); }); return; }
     const isOver = (i: number): boolean => cursorIn(run, this.buttons[i]!);
+    // OB-642: let go of where there was no case to see it (on the way to a far place): it is up again, no more
+    if (!wasDown && isOn(rulesOf(run), 'OB-642')) this.held.forEach((how, i) => { if (how === Press.held) this.letGo(i, Press.up); });
     this.held.forEach((how, i) => {
       if (isDown && !wasDown) {
         if (isOver(i)) {

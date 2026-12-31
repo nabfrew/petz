@@ -1,6 +1,8 @@
 // Spray bottles. Letting go of one sprays: its mist, a sprite of its own, comes out of it for a moment and does
 // something to all pets, mice and plants that it reaches.
 import { asHome, asKeeping, ownerRun, rehome } from '../keeping/homes';
+import { isOn } from '@/core/fixes';
+import { fixesOf } from '../context';
 import { brainOf } from '@/sim/mind/events';
 import { CURSOR, Match, getAdj, getIsBehind, isMouse, isPet, isToy, type Point, type Sprite, type Thing } from '@/sim/mind/sprites';
 import { Attr, Event, Kind, Stuff } from '@/sim/mind/words';
@@ -8,7 +10,7 @@ import { Bowl } from './bowl';
 import { classOf, type ToyClass, type ToyModule } from './describe';
 import { middle, overlap } from './geometry';
 import { everything, toyRunClicksDropped } from './hand';
-import { ToyHost, deleteChild, initHost } from './host';
+import { ToyHost, codeOf, deleteChild, initHost } from './host';
 import { moveTo } from './moving';
 import { Color, type Amount, type Nature } from './nature';
 import { setDrawRect } from './place';
@@ -67,10 +69,15 @@ class Spray extends ToyHost {
     if (!(stateOf(t).speed < THROWN)) this.foley(run, t, Sound.putDown, -1);
     const { lastHolder } = stateOf(t), at = middle(t.rect), mist = this.mist;
     bringHere(run, mist);
-    (run.beh[mist.id] as unknown as Mist).comeOut(run, mist, at, lastHolder);
+    // (without OB-641 it may have been thrown away: then nothing comes out)
+    (run.beh[mist.id] as unknown as Mist | undefined)?.comeOut(run, mist, at, lastHolder);
   }
   override setShouldIBeDeleted(run: ToyRun, t: ToySprite): void {
-    if (this.mist) deleteChild(run, this.mist);
+    if (this.mist) {
+      const code = codeOf(run, this.mist) as Mist | null;
+      if (code) code.bottle = null;
+      deleteChild(run, this.mist);
+    }
     super.setShouldIBeDeleted(run, t);
   }
 }
@@ -129,13 +136,18 @@ export class Mist extends Toy {
     moveTo(t, [x + dx, y + dy]);
     this.who = who;
   }
+  /** OB-641: tidying up throws away what cannot be kept, the mist in the air too. But its bottle sprays with it again: it is only over. */
+  override setShouldIBeDeleted(run: ToyRun, t: ToySprite): void {
+    if (this.bottle && isOn(fixesOf(run as never), 'OB-641')) this.isOver(run, t); else super.setShouldIBeDeleted(run, t);
+  }
+  private isOver(run: ToyRun, t: ToySprite): void {
+    this.who = null;
+    run.moveToCrib(t);
+    run.renumber();
+  }
   override update(run: ToyRun, t: ToySprite): void {
     this.alpoRunUpdate(run, t);
-    if (t.player!.empty()) {
-      this.who = null;
-      run.moveToCrib(t);
-      run.renumber();
-    }
+    if (t.player!.empty()) this.isOver(run, t);
     if (t.player!.cur === FULL) this.hit(run, t);
     run.updateFilmstripAndRect(t);
   }

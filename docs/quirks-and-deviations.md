@@ -6,7 +6,7 @@ The reference is release 4.00.01 of Catz 4 and Dogz 4 for Windows.
 
 | | |
 |---|---|
-| [Original bugs](reverse-engineering/orig_bugs.md) | all that were found: 180 with a number (`OB-…`), and a few without |
+| [Original bugs](reverse-engineering/orig_bugs.md) | all that were found: 183 with a number (`OB-…`), and a few without |
 | [Bug fixes](bug-fixes.md) | what the modern version does about each of them, and why some are kept |
 | [Changes](changes.md) | what else the modern version does differently (`CH-…`) |
 | [Deviations of the faithful version](faithful-deviations.md) | where it is known to differ from the original |
@@ -17,7 +17,7 @@ This page is the short version.
 ## Quirks of the original
 
 The faithful version keeps the original's bugs; the place in the code is marked `[ORIG-BUG OB-…]`. The modern version fixes
-more than a hundred of them, and has none of those below. Many of the 180 are never seen by a player, and a few turned out
+more than a hundred of them, and has none of those below. Many of the 183 are never seen by a player, and a few turned out
 not to be bugs. Those a player may notice:
 
 **Behaviour**
@@ -48,6 +48,8 @@ not to be bugs. Those a player may notice:
 - A treasure chest left open stands somewhere else when the game starts again. (OB-160)
 - Toys buried in a hole are gone after a quit. (OB-301)
 - What is put on the wagon's shelves in the Gypsy Circus is lost when a pet is adopted or leaves. (OB-178)
+- A pet that comes out of the case by itself while you are on the way to a far place stays behind there, unseen, until the
+  game is started again. (OB-640)
 
 **Dialogs and controls**
 
@@ -56,6 +58,8 @@ not to be bugs. Those a player may notice:
 - Each of the three message bottles has a sixth message that never comes up. (OB-230)
 - An "&" in a pet's name is not drawn as such. (OB-200)
 - A very quick click, shorter than a frame, is not noticed. (OB-260)
+- A button of the carrying case that you hold as you set off for a far place, and let go of on the way, stays held: the next
+  time it acts as soon as it is pressed, and then it keeps looking pressed. (OB-642)
 
 Where the original would crash, or never come back, both versions carry on.
 

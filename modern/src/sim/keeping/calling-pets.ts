@@ -1,11 +1,12 @@
 // Which pets come out of the case, and when. The player calls one from the menu; now and then one comes by itself, first
 // of all those that nobody has looked after for long. Two at most are out. (In the Adoption Center: any breed, by its board.)
+import { isOn } from '@/core/fixes';
 import { draws, type Draws, type HasSession } from '../context';
 import { Channel } from '../body/fudgers';
 import { readText, type Adopted, type Resident } from '../family/household';
 import { BREEDS } from '../looks/breeds';
 import { arrives } from '../mind/coming-out';
-import { redraw, type Panel, type Where } from './door';
+import { redraw, rulesOf, type Panel, type Where } from './door';
 
 /** An adopted pet, with what is looked up about it every frame. */
 export interface Candidate extends Adopted {
@@ -22,6 +23,8 @@ export type Pet = Resident & {
 interface Shell {
   /** Counts frames; when the last pet was called; frames until the next may come. */
   frame: number; lastCameAt: number; nextPetIn: number;
+  /** How many frames the player has spent on the way to far places (OB-640). */
+  onTheWay?: number;
   /** The pets that were out when the game ended, 0 none. */
   petsOut: number[];
   readonly firstRun: number; readonly place: number; readonly product?: number; readonly screenSaver?: number; readonly menuOpen: number; readonly dialogsOpen: number; readonly noPetsInSaver?: number;
@@ -34,7 +37,7 @@ interface Session {
   switchToNewEnvironment(b: Pet): void;
 }
 interface Board { pickLoadPetz(): boolean; loadPetz(breed: number, wasOut: boolean, says: boolean): Pet | null }
-export type Place = Where & { readonly tick: number; readonly session: Session & HasSession['session']; readonly adpt?: Board | null };
+export type Place = Where & { readonly tick: number; readonly session: Session & HasSession['session']; readonly adpt?: Board | null; readonly isPassage?: boolean };
 /** The case, as far as it hands out pets. */
 export interface Keeper { readonly run: Where; readonly s: Panel; pick: number; readonly pickSlots: (Pet | null)[]; pickLoadPetz(): boolean }
 type Make = (e: Candidate) => Pet | null;
@@ -88,13 +91,23 @@ function letOut(c: Keeper, e: Candidate, button: number, wasOut: boolean, make: 
 
 // ---------------------------------------------------------------- one comes by itself
 
+/** By which it is told when somebody comes back: it stands still while the player is on the way to a far place. */
+const clockOf = (shl: Shell): number => shl.frame - (shl.onTheWay ?? 0);
+
 /** Every frame. `pets`: those that are out here, without babies; `allPets`: all there are. */
 export function whoComesOut(run: Place, shl: Shell, adopted: readonly Candidate[], make: Make, { case: c, pets: here, allPets }: { case: Keeper; pets: readonly Pet[]; allPets: readonly Pet[] }): Pet | null {
   const chance = diceOf(run), isSaver = !!shl.screenSaver, hasCase = !!shl.place;
   shl.frame = run.tick;
-  let last = hasCase && shl.petsOut[0] !== 0 && COME_BACK.some((frame) => frame === shl.frame) ? (shl.petsOut[1] ? 1 : 0) : -1;
+  // OB-640: the case is not there on the way to a far place, nor its door. Who came out would stay behind in the
+  // passage for good. So nobody does, and whoever is due comes that much later.
+  if (run.isPassage && isOn(rulesOf(run), 'OB-640')) {
+    shl.onTheWay = (shl.onTheWay ?? 0) + 1;
+    return null;
+  }
+  const now = clockOf(shl);
+  let last = hasCase && shl.petsOut[0] !== 0 && COME_BACK.some((frame) => frame === now) ? (shl.petsOut[1] ? 1 : 0) : -1;
   shl.nextPetIn -= 1;
-  if (shl.nextPetIn > 0 && last === -1 && !(shl.firstRun && shl.frame === FIRST_FRAME)) return null;
+  if (shl.nextPetIn > 0 && last === -1 && !(shl.firstRun && now === FIRST_FRAME)) return null;
   const pets = here.filter((b) => !b.deleted);
   let isBack = false;
   if (last !== -1 && pets.some((b) => b.petId === shl.petsOut[last])) {
@@ -164,7 +177,7 @@ function anyOf(inside: readonly Candidate[], shl: Shell, out: number, chance: Dr
   if (!inside.length) return undefined;
   const any = (): Candidate => inside[chance.int(inside.length)]!;
   if (shl.screenSaver) return chance.percent(out ? 50 : 100) ? any() : undefined;
-  const isLucky = chance.percent(out ? 5 : 20), isAlone = !out && shl.frame - shl.lastCameAt > LONG, isFirst = !!shl.firstRun && shl.frame === FIRST_FRAME;
+  const isLucky = chance.percent(out ? 5 : 20), isAlone = !out && shl.frame - shl.lastCameAt > LONG, isFirst = !!shl.firstRun && clockOf(shl) === FIRST_FRAME;
   return (isLucky || isAlone || isFirst) && (!out || shl.frame > NOT_BEFORE) ? any() : undefined;
 }
 

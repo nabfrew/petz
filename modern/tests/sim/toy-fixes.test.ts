@@ -2,6 +2,8 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { APP_FIXES, PORT_RULES } from '@/core/fixes';
 import { moveAlpoToHere } from '@/sim/keeping/shelf';
+import { Command } from '@/sim/session/menu-bar';
+import { moveTo } from '@/sim/toys/moving';
 import { stateOf } from '@/sim/toys/state';
 import { FileMap, PrefixedStorage } from '@/platform/storage';
 import { haveData } from '../helpers/port';
@@ -54,6 +56,51 @@ describe.skipIf(!haveData)('toys', () => {
     expect(new Set(shown)).toContain('FlappingLarge');
     expect(new Set(wrong)).toEqual(fixed ? new Set() : expect.toSatisfy((names: Set<string>) => names.has('Resting') && names.has('FlappingLarge')));
     expect(large).toBeGreaterThan(0);
+  }, 120_000);
+
+  test.each(RULES)('OB-641: a bottle still sprays when the game was tidied up while its mist was in the air (%s)', async (_what, fixes, fixed) => {
+    await start(fixes, 'Family Room');
+    let { run } = g.ob;
+    const tidy = (): void => { expect(g.s.command(Command.cleanUp)).toBe(true); };
+    const { deleteToy } = await import('@/sim/keeping/homes'), { shelfToys } = await import('@/sim/keeping/records');
+    for (const [name, hasRoom] of [['Water Spray Bottle', false], ['Love Potion Bottle', true]] as const) {
+      if (hasRoom) { for (const t of shelfToys(g.ob.case).slice(0, 4)) if (t) deleteToy(g.ob, run, t); g.frames(3); }
+      const bottle = await toy(name, [600, 500]), mist = code(bottle).mist, inAir = (): boolean => run.area.includes(mist);
+      const at = (): [number, number] => middle(bottle.rect);
+      const spray = (): void => { run.move(...at()); g.frames(3); run.press(...at(), 'left'); g.frames(6); run.release(...at(), 'left'); g.frames(2); };
+      expect(inAir()).toBe(false);
+      spray();
+      expect(inAir()).toBe(true);
+      tidy();
+      g.frames(3);
+      expect([inAir(), run.beh[mist.id] !== undefined, mist.vars.in_case, !!mist.vars.delete]).toEqual([false, fixed, undefined, !fixed]);
+      expect([!!bottle.vars.in_case, g.ob.case.s.vars.hosted.includes(mist)]).toEqual([hasRoom, false]);
+      if (hasRoom) {                                                          // it is taken out of the case, somewhere else
+        g.ob.goToAreaByName('Kitchen'); g.until(() => g.s.area === 'Kitchen');
+        run = g.ob.run;
+        moveAlpoToHere(g.ob, run, bottle);
+        moveTo(bottle, [600, 500]);
+      }
+      g.frames(60);
+      // it comes out again and is over by itself, as ever; without the fix nothing is seen (the original reads what is not there any more)
+      spray();
+      expect(inAir()).toBe(fixed);
+      if (fixed) g.until(() => !inAir(), 200);
+      g.frames(30);
+      // and in the hand while the mist is there
+      if (fixed) {
+        spray();
+        run.press(...at(), 'left'); g.frames(3);
+        expect([run.vars.sUserGrab, inAir()]).toEqual([bottle, true]);
+        tidy();
+        g.frames(3);
+        run.release(...at(), 'left'); g.frames(3);
+      }
+      // a bottle that goes for good takes it along
+      g.ob.run.beh[bottle.id].setShouldIBeDeleted(run, bottle);
+      g.frames(3);
+      expect([run.beh[bottle.id], run.beh[mist.id], run.crib.includes(mist), inAir()]).toEqual([undefined, undefined, false, false]);
+    }
   }, 120_000);
 
   test.each(RULES)('OB-160: a chest left open stands where it stood the next time (%s)', async (_what, fixes, fixed) => {

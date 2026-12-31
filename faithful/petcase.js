@@ -544,6 +544,7 @@ export class Case {
   // pressed: +0x3CD0 = 1); while held the drawn frame follows the cursor on / off it (+0x3CE4); the
   // release on it (+0x3CBC = 2) runs its action in the same call. Every press on a button sets
   // g_ShlGlobals+0x49C = 10. A new drawn frame: SetDirty(the button's rect, true) (vslot 0x48). Only ButtE (the size toggle) draws rand().
+  // A release that the case did not see (in a TransitionArea) leaves +0x3CBC 1: the next press makes it 2 [ORIG-BUG OB-642]
   click(run) {
     if (this.hostState === 0) this.door.runClicks(run);   // 0x0055CE39: Host::RunClicks would skip it
     this.alpoRunClicks(run);
@@ -1439,7 +1440,8 @@ function outNow(run, e) {
 
 // PetModule::CheckForPetToComeOut 0x0056EC60, once per frame from the shell. opts.case: g_Case_ptr (default run.case);
 // opts.pets: GetNonDependentPetsArray's pets out in the current area (default run.brains);
-// opts.allPets: g_PetSpriteList for LoadPetz (oberon.js passes all three)
+// opts.allPets: g_PetSpriteList for LoadPetz (oberon.js passes all three).
+// It runs in a TransitionArea too, where a pet that comes out is lost [ORIG-BUG OB-640]
 export function checkForPetToComeOut(run, shl, adopted, makePet, opts = {}) {
   const rng = run.rng;
   const c = opts.case ?? run.case;

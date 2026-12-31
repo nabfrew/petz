@@ -123,6 +123,9 @@ export const APP_FIXES: Fixes = Object.freeze({
   'OB-292': true, // in a scene of the player's own, what was drawn around with a line that is not closed is only what is within it
   'OB-293': true, // ... there is a floor also where the line of the horizon does not reach
   'OB-294': true, // ... and a mouse that is at home when the player leaves stays in the game
+  'OB-640': true, // nobody comes out of the case while the player is on the way to a far place, and stays behind there
+  'OB-641': true, // a spray bottle still sprays when the game was tidied up while its mist was in the air
+  'OB-642': true, // a button of the case that was let go of on the way to a far place is up again, and works as before
   'OB-530': true, // a spot does not shift by a pixel depending on what was drawn before
 });
 

@@ -38,6 +38,8 @@ export class Options {
   lastPet: any = null; petsOut: number[] = [0, 0];
   /** Counts the frames; when the last pet came out, and how long until the next may. */
   frame = 0; lastCameAt = 0; nextPetIn = AT_ONCE;
+  /** How many of the frames the player was on the way to a far place: no pet comes out then (OB-640). */
+  onTheWay = 0;
   /** Where the game is on the screen. */
   gameRect: Rect = [0, 0, 0, 0];
   /** How many dialogs are open; a menu is. No pets in the screen saver. The hand has just clicked on something. */

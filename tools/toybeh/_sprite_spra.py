@@ -140,7 +140,8 @@ class SpriteSpra(ToyHost):
             q['vars']['bottle'] = t                      # mist +0x3C70
 
     def run_clicks_dropped(self, run, t, dropped, resting):
-        """Sprite_Spra::RunClicksDropped 0x00580AB0 (the spray)."""
+        """Sprite_Spra::RunClicksDropped 0x00580AB0 (the spray).  Cleanup Area may have deleted the
+        mist: the pointer is never cleared [ORIG-BUG OB-641]"""
         toy_run_clicks_dropped(run, self, t, dropped, resting)
         q = t['vars'].get('mist')
         if q is None:

@@ -559,7 +559,8 @@ class Case:
         on one holds it (+0x3CBC = 1, drawn pressed: +0x3CD0 = 1); while held the drawn frame
         follows the cursor on / off it (+0x3CE4); the release on it (+0x3CBC = 2) runs its action
         in the same call.  Every press on a button sets g_ShlGlobals+0x49C = 10.  A new drawn frame:
-        SetDirty(the button's rect, true) (vslot 0x48).  Only ButtE (the size toggle) draws rand()."""
+        SetDirty(the button's rect, true) (vslot 0x48).  Only ButtE (the size toggle) draws rand().  A release that the case did not see
+        (in a TransitionArea) leaves +0x3CBC 1: the next press makes it 2 [ORIG-BUG OB-642]"""
         if self.host_state == 0:                           # 0x0055CE39: Host::RunClicks would skip it
             self.door.run_clicks(run)
         self.alpo_run_clicks(run)
@@ -1644,7 +1645,8 @@ def check_for_pet_to_come_out(run, shl, adopted, make_pet, case=None, pets=None,
     """PetModule::CheckForPetToComeOut 0x0056EC60, once per frame from the shell.  `case`: g_Case_ptr
     (default run.case); `pets`: GetNonDependentPetsArray's pets out in the current area (default
     run.brains); `all_pets`: g_PetSpriteList for LoadPetz (tools/oberon.py passes all three).  In the
-    screen saver a pet that is out in the game comes itself, else a copy (_come_into_saver)."""
+    screen saver a pet that is out in the game comes itself, else a copy (_come_into_saver).
+    It runs in a TransitionArea too, where a pet that comes out is lost [ORIG-BUG OB-640]"""
     rng = run.rng
     case = run.case if case is None else case
     shl.f360 = run.tick
