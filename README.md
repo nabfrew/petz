@@ -14,6 +14,9 @@ There are two versions, both rebuilt by reverse engineering the Windows program:
 **The game's own pictures, sounds and texts are not included.** They are copyrighted, so you need your own
 copy of the game, from which a script extracts them.
 
+A sister project, [petz-decomp](https://github.com/nabfrew/petz-decomp), rebuilds the original's C++ source code, so that the
+original compiler turns it back into the same program, byte for byte. It is work in progress, and for reading, not playing.
+
 ## Play it
 
 Download the file for your computer from this repository's [Releases](../../releases) page, unpack it and start
